@@ -46,7 +46,7 @@ BASE_Y = 450  # 底の中心のアプリ座標 y
 TILT = math.radians(float(os.environ.get("JAR_TILT", "10")))  # 見下ろす角度
 S = 0.01  # アプリの 1 単位 → Blender の長さ
 RES = 2  # 書き出しの倍率（640 x 940）
-LINE_PX = 8 if os.environ.get("JAR_LOOK") == "toon" else 5  # 輪郭線の太さ（書き出し px。アプリではその半分）
+LINE_PX = 8 if os.environ.get("JAR_LOOK") in ("toon", "dream") else 5  # 輪郭線の太さ（書き出し px。アプリではその半分）
 SIDE = 0  # 側面の押し出しのうち、かげ色の部分（いまはすべて黒）
 EDGE = 9  # 黒い押し出し（重い影）の厚み
 
@@ -63,6 +63,14 @@ TOON = {
     "lemon": ("#FFF1B8", "#FFDF6B", "#C9A325"),
     "lilac": ("#E6DDFF", "#C5B3FF", "#7E67D6"),
     "night": ("#CCD9FF", "#93AEFF", "#4A63C9"),
+}
+# JAR_LOOK=dream：輪郭は線、中はマカロン色のグラデーション（明るい面 → 中間 → かげは別の色相のパステル）
+DREAM = {
+    "soda": ("#F0FFFA", "#B4ECEC", "#B7A6F2"),
+    "peach": ("#FFF4F6", "#FFC6D8", "#C7A4F2"),
+    "lemon": ("#FFFDEB", "#FFE7A3", "#FFAFA0"),
+    "lilac": ("#F7F2FF", "#D7C6FF", "#9FC2FF"),
+    "night": ("#EEF2FF", "#B9C8FF", "#D9A6F2"),
 }
 
 # ---- 形（ころんとした広口瓶） ----
@@ -381,7 +389,8 @@ def glass_material(name, glass_hex, shade_hex, alpha_lit, alpha_shade, highlight
 
 def toon_material(name, sid, a_tones, highlight):
     """三渲二のガラス：色つき・3 段の明暗（くっきり）・ハイライトは縦長の帯 2 本（瓶の丸みに沿って曲がる）"""
-    light, mid, dark = TOON[sid]
+    dream = LOOK == "dream"
+    light, mid, dark = (DREAM if dream else TOON)[sid]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -407,10 +416,17 @@ def toon_material(name, sid, a_tones, highlight):
     def ramp3(sock, c0, c1, c2):
         r = nt.nodes.new("ShaderNodeValToRGB")
         cr = r.color_ramp
-        cr.interpolation = "CONSTANT"
-        cr.elements[0].position = 0.0; cr.elements[0].color = c0
-        cr.elements[1].position = 0.2; cr.elements[1].color = c1
-        e = cr.elements.new(0.48); e.color = c2
+        if dream:
+            # なめらかに：かげ（右）→ 中間 → 明るい面（左）
+            cr.interpolation = "EASE"
+            cr.elements[0].position = 0.05; cr.elements[0].color = c0
+            cr.elements[1].position = 0.42; cr.elements[1].color = c1
+            e = cr.elements.new(0.78); e.color = c2
+        else:
+            cr.interpolation = "CONSTANT"
+            cr.elements[0].position = 0.0; cr.elements[0].color = c0
+            cr.elements[1].position = 0.2; cr.elements[1].color = c1
+            e = cr.elements.new(0.48); e.color = c2
         link(nt, sock, r.inputs["Fac"])
         return r
     tone = ramp3(lit, (*hex_rgb(dark), 1), (*hex_rgb(mid), 1), (*hex_rgb(light), 1))
@@ -446,9 +462,22 @@ def toon_material(name, sid, a_tones, highlight):
     hl_k = nt.nodes.new("ShaderNodeMath"); hl_k.operation = "MULTIPLY"; hl_k.inputs[1].default_value = highlight
     link(nt, hl.outputs[0], hl_k.inputs[0])
 
+    base_col = tone.outputs["Color"]
+    if dream:
+        # 底のほうは少し濃く（中間の色をまぜて、体積が出るように）
+        zf = nt.nodes.new("ShaderNodeMapRange")
+        zf.inputs["From Min"].default_value = 0.0
+        zf.inputs["From Max"].default_value = TOP_Z * 0.6 * S
+        zf.inputs["To Min"].default_value = 0.45
+        zf.inputs["To Max"].default_value = 0.0
+        link(nt, sep.outputs["Z"], zf.inputs["Value"])
+        bottom = nt.nodes.new("ShaderNodeMix"); bottom.data_type = "RGBA"
+        bottom.inputs["B"].default_value = (*hex_rgb(mid), 1)
+        link(nt, zf.outputs["Result"], bottom.inputs["Factor"]); link(nt, base_col, bottom.inputs["A"])
+        base_col = bottom.outputs["Result"]
     white = nt.nodes.new("ShaderNodeMix"); white.data_type = "RGBA"
     white.inputs["B"].default_value = (1, 1, 1, 1)
-    link(nt, hl_k.outputs[0], white.inputs["Factor"]); link(nt, tone.outputs["Color"], white.inputs["A"])
+    link(nt, hl_k.outputs[0], white.inputs["Factor"]); link(nt, base_col, white.inputs["A"])
     a_max = nt.nodes.new("ShaderNodeMath"); a_max.operation = "MAXIMUM"
     link(nt, a_bw.outputs[0], a_max.inputs[0]); link(nt, hl_k.outputs[0], a_max.inputs[1])
     em = nt.nodes.new("ShaderNodeEmission"); link(nt, white.outputs["Result"], em.inputs["Color"])
@@ -652,9 +681,9 @@ def main():
                 e.hide_render = front  # 側面と塗りつぶしは奥のレイヤーだけ
             half = keep_half(jar, front)
             half.data.materials.clear()
-            if LOOK == "toon":
+            if LOOK in ("toon", "dream"):
                 # 奥：色つきの 3 段（かげは濃く）。手前：うすく、ハイライトだけはっきり
-                tones = (0.95, 0.72, 0.5) if not front else (0.1, 0.1, 0.1)
+                tones = ((0.92, 0.75, 0.55) if LOOK == "dream" else (0.95, 0.72, 0.5)) if not front else (0.1, 0.1, 0.1)
                 mat = toon_material(f"toon-{sid}-{part}", sid, tones, 1.0 if front else 0.0)
             else:
                 mat = glass_material(f"glass-{sid}-{part}", glass_hex, shade_hex, a_lit, a_shade, highlight)
