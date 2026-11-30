@@ -46,7 +46,7 @@ BASE_Y = 450  # 底の中心のアプリ座標 y
 TILT = math.radians(float(os.environ.get("JAR_TILT", "10")))  # 見下ろす角度
 S = 0.01  # アプリの 1 単位 → Blender の長さ
 RES = 2  # 書き出しの倍率（640 x 940）
-LINE_PX = 8 if os.environ.get("JAR_LOOK") in ("toon", "dream") else 5  # 輪郭線の太さ（書き出し px。アプリではその半分）
+LINE_PX = {"toon": 8, "dream": 12}.get(os.environ.get("JAR_LOOK", ""), 5)  # 輪郭線の太さ（書き出し px。アプリではその半分）
 SIDE = 0  # 側面の押し出しのうち、かげ色の部分（いまはすべて黒）
 EDGE = 9  # 黒い押し出し（重い影）の厚み
 
