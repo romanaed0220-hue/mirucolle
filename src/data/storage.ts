@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -77,6 +77,9 @@ export interface ChallengeEntry {
   shapeId?: string;
 }
 
+/** 瓶に入ったあめ（type は components/CandyArt の id、from はくれたともだち） */
+export interface CandyPiece { id: string; type: string; from?: string }
+
 export interface AppState {
   version: typeof SCHEMA_VERSION;
   /** 初回起動日時（ISO） */
@@ -101,6 +104,10 @@ export interface AppState {
   owned: string[];
   /** いま使っているきせかえ・カード（未設定＝いつもの） */
   equipped: { theme?: string; card?: string };
+  /** ともだち（見本）：みがいた日（瓶のキー → YYYY-MM-DD）、入れたあめ、受け取ったできごと */
+  friends: { polished: Record<string, string>; given: Record<string, CandyPiece[]>; seen: string[] };
+  /** 自分の瓶にもらったあめ（コレクションの id → あめ） */
+  myCandies: Record<string, CandyPiece[]>;
 }
 
 const KEY = `${STORAGE_PREFIX}:state`;
@@ -127,10 +134,13 @@ const migrations: Record<number, (s: any) => any> = {
   9: (s) => s,
   // v11：A お題の参加作品（sampleSlug）、つながりの見え方にペン。どちらも省略可
   10: (s) => s,
+  // v12：ともだち（見本）とあめ
+  11: (s) => ({ ...s, friends: { polished: {}, given: {}, seen: [] }, myCandies: {} }),
 };
 
 function initialState(): AppState {
-  return { version: SCHEMA_VERSION, firstOpenedAt: new Date().toISOString(), openedDays: [], shapes: [], myTraces: {}, collections: [], publishCount: 0, challengeEntries: [], stickers: [], points: 0, owned: [], equipped: {} };
+  return { version: SCHEMA_VERSION, firstOpenedAt: new Date().toISOString(), openedDays: [], shapes: [], myTraces: {}, collections: [], publishCount: 0, challengeEntries: [], stickers: [], points: 0, owned: [], equipped: {},
+    friends: { polished: {}, given: {}, seen: [] }, myCandies: {} };
 }
 
 function migrate(raw: any): AppState {

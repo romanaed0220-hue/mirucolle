@@ -7,12 +7,14 @@
  * - スマホを傾けると重力の向きが変わる（iOS の許可は、瓶を開いたタップの中で取る：lib/orientation.ts）
  * - 指でつまんで動かせる／瓶をタップするとゆれる
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import Matter from 'matter-js';
 import { Pencil, Trash2, X } from 'lucide-preact';
 import { BOTTLE_MAX_SHAPES } from '../config/bottles';
 import JAR from '../config/jar.json';
-import type { Collection, Shape } from '../data/storage';
+import type { CandyPiece, Collection, Shape } from '../data/storage';
+import { CandyArt } from './CandyArt';
 import { useFit } from '../lib/useFit';
 import { ShapePickGrid } from './ShapePickGrid';
 import { ShapeSticker, stickerBox } from './ShapeSticker';
@@ -75,14 +77,28 @@ type Props = {
   collection: Collection;
   /** この瓶に入っている形 */
   shapes: Shape[];
-  /** 自分の形すべて（編集で入れる・取り出すの候補） */
-  allShapes: Shape[];
-  onSave: (patch: { theme: string; shapeIds: string[] }) => void;
-  onDelete: () => void;
+  /** 瓶に入っているあめ（ともだちからもらった／ともだちの瓶に入れた） */
+  candies?: CandyPiece[];
+  /** 自分の形すべて（編集で入れる・取り出すの候補）。ともだちの瓶では渡さない＝編集なし */
+  allShapes?: Shape[];
+  onSave?: (patch: { theme: string; shapeIds: string[] }) => void;
+  onDelete?: () => void;
   onClose: () => void;
+  /** 見出しの上の小さな文字（既定：コレクション） */
+  label?: string;
+  /** 端末に保存していない写真を使う形（ともだちの瓶：形の id → 写真の URL） */
+  srcOf?: Record<string, string>;
+  /** 下のボタン（ともだちの瓶：みがく・あめをあげる） */
+  actions?: ComponentChildren;
+  hint?: string;
+  /** 瓶の絵の上に重ねるもの（くもり など）。大きさ（px）を受け取る */
+  overlay?: (w: number, h: number) => ComponentChildren;
 };
 
-export function BottleView({ collection, shapes, allShapes, onSave, onDelete, onClose }: Props) {
+const CANDY_SIZE = 34;
+const candyKey = (c: CandyPiece) => `candy-${c.id}`;
+
+export function BottleView({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = 'コレクション', srcOf, actions, hint, overlay }: Props) {
   const style = collection.bottleId;
   const [stageRef, size] = useFit<HTMLDivElement>(VW / VH);
   const scale = size.w / VW;
@@ -97,9 +113,11 @@ export function BottleView({ collection, shapes, allShapes, onSave, onDelete, on
   const [editing, setEditing] = useState(false);
 
   // 形の大きさは、瓶に入った時点の個数で決めて、あとから変えない（中で急に大きさが変わらないように）
-  const sizeOf = (s: Shape) => {
-    const known = itemsRef.current.get(s.id);
+  const sizeOf = (s: Shape | CandyPiece) => {
+    const key = 'outline' in s ? s.id : candyKey(s);
+    const known = itemsRef.current.get(key);
     if (known) return known;
+    if (!('outline' in s)) return { w: CANDY_SIZE, h: CANDY_SIZE, maxSide: CANDY_SIZE };
     const maxSide = maxSideFor(shapes.length);
     const b = stickerBox(s);
     const k = maxSide / Math.max(b.w, b.h);
@@ -152,13 +170,15 @@ export function BottleView({ collection, shapes, allShapes, onSave, onDelete, on
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
-    const ids = new Set(shapes.map((s) => s.id));
+    const all: (Shape | CandyPiece)[] = [...shapes, ...candies];
+    const keyOf = (x: Shape | CandyPiece) => ('outline' in x ? x.id : candyKey(x));
+    const ids = new Set(all.map(keyOf));
     itemsRef.current.forEach((it, id) => {
       if (ids.has(id)) return;
       Composite.remove(engine.world, it.body);
       itemsRef.current.delete(id);
     });
-    const fresh = shapes.filter((s) => !itemsRef.current.has(s.id));
+    const fresh = all.filter((s) => !itemsRef.current.has(keyOf(s)));
     if (fresh.length === 0) return;
 
     // ふたを開ける
@@ -178,7 +198,7 @@ export function BottleView({ collection, shapes, allShapes, onSave, onDelete, on
       Body.scale(body, sz.w / (r * 2), sz.h / (r * 2)); // 楕円にする
       Body.setAngle(body, (Math.random() - 0.5) * 0.8);
       const item: Item = { body, ...sz, dropped: false };
-      itemsRef.current.set(s.id, item);
+      itemsRef.current.set(keyOf(s), item);
       timers.push(window.setTimeout(() => {
         Composite.add(engine.world, body);
         item.dropped = true;
@@ -192,7 +212,7 @@ export function BottleView({ collection, shapes, allShapes, onSave, onDelete, on
       lidState.on = true;
     }, 200 + fresh.length * DROP_EVERY + LID_AFTER);
     return () => timers.forEach((t) => clearTimeout(t));
-  }, [shapes.map((s) => s.id).join(',')]);
+  }, [shapes.map((s) => s.id).join(',') + '|' + candies.map((c) => c.id).join(',')]);
 
   // 傾き。許可は瓶を開いたタップの中で取ってある。イベントが届いたら有効
   useEffect(() => {
@@ -287,7 +307,7 @@ export function BottleView({ collection, shapes, allShapes, onSave, onDelete, on
       <header class="flow-head bottle-head">
         <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
         <div>
-          <p class="small muted">コレクション</p>
+          <p class="small muted">{label}</p>
           <h2 class="head bottle-theme">{collection.theme}</h2>
         </div>
       </header>
@@ -302,28 +322,39 @@ export function BottleView({ collection, shapes, allShapes, onSave, onDelete, on
                 <div class="bottle-item" key={s.id}
                   ref={(el) => { if (el) elRefs.current.set(s.id, el); else elRefs.current.delete(s.id); }}
                   style={{ width: `${sz.w}px`, height: `${sz.h}px`, visibility: 'hidden' }}>
-                  <ShapeSticker shape={s} maxSide={sz.maxSide} uid={`b-${collection.id}-${s.id}`} />
+                  <ShapeSticker shape={s} maxSide={sz.maxSide} uid={`b-${collection.id}-${s.id}`} src={srcOf?.[s.id]} />
                 </div>
               );
             })}
+            {candies.map((c) => (
+              <div class="bottle-item bottle-candy" key={candyKey(c)}
+                ref={(el) => { if (el) elRefs.current.set(candyKey(c), el); else elRefs.current.delete(candyKey(c)); }}
+                style={{ width: `${CANDY_SIZE}px`, height: `${CANDY_SIZE}px`, visibility: 'hidden' }}>
+                <CandyArt type={c.type} />
+              </div>
+            ))}
           </div>
           <img class="bottle-img" src={IMG(`jar-${style}-front`)} alt="" draggable={false} />
           <img class="bottle-img" src={IMG('jar-lines')} alt="" draggable={false} />
+          {overlay?.(size.w, size.h)}
         </div>
       </div>
 
       <footer class="bottle-foot">
         <p class="small muted bottle-hint">
-          {tilting ? '傾けると転がります。瓶をタップすると、ゆれます。' : '指でつまんで動かせます。瓶をタップすると、ゆれます。'}
+          {hint ?? (tilting ? '傾けると転がります。瓶をタップすると、ゆれます。' : '指でつまんで動かせます。瓶をタップすると、ゆれます。')}
         </p>
         <div class="flow-foot">
-          <button class="btn" onClick={() => setEditing(true)}>
-            <Pencil size={18} strokeWidth={2.4} />編集
-          </button>
+          {actions}
+          {onSave && (
+            <button class="btn" onClick={() => setEditing(true)}>
+              <Pencil size={18} strokeWidth={2.4} />編集
+            </button>
+          )}
         </div>
       </footer>
 
-      {editing && (
+      {editing && allShapes && onSave && onDelete && (
         <EditCollection
           collection={collection}
           allShapes={allShapes}

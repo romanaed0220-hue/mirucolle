@@ -1,0 +1,57 @@
+/*
+ * ともだち（試作では見本のデータ：仕様 5.4・9）。
+ * 瓶の中の形は、サンプル写真に描いた見え方（sampleTraces.json）を使う。
+ * ポイントの数値は【未定】の仮。
+ */
+import { BUNDLED_TRACES } from './feed';
+import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
+import type { Collection, Shape } from '../data/storage';
+
+export const POLISH_POINTS = 2; // ともだちの瓶をみがくと（みがいた人が）もらえる
+export const CANDY_POINTS = 2; // あめをもらうと（もらった人が）もらえる
+
+export type FriendJar = { theme: string; bottleId: string; shapes: string[] /* slug（その写真の 1 つめの見え方） */ };
+export type Friend = { id: string; name: string; color: string; jars: FriendJar[] };
+
+export const FRIENDS: Friend[] = [
+  { id: 'mio', name: 'みお', color: '#FF8FB1', jars: [
+    { theme: 'まいにちの顔', bottleId: 'soda', shapes: ['faucet', 'socket', 'egg', 'hanger'] },
+    { theme: 'そらのいきもの', bottleId: 'lilac', shapes: ['cloud-dolphin', 'cloud-shark', 'cirrus'] },
+  ] },
+  { id: 'yu', name: 'ゆう', color: '#3DCCC7', jars: [
+    { theme: '木のなかま', bottleId: 'lemon', shapes: ['rings', 'bark-eye', 'rock-bear'] },
+  ] },
+  { id: 'sora', name: 'そら', color: '#B79CFF', jars: [
+    { theme: 'ふしぎなもの', bottleId: 'peach', shapes: ['lorry', 'cloud-heart', 'foxglove'] },
+  ] },
+];
+
+/** 瓶をひとつ区別するキー */
+export const jarKey = (f: Friend, i: number) => `${f.id}:${i}`;
+
+/** ともだちの瓶を、自分の瓶と同じ形（Collection＋Shape）にする。写真は運営の見本 */
+export function friendJar(f: Friend, i: number): { collection: Collection; shapes: Shape[]; src: Record<string, string> } {
+  const jar = f.jars[i];
+  const src: Record<string, string> = {};
+  const shapes: Shape[] = [];
+  for (const slug of jar.shapes) {
+    const t = BUNDLED_TRACES[slug]?.[0];
+    const p = SAMPLE_PHOTOS.find((x) => x.slug === slug);
+    if (!t || !p) continue;
+    const id = `${f.id}-${slug}`;
+    src[id] = samplePhotoURL(slug);
+    shapes.push({ id, createdAt: '', name: t.name, photoId: '', aspect: p.aspect, outline: t.outline, details: t.details, outlinePen: t.outlinePen, detailPens: t.detailPens });
+  }
+  return { collection: { id: jarKey(f, i), createdAt: '', theme: jar.theme, shapeIds: shapes.map((s) => s.id), bottleId: jar.bottleId }, shapes, src };
+}
+
+/** ともだちから自分へのできごと（見本）。初めて開いた日から day 日後に届く */
+export type FriendEvent = { id: string; friend: string; kind: 'candy' | 'polish'; candy?: string; day: number };
+export const FRIEND_EVENTS: FriendEvent[] = [
+  { id: 'ev-1', friend: 'mio', kind: 'candy', candy: 'pink', day: 0 },
+  { id: 'ev-2', friend: 'yu', kind: 'polish', day: 1 },
+  { id: 'ev-3', friend: 'sora', kind: 'candy', candy: 'star', day: 2 },
+  { id: 'ev-4', friend: 'mio', kind: 'polish', day: 3 },
+  { id: 'ev-5', friend: 'yu', kind: 'candy', candy: 'pop', day: 4 },
+];
+export const friendById = (id: string) => FRIENDS.find((f) => f.id === id);

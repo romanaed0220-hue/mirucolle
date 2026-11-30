@@ -499,3 +499,37 @@
 .btn-text { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; padding: 6px 12px; text-decoration: underline; }
 .challenge-card.pulse { animation: card-pulse .5s ease-in-out 3; }
 @keyframes card-pulse { 50% { transform: scale(1.03) rotate(-1deg); } }
+
+/* ---------- ともだち ---------- */
+.friends-btn { background: var(--c-teal); color: var(--c-ink); }
+.friends { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; padding-bottom: 28px; }
+.friends-intro { padding: 14px; }
+.friends-intro .muted { margin-top: 6px; }
+.avatar { display: inline-grid; place-items: center; flex: 0 0 auto; border: var(--border); border-radius: 50%; color: var(--c-ink); font-family: var(--font-head); box-shadow: 2px 2px 0 var(--line); }
+.avatar-m { width: 46px; height: 46px; font-size: 20px; }
+.avatar-s { width: 32px; height: 32px; font-size: 14px; }
+.news { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.news-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.news-item > .small { flex: 1; }
+.news-candy { width: 30px; flex: 0 0 auto; }
+.news-candy svg { width: 100%; display: block; }
+.friend-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.friend-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: var(--ink); font: inherit; text-align: left; box-shadow: var(--hard-sm); }
+.friend-main { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.friend-shelf { display: flex; gap: 6px; }
+.friend-shelf .bottle { width: 24px; height: 35px; }
+.friend-dusty { background: var(--page-outside); font-size: 10px; }
+.friend-name { font-size: 18px; }
+.friend-jars { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding-top: 8px; }
+.friend-jar { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 10px; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
+.friend-jar-pic .bottle { width: 70px; height: 103px; }
+.friend-jar-pic.dusty { filter: saturate(.4) brightness(.92); }
+.jar-fog { position: absolute; inset: 0; z-index: 3; touch-action: none; cursor: grab; }
+.bottle-candy svg { width: 100%; height: 100%; display: block; }
+.add-friend { position: relative; width: min(320px, 100%); padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.add-code { font-size: 26px; letter-spacing: .06em; padding: 6px 14px; border: var(--border); border-radius: var(--r-sm); background: var(--accent); }
+.candy-pick { z-index: 40; align-items: flex-end; }
+.candy-sheet { width: 100%; max-width: var(--app-max); padding: 16px; display: flex; flex-direction: column; gap: 12px; text-align: center; border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: calc(var(--safe-bottom) + 18px); }
+.candy-row { display: flex; justify-content: space-around; gap: 8px; }
+.candy-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border: var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; }
+.candy-btn svg { width: 48px; height: 48px; }

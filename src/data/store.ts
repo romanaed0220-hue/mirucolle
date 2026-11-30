@@ -3,7 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { newId } from '../lib/path';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { savePhoto } from './photos';
-import { loadState, recordOpen, saveState, type AppState, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
+import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
+import { CANDY_POINTS, FRIEND_EVENTS, POLISH_POINTS } from '../config/friends';
 
 let state: AppState = recordOpen(loadState());
 saveState(state);
@@ -122,4 +123,50 @@ export function exchange(item: { id: string; category: string; price: number }):
 /** きせかえ・カードを使う（undefined でいつものに戻す） */
 export function equip(slot: 'theme' | 'card', id: string | undefined) {
   update({ ...state, equipped: { ...state.equipped, [slot]: id } });
+}
+
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+
+/** ともだちの瓶をきょうみがいたか */
+export const polishedToday = (key: string) => state.friends.polished[key] === todayStr();
+
+/** ともだちの瓶をみがいた（1 日 1 回、みがいた人にポイント） */
+export function polishFriendJar(key: string): boolean {
+  if (polishedToday(key)) return false;
+  update({
+    ...state,
+    points: state.points + POLISH_POINTS,
+    friends: { ...state.friends, polished: { ...state.friends.polished, [key]: todayStr() } },
+  });
+  return true;
+}
+
+/** ともだちの瓶にあめを入れる（ポイントはもらった人に入る：仕様 5.4） */
+export function giveCandy(key: string, type: string) {
+  const list = state.friends.given[key] ?? [];
+  update({ ...state, friends: { ...state.friends, given: { ...state.friends.given, [key]: [...list, { id: newId(), type }] } } });
+}
+
+/**
+ * ともだちからのできごと（見本）を受け取る。届く日になったもの、まだ受け取っていないものだけ。
+ * あめは自分の最初の瓶に入り、ポイントがもらえる。瓶がまだなければ、瓶ができるまで待つ
+ */
+export function receiveFriendEvents() {
+  const start = new Date(state.firstOpenedAt).getTime();
+  const days = Math.floor((Date.now() - start) / 86400000);
+  const due = FRIEND_EVENTS.filter((e) => e.day <= days && !state.friends.seen.includes(e.id));
+  if (!due.length) return;
+  const jar = state.collections[0];
+  let points = state.points;
+  const seen = [...state.friends.seen];
+  const myCandies = { ...state.myCandies };
+  for (const e of due) {
+    if (!jar) continue; // 自分の瓶ができてから届く
+    if (e.kind === 'candy') {
+      myCandies[jar.id] = [...(myCandies[jar.id] ?? []), { id: newId(), type: e.candy ?? 'pink', from: e.friend } as CandyPiece];
+      points += CANDY_POINTS;
+    }
+    seen.push(e.id);
+  }
+  update({ ...state, points, myCandies, friends: { ...state.friends, seen } });
 }

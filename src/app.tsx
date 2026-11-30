@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'preact/hooks';
-import { ArrowLeft } from 'lucide-preact';
+import { ArrowLeft, Users } from 'lucide-preact';
 import { BottomNav } from './components/BottomNav';
 import { Drawer } from './components/Drawer';
 import { TopBar } from './components/TopBar';
-import { useAppState } from './data/store';
+import { receiveFriendEvents, useAppState } from './data/store';
 import { href, useRoute, type Route } from './router';
 import { RecordScreen } from './screens/RecordScreen';
 import { CollectScreen } from './screens/CollectScreen';
 import { ConnectScreen } from './screens/ConnectScreen';
 import { AboutScreen } from './screens/AboutScreen';
 import { ItemsScreen } from './screens/ItemsScreen';
+import { FriendsScreen } from './screens/FriendsScreen';
 import { MakerScreen } from './screens/MakerScreen';
 import { canMakeSamples } from './data/maker';
 import { ShopScreen } from './screens/ShopScreen';
 
-const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く' };
+const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く', friends: 'ともだち' };
 
 export function App() {
   const route = useRoute();
@@ -23,6 +24,8 @@ export function App() {
   const { equipped } = useAppState();
 
   useEffect(() => setDrawerOpen(false), [route]);
+  // ともだち（見本）からのあめ・みがき：開いたときに届いている分を受け取る
+  useEffect(() => { receiveFriendEvents(); }, []);
   // きせかえ：<html> に付けるので、Portal で body に出す全画面レイヤーにも効く
   useEffect(() => {
     if (equipped.theme) document.documentElement.dataset.theme = equipped.theme;
@@ -30,19 +33,22 @@ export function App() {
   }, [equipped.theme]);
 
   // 交換所・もちものはマイページから入る下層の画面なので、戻るボタンを出す
-  const sub = route === 'shop' || route === 'items' || route === 'about' || route === 'maker';
+  const sub = route === 'shop' || route === 'items' || route === 'about' || route === 'maker' || route === 'friends';
   const back = () => (history.length > 1 ? history.back() : (location.hash = href('record')));
 
   return (
     <div class="app">
       <TopBar title={TITLES[route]} onMenu={() => setDrawerOpen(true)}
-        right={sub ? <button class="icon-btn" aria-label="もどる" onClick={back}><ArrowLeft size={18} strokeWidth={2.4} /></button> : null} />
+        right={sub ? <button class="icon-btn" aria-label="もどる" onClick={back}><ArrowLeft size={18} strokeWidth={2.4} /></button>
+          : route === 'connect' ? <a class="icon-btn friends-btn" href={href('friends')} aria-label="ともだち"><Users size={18} strokeWidth={2.4} /></a>
+          : null} />
       {route === 'record' && <RecordScreen />}
       {route === 'collect' && <CollectScreen />}
       {route === 'connect' && <ConnectScreen />}
       {route === 'shop' && <ShopScreen />}
       {route === 'items' && <ItemsScreen />}
       {route === 'about' && <AboutScreen />}
+      {route === 'friends' && <FriendsScreen />}
       {route === 'maker' && canMakeSamples && <MakerScreen />}
       <BottomNav route={route} />
       {drawerOpen && <Drawer onClose={() => setDrawerOpen(false)} />}

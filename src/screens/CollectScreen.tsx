@@ -25,7 +25,7 @@ function place(shape: Shape, i: number) {
 }
 
 export function CollectScreen() {
-  const { shapes, collections, publishCount } = useAppState();
+  const { shapes, collections, publishCount, myCandies } = useAppState();
   const [creating, setCreating] = useState(false);
   const [bottleOpenId, setBottleOpenId] = useState<string | null>(null);
   const bottleOpen = collections.find((c) => c.id === bottleOpenId) ?? null;
@@ -112,6 +112,7 @@ export function CollectScreen() {
             collection={bottleOpen}
             shapes={bottleOpen.shapeIds.map((id) => shapes.find((s) => s.id === id)).filter((s): s is Shape => !!s)}
             allShapes={shapes}
+            candies={myCandies[bottleOpen.id] ?? []}
             onSave={(patch) => updateCollection(bottleOpen.id, patch)}
             onDelete={() => { deleteCollection(bottleOpen.id); setBottleOpenId(null); }}
             onClose={() => setBottleOpenId(null)}
