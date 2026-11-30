@@ -20,8 +20,10 @@ export function stickerBox(shape: Shape) {
   return { x: b.minX * shape.aspect - pad, y: b.minY - pad, w: w + pad * 2, h: h + pad * 2, unit: Math.max(w, h) };
 }
 
-export function ShapeSticker({ shape, maxSide, uid }: { shape: Shape; maxSide: number; uid: string }) {
-  const url = usePhotoURL(shape.photoId);
+/** src：端末に保存していない写真（A お題の運営の写真など）を直接使うとき */
+export function ShapeSticker({ shape, maxSide, uid, src }: { shape: Shape; maxSide: number; uid: string; src?: string }) {
+  const saved = usePhotoURL(src ? undefined : shape.photoId);
+  const url = src ?? saved;
   const box = stickerBox(shape);
   const outline = toSvgPath(shape.outline, shape.aspect, 1, true);
   const clipId = `clip-${uid}`;

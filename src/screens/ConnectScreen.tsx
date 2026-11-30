@@ -5,7 +5,10 @@ import { FeedCard } from '../components/FeedCard';
 import { Portal } from '../components/Portal';
 import { TraceFlow } from '../components/TraceFlow';
 import { buildFeed, type FeedItem } from '../config/feed';
-import { setMyTrace, useAppState } from '../data/store';
+import { joinChallenge, setMyTrace, useAppState } from '../data/store';
+import { Celebrate } from '../components/Celebrate';
+import { activeThemeChallenge, PHOTO_CHALLENGES, requestChallengeFocus } from '../config/challenges';
+import { href } from '../router';
 import type { Shape } from '../data/storage';
 import { loadMakerBook } from '../data/maker';
 
@@ -31,7 +34,8 @@ function ownItems(shapes: Shape[]): FeedItem[] {
 let savedIndex = 0;
 
 export function ConnectScreen() {
-  const { myTraces, shapes } = useAppState();
+  const { myTraces, shapes, challengeEntries } = useAppState();
+  const [celebrateId, setCelebrateId] = useState<string | null>(null);
   // お題は必ず先頭（buildFeed が並べる）。開発版は「サンプルを描く」で描いたものも混ぜる
   const [FEED] = useState(() => buildFeed(loadMakerBook()));
   const ODAI = FEED.filter((p) => p.kind === 'odai');
@@ -59,7 +63,29 @@ export function ConnectScreen() {
         }
       />
 
-      {drawing && (
+      {drawing && drawing.kind === 'odai' ? (
+        // A お題：記録と同じく、なぞる → 描き足す・名付ける まで
+        <Portal>
+          <TraceFlow
+            photoURL={drawing.photo}
+            aspect={drawing.aspect}
+            topic={drawing.odaiTitle}
+            saveLabel="参加する"
+            onClose={() => setDrawing(null)}
+            onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
+              const ch = PHOTO_CHALLENGES.find((c) => c.id === drawing.challengeId)!;
+              const now = new Date().toISOString();
+              setMyTrace(drawing.id, { createdAt: now, name, outline, details, outlinePen, detailPens });
+              joinChallenge(
+                { challengeId: ch.id, createdAt: now, name, photoId: '', sampleSlug: ch.slug, aspect: drawing.aspect, outline, details, outlinePen, detailPens },
+                { points: ch.reward.points },
+              );
+              setDrawing(null);
+              setCelebrateId(ch.id);
+            }}
+          />
+        </Portal>
+      ) : drawing && (
         <Portal>
           <TraceFlow
             photoURL={drawing.photo}
@@ -74,6 +100,19 @@ export function ConnectScreen() {
           />
         </Portal>
       )}
+      {celebrateId && (() => {
+        const ch = PHOTO_CHALLENGES.find((c) => c.id === celebrateId);
+        const entry = challengeEntries.find((e) => e.challengeId === celebrateId);
+        if (!ch || !entry) return null;
+        const b = activeThemeChallenge();
+        const next = b && !challengeEntries.some((e) => e.challengeId === b.id) ? b : null;
+        return (
+          <Portal>
+            <Celebrate challenge={ch} entry={entry} next={next} onClose={() => setCelebrateId(null)}
+              onGoNext={() => { setCelebrateId(null); requestChallengeFocus(); location.hash = href('record'); }} />
+          </Portal>
+        );
+      })()}
     </div>
   );
 }

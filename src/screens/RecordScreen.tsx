@@ -1,11 +1,11 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Camera, Image as ImageIcon } from 'lucide-preact';
 import { Dots, Ring, Squiggle } from '../components/Deco';
 import { ChallengeDone } from '../components/ChallengeDone';
 import { Portal } from '../components/Portal';
 import { StickerArt } from '../components/StickerArt';
 import { TraceFlow } from '../components/TraceFlow';
-import { activeThemeChallenge } from '../config/challenges';
+import { activeThemeChallenge, takeChallengeFocus } from '../config/challenges';
 import { compressPhoto, savePhoto } from '../data/photos';
 import { addShape, joinChallenge, useAppState } from '../data/store';
 import { newId } from '../lib/path';
@@ -32,6 +32,17 @@ export function RecordScreen() {
   const [forChallenge, setForChallenge] = useState(false);
   const [doneId, setDoneId] = useState<string | null>(null);
   const doneEntry = doneId ? challengeEntries.find((e) => e.challengeId === doneId) : undefined;
+
+  const challengeRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!takeChallengeFocus()) return;
+    const el = challengeRef.current;
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('pulse');
+    const t = setTimeout(() => el.classList.remove('pulse'), 1600);
+    return () => clearTimeout(t);
+  }, []);
 
   const pick = (ref: typeof cameraRef, challengeMode: boolean) => {
     setForChallenge(challengeMode);
@@ -68,7 +79,7 @@ export function RecordScreen() {
 
       <div class="screen-inner record">
         {challenge && !joined && (
-          <section class="card challenge-card" aria-label={challenge.label}>
+          <section ref={challengeRef} class="card challenge-card" aria-label={challenge.label}>
             <div class="challenge-art"><StickerArt id={challenge.reward.stickerId} /></div>
             <span class="chip challenge-chip">{challenge.label}</span>
             <h2 class="head challenge-theme">{challenge.theme}</h2>

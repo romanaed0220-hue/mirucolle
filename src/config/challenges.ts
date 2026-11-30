@@ -1,7 +1,7 @@
 /*
  * 運営のチャレンジ（お題）。バックエンドがないので、ここに書いたものを「運営が出したお題」とみなす。
  * docs/01-app-spec.md 5.1
- *  - A 官方照片型：つながりの 1 枚目（いまは config/feed.ts の odai）
+ *  - A 官方照片型：つながりの 1 枚目。同じ写真にみんなが描く。いちばん新しく始まったものが「いま」、それより前は「これまで」
  *  - B 主題型：記録の入口。テーマだけ出して、写真は自分で見つけて撮る。参加すると入口が消える
  * 日付は端末のローカル日付で比べる（YYYY-MM-DD、両端を含む）。
  */
@@ -34,6 +34,56 @@ export const THEME_CHALLENGES: ThemeChallenge[] = [
     reward: { stickerId: 'hitsuji', points: 10 },
   },
 ];
+
+export type PhotoChallenge = {
+  id: string;
+  kind: 'photo';
+  label: string;
+  theme: string;
+  /** config/samplePhotos.ts の写真（kind: 'odai'） */
+  slug: string;
+  /** この日から「いまのお題」。次のお題が始まると「これまで」に回る */
+  start: string;
+  /** 参加でもらえるポイント（数値は【未定】の仮） */
+  reward: { points: number };
+};
+
+/** 古い順に書く */
+export const PHOTO_CHALLENGES: PhotoChallenge[] = [
+  { id: 'photo-2026-09-mushroom', kind: 'photo', label: '9月のお題', theme: 'きのこ', slug: 'mushroom', start: '2026-09-01', reward: { points: 5 } },
+  { id: 'photo-2026-10-manhole', kind: 'photo', label: '10月のお題', theme: 'マンホール', slug: 'manhole', start: '2026-10-01', reward: { points: 5 } },
+  { id: 'photo-2026-11-kobu', kind: 'photo', label: '11月のお題', theme: '木のこぶ', slug: 'kobu', start: '2026-11-01', reward: { points: 5 } },
+];
+
+const today = (now = new Date()) => now.toLocaleDateString('sv-SE');
+
+/** いまの A お題（始まっているうちでいちばん新しいもの） */
+export function currentPhotoChallenge(now = new Date()): PhotoChallenge | null {
+  const started = PHOTO_CHALLENGES.filter((c) => c.start <= today(now));
+  return started[started.length - 1] ?? null;
+}
+
+/** これまでのお題（A・B）。新しい順 */
+export function pastChallenges(now = new Date()): (PhotoChallenge | ThemeChallenge)[] {
+  const cur = currentPhotoChallenge(now);
+  const t = today(now);
+  const photos = PHOTO_CHALLENGES.filter((c) => c.start <= t && c !== cur);
+  const themes = THEME_CHALLENGES.filter((c) => c.end < t);
+  return [...photos, ...themes].sort((a, b) => (a.start < b.start ? 1 : -1));
+}
+
+/** 別の画面から「記録のお題カードを見せて」と頼む（A のお祝いから B へ） */
+const FOCUS_KEY = `${STORAGE_PREFIX}:focus-challenge`;
+export function requestChallengeFocus() {
+  try { sessionStorage.setItem(FOCUS_KEY, '1'); } catch { /* noop */ }
+}
+export function takeChallengeFocus(): boolean {
+  try {
+    const on = sessionStorage.getItem(FOCUS_KEY) === '1';
+    sessionStorage.removeItem(FOCUS_KEY);
+    return on;
+  } catch { return false; }
+}
 
 /** 開発版だけ：日付に関係なく最初のお題を開催中として扱う（マイページのスイッチ） */
 const FORCE_KEY = `${STORAGE_PREFIX}:force-challenge`;

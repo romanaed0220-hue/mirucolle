@@ -41,7 +41,7 @@ export function ChallengeDone({ challenge, entry, onClose }: Props) {
       </div>
 
       <footer class="cd-foot">
-        <button class="btn block" onClick={() => { copyEntryToCollect(entry.challengeId); setCopied(true); }} disabled={copied}>
+        <button class="btn block" onClick={async () => { setCopied(true); await copyEntryToCollect(entry.challengeId); }} disabled={copied}>
           {copied ? <><Check size={18} strokeWidth={2.6} />収集にも入れました</> : <><FlaskConical size={18} strokeWidth={2.4} />収集にも入れる</>}
         </button>
         <button class="btn primary block" onClick={onClose}>とじる</button>

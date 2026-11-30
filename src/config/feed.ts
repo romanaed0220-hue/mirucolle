@@ -25,10 +25,11 @@ export type ViewItem = Base & {
   card?: string;
 };
 export type AskItem = Base & { kind: 'ask'; traces: SampleTrace[] };
-export type OdaiItem = Base & { kind: 'odai'; odaiTitle: string; traces: SampleTrace[] };
+export type OdaiItem = Base & { kind: 'odai'; odaiTitle: string; traces: SampleTrace[]; challengeId: string };
 export type FeedItem = ViewItem | AskItem | OdaiItem;
 
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
+import { currentPhotoChallenge } from './challenges';
 import bundled from './sampleTraces.json';
 
 /** 写真の slug → 見え方。sampleTraces.json（書き出したものを入れる）＋ 開発版でその場で描いたもの */
@@ -54,11 +55,19 @@ export function buildFeed(extra: TraceBook = {}): FeedItem[] {
   for (const p of SAMPLE_PHOTOS) {
     const base = { photo: samplePhotoURL(p.slug), aspect: p.aspect };
     const traces = tracesOf(p.slug);
-    if (p.kind === 'odai') head.push({ ...base, id: `odai-${p.slug}`, kind: 'odai', odaiTitle: p.odaiTitle ?? 'お題', traces });
-    else if (p.kind === 'ask') asks.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces });
+    if (p.kind === 'odai') continue; // A お題の写真は下で、いまのお題だけ先頭に
+    if (p.kind === 'ask') asks.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces });
     else traces.forEach((t, i) => (i === 0 ? views : later).push({ ...base, id: `v-${p.slug}-${t.id}`, kind: 'view', trace: t }));
   }
   // 見るだけ ASK_EVERY 枚ごとに、先に描くを 1 枚
+  const cur = currentPhotoChallenge();
+  const curPhoto = cur && SAMPLE_PHOTOS.find((p) => p.slug === cur.slug);
+  if (cur && curPhoto) {
+    head.push({
+      photo: samplePhotoURL(cur.slug), aspect: curPhoto.aspect, id: `odai-${cur.slug}`, kind: 'odai',
+      odaiTitle: `${cur.label}：${cur.theme}`, traces: tracesOf(cur.slug), challengeId: cur.id,
+    });
+  }
   const rest = [...views, ...later];
   const out: FeedItem[] = [...head];
   rest.forEach((v, i) => {

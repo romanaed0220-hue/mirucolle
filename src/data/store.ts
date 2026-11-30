@@ -1,6 +1,8 @@
 // アプリ全体の状態。画面をまたいで共有し、変更のたびに localStorage へ保存する。
 import { useEffect, useState } from 'preact/hooks';
 import { newId } from '../lib/path';
+import { samplePhotoURL } from '../config/samplePhotos';
+import { savePhoto } from './photos';
 import { loadState, recordOpen, saveState, type AppState, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
 
 let state: AppState = recordOpen(loadState());
@@ -76,12 +78,21 @@ export function joinChallenge(entry: ChallengeEntry, reward: { stickerId?: strin
   });
 }
 
-/** 参加作品を収集にも入れる（写真は同じものを使う） */
-export function copyEntryToCollect(challengeId: string): string | null {
+/**
+ * 参加作品を収集にも入れる（写真は同じものを使う）。
+ * A お題の写真は運営のものなので、ここで取ってきて端末に保存してから形にする
+ */
+export async function copyEntryToCollect(challengeId: string): Promise<string | null> {
   const entry = state.challengeEntries.find((e) => e.challengeId === challengeId);
   if (!entry || entry.shapeId) return entry?.shapeId ?? null;
+  let photoId = entry.photoId;
+  if (!photoId && entry.sampleSlug) {
+    const blob = await (await fetch(samplePhotoURL(entry.sampleSlug))).blob();
+    photoId = newId();
+    await savePhoto(photoId, blob);
+  }
   const shape: Shape = {
-    id: newId(), createdAt: new Date().toISOString(), name: entry.name, photoId: entry.photoId,
+    id: newId(), createdAt: new Date().toISOString(), name: entry.name, photoId,
     aspect: entry.aspect, outline: entry.outline, details: entry.details,
     outlinePen: entry.outlinePen, detailPens: entry.detailPens,
   };
@@ -89,7 +100,7 @@ export function copyEntryToCollect(challengeId: string): string | null {
   update({
     ...state,
     shapes: [shape, ...state.shapes],
-    challengeEntries: state.challengeEntries.map((e) => (e === entry ? { ...e, shapeId: shape.id } : e)),
+    challengeEntries: state.challengeEntries.map((e) => (e.challengeId === challengeId ? { ...e, shapeId: shape.id, photoId } : e)),
   });
   return shape.id;
 }

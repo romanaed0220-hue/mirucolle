@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -45,6 +45,8 @@ export interface MyTrace {
   name: string;
   outline: Point[];
   details: Point[][];
+  outlinePen?: PenStyle;
+  detailPens?: PenStyle[];
 }
 
 /** コレクション：形をいくつか選んでテーマをつけ、瓶に入れて発表したもの */
@@ -62,8 +64,10 @@ export interface ChallengeEntry {
   challengeId: string;
   createdAt: string;
   name: string;
-  /** IndexedDB の写真キー（B 主題型は自分の写真） */
+  /** IndexedDB の写真キー（B 主題型は自分の写真）。A 官方照片型は収集に入れるまで ''（写真は sampleSlug） */
   photoId: string;
+  /** A 官方照片型：運営の写真（config/samplePhotos.ts の slug） */
+  sampleSlug?: string;
   aspect: number;
   outline: Point[];
   details: Point[][];
@@ -121,6 +125,8 @@ const migrations: Record<number, (s: any) => any> = {
   8: (s) => s,
   // v10：写真に貼るシール（stickers）とカード（card）。省略可なので既存データはそのまま
   9: (s) => s,
+  // v11：A お題の参加作品（sampleSlug）、つながりの見え方にペン。どちらも省略可
+  10: (s) => s,
 };
 
 function initialState(): AppState {

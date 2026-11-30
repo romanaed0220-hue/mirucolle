@@ -112,8 +112,10 @@ export function FeedCard({ item, mine, onDraw, onNext }: Props) {
               <Lines outline={t.outline} details={t.details} aspect={item.aspect} color={COLORS[i % COLORS.length]} width={3}
                 faded={focus !== null && focus !== t.id} />
             ))}
-            <Lines outline={mine.outline} details={mine.details} aspect={item.aspect} color={INK} width={4}
-              faded={focus !== null && focus !== 'mine'} />
+            <g opacity={focus !== null && focus !== 'mine' ? 0.18 : 1}>
+              <PenPath d={toSvgPath(mine.outline, item.aspect, 1, true)} pen={mine.outlinePen} base={4} halo={4} />
+              {mine.details.map((d, i) => <PenPath d={toSvgPath(d, item.aspect, 1, false)} pen={mine.detailPens?.[i]} base={4} halo={4} />)}
+            </g>
           </>
         ))}
       </Photo>
