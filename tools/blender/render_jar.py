@@ -169,7 +169,38 @@ def profile_tube():
     return lip_and_inner(side, Rr, 384, inner, lip=6)
 
 
-PROFILES = {"jar": profile, "maru": profile_maru, "beaker": profile_beaker, "glass": profile_glass, "vase": profile_vase, "tube": profile_tube}
+def profile_puni():
+    """ぷに瓶（広口瓶の Q 版）：低くて太い胴、大きな丸み、ドーナツのような厚い口"""
+    R2, H2 = 146, 236  # 胴の半径と、肩の上端の高さ
+    bc, sc = 96, 74
+    neck_r, lip = 104, 22
+    side = arc(R2 - bc, bc, bc, -90, 0, 20)[1:] + arc(R2 - sc, H2 - sc, sc, 0, 70, 16)
+    side += [(neck_r + 6, side[-1][1] + 8), (neck_r, side[-1][1] + 16)]
+    top = side[-1][1]
+    inner = [(neck_r - 8, top - 2)] + [(x - T * 1.2, z) for x, z in reversed(side[:-2])]
+    return lip_and_inner(side, neck_r, top, inner, lip=lip)
+
+
+def profile_pumaru():
+    """ぷにまる（まる瓶の Q 版）：ほぼ球の胴に、太く短い首と厚い口"""
+    Rb, cz = 150, 150
+    a0 = -math.degrees(math.acos(86 / Rb))
+    body = arc(0, cz, Rb, a0, 58, 30)
+    neck_r = 84
+    body = [(86, 4)] + [p for p in body if p[0] >= neck_r + 4] + [(neck_r, body[-1][1] + 22)]
+    top = body[-1][1]
+    inner = [(neck_r - 8, top - 4)] + [(x - T * x / Rb, z) for x, z in reversed(body[1:-1])] + [(80, T + 4)]
+    return lip_and_inner(body, neck_r, top, inner, lip=22)
+
+
+def profile_pubase():
+    """ぷに花瓶（花瓶の Q 版）：ずんぐりした胴、短い首、厚い口"""
+    side = smooth([(86, 0), (138, 34), (150, 118), (128, 200), (86, 246), (80, 268)], 4)
+    inner = [(x - T * 1.2, z) for x, z in reversed(side[1:-1])]
+    return lip_and_inner(side, 80, 270, [(72, 266)] + inner, lip=24)
+
+
+PROFILES = {"puni": profile_puni, "pumaru": profile_pumaru, "pubase": profile_pubase, "jar": profile, "maru": profile_maru, "beaker": profile_beaker, "glass": profile_glass, "vase": profile_vase, "tube": profile_tube}
 
 # ---- 星の瓶（回転体ではなく、星形を前後に押し出した平たい瓶。上のとがりは首にする） ----
 STAR_R, STAR_r, STAR_CZ, STAR_DEPTH, STAR_NECK = 168, 86, 190, 110, 52
