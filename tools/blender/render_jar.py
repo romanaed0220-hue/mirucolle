@@ -105,13 +105,22 @@ def profile():
     return outer, inner
 
 
+LIP_RINGS = []  # 口のドーナツ（中心の半径, 高さ, 太さ）。胴とは別の輪にする（つなぎ目に線の切れ端が出ないように）
+
+
 def lip_and_inner(outer_side, top_r, top_z, inner_side, lip=8):
-    """外側の線（下→上）の最後に丸い口をつけ、内側の線（上→下）をつなぐ"""
-    outer = [(0, 0)] + outer_side
+    """外側の線（下→上）の上に、ドーナツの口を「のせる」。胴は口の輪の中までのばして、内側の線（上→下）へ折り返す"""
     lip_c = top_z + lip
-    outer += arc(top_r + 2, lip_c, lip, -90, 180, 14)
-    ir = top_r + 2 - lip
-    inner = [(ir, lip_c - 2)] + inner_side + [(0, T)]
+    cr = top_r + 2  # ドーナツの断面の中心の半径
+    LIP_RINGS.append((cr, lip_c, lip))
+    # 胴の上はドーナツの下側（-55°あたり）にむかって広げてつなぐ。口の裏の巻き込み（線の切れ端に見える）を胴で隠す
+    a = math.radians(-55)
+    meet = (cr + lip * math.cos(a), lip_c + lip * math.sin(a))
+    # 首の段差（折れ角）は捨てて、胴から口の下までを角のない線でつなぐ
+    body = [p for p in outer_side if p[1] < meet[1] - lip * 0.9]
+    tail = smooth([body[-1], ((body[-1][0] + meet[0]) / 2 + 4, (body[-1][1] + meet[1]) / 2), meet], 4)
+    outer = [(0, 0)] + body[:-1] + tail + [(cr, lip_c)]
+    inner = [(top_r - T, lip_c)] + inner_side + [(0, T)]
     return outer, inner
 
 
@@ -237,7 +246,7 @@ if IS_STAR:
     TOP_Z = 0  # 下で首の高さから決める
 else:
     OUTER, INNER = PROFILES[SHAPE]()
-    TOP_Z = max(z for _, z in OUTER)
+    TOP_Z = max([z for _, z in OUTER] + [cz + rad for _, cz, rad in LIP_RINGS])
 if IS_STAR:
     TOP_Z = star_neck_base() - 14 + 46 + 14
 WALL_INNER = [(r, z) for r, z in INNER if r > 0]  # 物理の壁（内側の線）
@@ -254,7 +263,7 @@ def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def spin_profile(name, prof, steps=256):
+def spin_profile(name, prof, steps=256, rings=()):
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
@@ -263,6 +272,12 @@ def spin_profile(name, prof, steps=256):
     edges = [bm.edges.new((verts[i], verts[i + 1])) for i in range(len(verts) - 1)]
     bmesh.ops.spin(bm, geom=verts + edges, cent=(0, 0, 0), axis=(0, 0, 1),
                    angle=math.radians(360), steps=steps, use_duplicate=False)
+    # 口のドーナツ（断面は円）：胴とはつながっていない別の輪
+    for cr, cz, rad in rings:
+        circ = [(cr + rad * math.cos(2 * math.pi * k / 32), cz + rad * math.sin(2 * math.pi * k / 32)) for k in range(32)]
+        rv = [bm.verts.new((x * S, 0, z * S)) for x, z in circ]
+        re = [bm.edges.new((rv[i], rv[(i + 1) % len(rv)])) for i in range(len(rv))]
+        bmesh.ops.spin(bm, geom=rv + re, cent=(0, 0, 0), axis=(0, 0, 1), angle=math.radians(360), steps=steps, use_duplicate=False)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
@@ -603,6 +618,8 @@ def setup_scene():
         ls.linestyle = bpy.data.linestyles.new("ink")
     ls.linestyle.thickness = LINE_PX
     ls.linestyle.caps = "ROUND"
+    # 口と胴のつなぎ目などに出る短い切れ端（線頭）は描かない
+    # 口と胴のつなぎ目の短い切れ端は、形のほうで出ないようにする（lip_and_inner）
     ls.linestyle.color = hex_rgb(INK)
 
     # カメラ：正投影・少し見下ろし。アプリ座標 (160, 235) が画面の中心
@@ -693,11 +710,67 @@ def convex_hull(pts):
     return [list(p) for p in lower[:-1] + upper[:-1]]
 
 
+def densify(pts, step=1.0):
+    out = []
+    for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(r1 - r0, z1 - z0) / step))
+        out += [(r0 + (r1 - r0) * k / n, z0 + (z1 - z0) * k / n) for k in range(n)]
+    out.append(pts[-1])
+    return out
+
+
+def svg_lines(path):
+    """
+    輪郭線を計算で SVG にする（Freestyle だと口と胴のつなぎ目に切れ端が出るため）。
+    回転体の表面の点をたくさん画面に投影し、行ごとの左右の端をつないで外形にする。
+    ＋ 口の穴（楕円）と、ドーナツの口の下の線（手前半分）。太さはどこも同じ。
+    """
+    pts = densify([p for p in OUTER if p[0] > 0])
+    for cr, cz, rad in LIP_RINGS:
+        pts += [(cr + rad * math.cos(2 * math.pi * k / 96), cz + rad * math.sin(2 * math.pi * k / 96)) for k in range(96)]
+    rows = {}
+    for r, z in pts:
+        for k in range(720):
+            a = 2 * math.pi * k / 720
+            x, y = project(r * math.cos(a), r * math.sin(a), z)
+            key = round(y * 2)
+            lo, hi = rows.get(key, (x, x))
+            rows[key] = (min(lo, x), max(hi, x))
+    keys = sorted(rows)
+    left = [(rows[k][0], k / 2) for k in keys]
+    right = [(rows[k][1], k / 2) for k in reversed(keys)]
+
+    def soften(line, n=3):
+        out = []
+        for i in range(len(line)):
+            seg = line[max(0, i - n): i + n + 1]
+            out.append((sum(p[0] for p in seg) / len(seg), line[i][1]))
+        return out
+    ring = soften(left) + soften(right)
+    d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in ring[::2]) + " Z"
+    extra = []
+    for cr, cz, rad in LIP_RINGS:
+        # 口の穴：ドーナツの上の内側の楕円（全部）
+        ri, zi = cr - rad * 0.55, cz + rad * 0.82
+        cx, cy = project(0, 0, zi)
+        extra.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{ri:.1f}" ry="{ri * math.sin(TILT):.1f}"/>')
+        # ドーナツの下の線：手前半分の弧（左端 → 手前 → 右端）
+        ro, zo = cr + rad * 0.86, cz - rad * 0.5
+        arc_pts = [project(ro * math.cos(a), -ro * abs(math.sin(a)), zo) for a in [math.pi * k / 60 for k in range(61)]]
+        extra.append('<path d="M' + " L".join(f"{x:.1f},{y:.1f}" for x, y in arc_pts) + '"/>')
+    sw = LINE_PX / RES
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}">'
+           f'<g fill="none" stroke="{INK}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round">'
+           f'<path d="{d}"/>{"".join(extra)}</g></svg>')
+    with open(path, "w") as f:
+        f.write(svg)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     clear_scene()
     up, view = setup_scene()
-    jar = star_mesh("jar") if IS_STAR else spin_profile("jar", OUTER + INNER)
+    jar = star_mesh("jar") if IS_STAR else spin_profile("jar", OUTER + INNER, rings=LIP_RINGS)
     jar.hide_render = True
     extrusion, side_em = make_extrusion(jar, up, view)
     sc = bpy.context.scene
@@ -739,8 +812,12 @@ def main():
     set_blend(clear_mat)
     outline.data.materials.clear()
     outline.data.materials.append(clear_mat)
-    sc.render.filepath = os.path.join(OUT, f"{PREFIX}-lines.webp")
-    bpy.ops.render.render(write_still=True)
+    if LIP_RINGS and not IS_STAR:
+        # 厚い口の瓶：輪郭線は計算で SVG に（Freestyle の切れ端が出ないように）
+        svg_lines(os.path.join(OUT, f"{PREFIX}-lines.svg"))
+    else:
+        sc.render.filepath = os.path.join(OUT, f"{PREFIX}-lines.webp")
+        bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(outline, do_unlink=True)
 
     if IS_STAR:
