@@ -146,7 +146,7 @@ a.btn { text-decoration: none; color: var(--ink); }
   border-right: var(--border-w) solid var(--c-ink);
   padding: calc(var(--safe-top) + 16px) 20px calc(var(--safe-bottom) + 20px);
   display: flex; flex-direction: column; gap: 16px;
-  animation: drawer-in .18s steps(3) both;
+  animation: drawer-in .22s cubic-bezier(.2,.8,.2,1) both;
 }
 @keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; }

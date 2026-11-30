@@ -37,7 +37,7 @@ function Photo({ item, children }: { item: FeedItem; children?: preact.Component
   return (
     <div class="feed-stage" ref={stageRef}>
       <div class="feed-photo" style={{ width: `${size.w}px`, height: `${size.h}px` }}>
-        {src && <img src={src} alt="" draggable={false} />}
+        {src && <img decoding="async" src={src} alt="" draggable={false} />}
         {children}
         {item.kind === 'view' && <StickerLayer items={item.stickers} />}
       </div>

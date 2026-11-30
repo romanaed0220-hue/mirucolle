@@ -78,7 +78,7 @@
 }
 .way i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); flex: 0 0 auto; }
 .way.on { background: var(--highlight); box-shadow: var(--hard-sm); }
-.is-revealed .ways { animation: reveal .4s steps(4) both; }
+.is-revealed .ways { animation: reveal .3s ease-out both; }
 @keyframes reveal { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 
@@ -138,6 +138,7 @@
   position: absolute;
   padding: 0;
   animation: wobble 2.6s steps(1) infinite;
+  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
 .floater:active .sticker { transform: translate(2px, 2px); }
@@ -288,9 +289,9 @@
 .challenge-done { overflow-y: auto; }
 .cd-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 18px; text-align: center; position: relative; }
 .cd-title { font-size: 26px; }
-.cd-work { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: cd-pop .5s steps(5) both; }
+.cd-work { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: cd-pop .45s cubic-bezier(.3,1.5,.5,1) both; }
 .cd-name { font-size: 18px; }
-.cd-reward { display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; box-shadow: var(--hard-sm); animation: cd-pop .5s .35s steps(5) both; }
+.cd-reward { display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; box-shadow: var(--hard-sm); animation: cd-pop .45s .3s cubic-bezier(.3,1.5,.5,1) both; }
 .cd-sticker { width: 64px; flex: 0 0 auto; }
 .cd-sticker svg { display: block; width: 100%; height: auto; }
 .cd-reward-title { font-weight: 800; }

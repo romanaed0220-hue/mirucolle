@@ -48,7 +48,7 @@ export function DecorateStep(p: Props) {
     <>
       <div class="decorate-stage" ref={ref}>
         <div class="decorate-photo" style={{ width: `${size.w}px`, height: `${size.h}px` }}>
-          <img src={p.photoURL} alt="" draggable={false} />
+          <img decoding="async" src={p.photoURL} alt="" draggable={false} />
           <svg viewBox={`0 0 ${p.aspect} 1`} preserveAspectRatio="none" aria-hidden="true">
             <PenPath d={toSvgPath(p.outline, p.aspect, 1, true)} pen={p.outlinePen} base={3} halo={4} />
             {p.details.map((d, i) => <PenPath d={toSvgPath(d, p.aspect, 1, false)} pen={p.detailPens?.[i]} base={5} halo={4} />)}

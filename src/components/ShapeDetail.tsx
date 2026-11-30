@@ -73,7 +73,7 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
           </div>
         </header>
         <div class="detail-photo" style={{ aspectRatio: `${shape.aspect}` }}>
-          {url && <img src={url} alt="" />}
+          {url && <img decoding="async" src={url} alt="" />}
           <svg viewBox={`0 0 ${shape.aspect} 1`} preserveAspectRatio="none" aria-hidden="true">
             <PenPath d={toSvgPath(shape.outline, shape.aspect, 1, true)} pen={shape.outlinePen} base={3} halo={4} />
             {shape.details.map((d, i) => (

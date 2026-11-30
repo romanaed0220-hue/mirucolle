@@ -6,12 +6,20 @@
  */
 export function trackViewportHeight() {
   const vv = window.visualViewport;
-  const apply = () => {
-    const h = vv ? vv.height : window.innerHeight;
-    document.documentElement.style.setProperty('--vh', `${Math.round(h)}px`);
-    document.documentElement.style.setProperty('--vv-top', `${Math.round(vv ? vv.offsetTop : 0)}px`);
+  // スクロール中は何度も呼ばれる。<html> の CSS 変数を書くと全体のスタイル計算がやり直しになるので、
+  // 1 フレームに 1 回、値が変わったときだけ書く（iPhone で動きが重くなるのを防ぐ）
+  let last = { h: -1, top: -1 };
+  let raf = 0;
+  const write = () => {
+    raf = 0;
+    const h = Math.round(vv ? vv.height : window.innerHeight);
+    const top = Math.round(vv ? vv.offsetTop : 0);
+    if (h !== last.h) document.documentElement.style.setProperty('--vh', `${h}px`);
+    if (top !== last.top) document.documentElement.style.setProperty('--vv-top', `${top}px`);
+    last = { h, top };
   };
-  apply();
+  const apply = () => { if (!raf) raf = requestAnimationFrame(write); };
+  write();
   vv?.addEventListener('resize', apply);
   vv?.addEventListener('scroll', apply);
   window.addEventListener('resize', apply);

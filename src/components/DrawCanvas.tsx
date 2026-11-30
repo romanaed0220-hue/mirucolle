@@ -44,8 +44,11 @@ export function DrawCanvas(props: Props) {
   viewRef.current = view;
   const boxRef = useRef(box);
   boxRef.current = box;
-  // キャンバスの解像度の倍率。拡大しても線がぼやけないように（0.5 刻み、最大 3）
-  const res = Math.min(3, Math.ceil(view.z * 2) / 2);
+  // キャンバスの解像度の倍率。拡大しても線がぼやけないように（0.5 刻み、最大 3）。
+  // ただし全体で約 1200 万画素まで（iPhone で重くならないように）
+  const dprNow = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const maxRes = Math.max(1, Math.sqrt(12e6 / Math.max(1, box.w * box.h * dprNow * dprNow)));
+  const res = Math.min(3, maxRes, Math.ceil(view.z * 2) / 2);
   const resRef = useRef(res);
   resRef.current = res;
   const live = useRef<{ id: number; pts: Point[] } | null>(null);
@@ -249,7 +252,7 @@ export function DrawCanvas(props: Props) {
     <div class="draw-stage" ref={stageRef}>
       <div class="draw-box" ref={frameRef} style={{ width: `${box.w + 4}px`, height: `${box.h + 4}px` }}>
         <div class="draw-zoom" style={{ ...size, transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})` }}>
-          <img src={props.photoURL} alt="" draggable={false} />
+          <img decoding="async" src={props.photoURL} alt="" draggable={false} />
           <canvas ref={canvasRef} style={size} />
         </div>
         <div class="zoom-ctl" onPointerDown={(e) => e.stopPropagation()}>
