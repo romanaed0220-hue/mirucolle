@@ -4,8 +4,7 @@ import { Copy, Download, Pencil, X } from 'lucide-preact';
 import { Portal } from '../components/Portal';
 import { TraceFlow } from '../components/TraceFlow';
 import { SAMPLE_PHOTOS, samplePhotoURL, type SamplePhoto } from '../config/samplePhotos';
-import bundled from '../config/sampleTraces.json';
-import type { TraceBook } from '../config/feed';
+import { BUNDLED_TRACES, type TraceBook } from '../config/feed';
 import { addMakerTrace, loadMakerBook, makerExportFile, removeMakerTrace } from '../data/maker';
 import { newId } from '../lib/path';
 import { shareOrDownload } from '../lib/shareImage';
@@ -16,7 +15,7 @@ export function MakerScreen() {
   const [book, setBook] = useState<TraceBook>(loadMakerBook);
   const [drawing, setDrawing] = useState<SamplePhoto | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const shipped = bundled as unknown as TraceBook;
+  const shipped = BUNDLED_TRACES;
   const total = Object.values(book).reduce((n, l) => n + l.length, 0);
 
   const exportFile = async () => {

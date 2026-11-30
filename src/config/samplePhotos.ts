@@ -3,6 +3,7 @@
  * 写真は Wikimedia Commons の自由ライセンス（CC0／パブリックドメイン／CC BY）。CC BY はクレジット表示が必要
  * （マイページ →「このアプリについて」に出す）。public/samples/photos/<slug>.jpg（長辺 1000px 前後に縮小）。
  *  kind：view＝ほかの人の見え方をそのまま見る／ask＝先に描く、それから見る／odai＝今月のお題（いつも 1 枚目）
+ *  ask は「ごく一部だけ」（仕様 2）。いまは rings と stump の 2 枚
  * 見え方（なぞった線）は sampleTraces.json。開発版の「サンプルを描く」で描いて書き出したものを入れる。
  */
 export type PhotoKind = 'view' | 'ask' | 'odai';
@@ -16,11 +17,11 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
     credit: { title: "Coathangers upside down.JPG", author: "HTO", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:Coathangers_upside_down.JPG" } },
   { slug: 'egg', kind: 'view', aspect: 1.3333, what: '目玉焼き',
     credit: { title: "1Volskeoko.jpg", author: "Safranek-interia.eu", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:1Volskeoko.jpg" } },
-  { slug: 'cirrus', kind: 'ask', aspect: 1.3333, what: 'すじ雲',
+  { slug: 'cirrus', kind: 'view', aspect: 1.3333, what: 'すじ雲',
     credit: { title: "Quill-shaped cirrus cloud.jpg", author: "W.carter", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:Quill-shaped_cirrus_cloud.jpg" } },
-  { slug: 'cloud-heart', kind: 'ask', aspect: 1.3333, what: 'まるい雲',
+  { slug: 'cloud-heart', kind: 'view', aspect: 1.3333, what: 'まるい雲',
     credit: { title: "Un nuage au-dessus de Crévoux (Hautes-Alpes) proche cascades (mai 2021).jpg", author: "Benoît Prieur", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:Un_nuage_au-dessus_de_Cr%C3%A9voux_(Hautes-Alpes)_proche_cascades_(mai_2021).jpg" } },
-  { slug: 'foxglove', kind: 'ask', aspect: 1.0, what: '花のもよう',
+  { slug: 'foxglove', kind: 'view', aspect: 1.0, what: '花のもよう',
     credit: { title: "Foxglove Mah Jongg (6001023412).jpg", author: "Leslie Seaton from Seattle, WA, USA", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Foxglove_Mah_Jongg_(6001023412).jpg" } },
   { slug: 'faucet', kind: 'view', aspect: 1.3333, what: 'じゃぐち',
     credit: { title: "A hidden face.jpg", author: "sunshinecity from Italy", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:A_hidden_face.jpg" } },

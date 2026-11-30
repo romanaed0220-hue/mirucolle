@@ -34,22 +34,36 @@ import bundled from './sampleTraces.json';
 /** 写真の slug → 見え方。sampleTraces.json（書き出したものを入れる）＋ 開発版でその場で描いたもの */
 export type TraceBook = Record<string, SampleTrace[]>;
 
+export const BUNDLED_TRACES = bundled as unknown as TraceBook; // JSON は [x, y] を Point と推論できないので unknown 経由
+
+/** 先に描くカードを何枚おきに混ぜるか（ほとんどは見るだけ：仕様 2） */
+const ASK_EVERY = 4;
+
 /**
  * つながりの並び。お題がいつも先頭。
- *  - view：見え方 1 つにつき 1 枚。同じ写真の 2 つめ以降は後ろに回す。まだ見え方がない写真は ask にする
- *  - ask / odai：その写真の見え方を全部まとめて、描いたあとにひらく
+ *  - view：見え方 1 つにつき 1 枚。同じ写真の 2 つめ以降は後ろに回す。まだ見え方がない写真は出さない
+ *  - ask / odai：その写真の見え方を全部まとめて、描いたあとにひらく。ask は見るだけの間に間隔をあけて混ぜる
+ *  - 同じ id の見え方は 1 つだけ（書き出して取り込んだものが、開発版の手元にも残っているとき）
  */
 export function buildFeed(extra: TraceBook = {}): FeedItem[] {
-  const book = bundled as unknown as TraceBook; // JSON は [x, y] を Point と推論できないので unknown 経由
-  const tracesOf = (slug: string) => [...(book[slug] ?? []), ...(extra[slug] ?? [])];
-  const head: FeedItem[] = [], body: FeedItem[] = [], tail: FeedItem[] = [];
+  const tracesOf = (slug: string) => {
+    const list = [...(BUNDLED_TRACES[slug] ?? []), ...(extra[slug] ?? [])];
+    return list.filter((t, i) => list.findIndex((u) => u.id === t.id) === i);
+  };
+  const head: FeedItem[] = [], views: FeedItem[] = [], later: FeedItem[] = [], asks: FeedItem[] = [];
   for (const p of SAMPLE_PHOTOS) {
     const base = { photo: samplePhotoURL(p.slug), aspect: p.aspect };
     const traces = tracesOf(p.slug);
     if (p.kind === 'odai') head.push({ ...base, id: `odai-${p.slug}`, kind: 'odai', odaiTitle: p.odaiTitle ?? 'お題', traces });
-    else if (p.kind === 'view' && traces.length) {
-      traces.forEach((t, i) => (i === 0 ? body : tail).push({ ...base, id: `v-${p.slug}-${t.id}`, kind: 'view', trace: t }));
-    } else body.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces });
+    else if (p.kind === 'ask') asks.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces });
+    else traces.forEach((t, i) => (i === 0 ? views : later).push({ ...base, id: `v-${p.slug}-${t.id}`, kind: 'view', trace: t }));
   }
-  return [...head, ...body, ...tail];
+  // 見るだけ ASK_EVERY 枚ごとに、先に描くを 1 枚
+  const rest = [...views, ...later];
+  const out: FeedItem[] = [...head];
+  rest.forEach((v, i) => {
+    out.push(v);
+    if ((i + 1) % ASK_EVERY === 0 && asks.length) out.push(asks.shift()!);
+  });
+  return [...out, ...asks];
 }

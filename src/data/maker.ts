@@ -4,14 +4,25 @@
  * 開発版のつながりには、ここで描いたものもその場で混ぜて見せる（確認用）。
  */
 import { APP_ENV, STORAGE_PREFIX } from '../config/env';
-import type { SampleTrace, TraceBook } from '../config/feed';
+import { BUNDLED_TRACES, type SampleTrace, type TraceBook } from '../config/feed';
 
 export const canMakeSamples = APP_ENV !== 'prod';
 const KEY = `${STORAGE_PREFIX}:sample-maker`;
 
+/** 手元の見え方。アプリに取り込みずみ（sampleTraces.json に同じ id がある）ものは片付けて返す */
 export function loadMakerBook(): TraceBook {
   if (!canMakeSamples) return {};
-  try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  let book: TraceBook;
+  try { book = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  const shipped = new Set(Object.values(BUNDLED_TRACES).flat().map((t) => t.id));
+  let changed = false;
+  for (const slug of Object.keys(book)) {
+    const left = book[slug].filter((t) => !shipped.has(t.id));
+    if (left.length !== book[slug].length) changed = true;
+    if (left.length) book[slug] = left; else delete book[slug];
+  }
+  if (changed) saveMakerBook(book);
+  return book;
 }
 
 export function saveMakerBook(book: TraceBook) {
