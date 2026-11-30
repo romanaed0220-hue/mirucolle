@@ -102,14 +102,31 @@ sat = rgb.max(-1) - rgb.min(-1)
 # 1) 背景（四隅の色）を、外側からつながっている所だけ消す
 corners = np.concatenate([rgb[:8, :8].reshape(-1, 3), rgb[:8, -8:].reshape(-1, 3), rgb[-8:, :8].reshape(-1, 3), rgb[-8:, -8:].reshape(-1, 3)])
 bg = corners.mean(0)
-near_bg = np.linalg.norm(rgb - bg, axis=-1) < 0.05
+near_bg = np.linalg.norm(rgb - bg, axis=-1) < 0.035
 seed = np.zeros((H, W), bool); seed[0] = seed[-1] = True; seed[:, 0] = seed[:, -1] = True
 bgmask = flood(seed, near_bg)
-alpha = (~bgmask).astype(np.float32)
-# ふちを 1px なじませる
-a2 = alpha.copy()
-a2[1:-1, 1:-1] = (alpha[1:-1, 1:-1] * 4 + alpha[:-2, 1:-1] + alpha[2:, 1:-1] + alpha[1:-1, :-2] + alpha[1:-1, 2:]) / 8
-alpha = np.where(alpha > 0, np.maximum(a2, 0.5 * alpha), a2)
+# 瓶の本体（中心からつながっている所）だけ残す：外に散らばった点は消す
+center = np.zeros((H, W), bool); center[H // 2, W // 2] = True
+obj = flood(center, ~bgmask)
+bgmask = ~obj
+# ふち：背景の色がまざった 1px を削ってから、なめらかに（2 回ぼかす）
+obj_e = obj & ~dilate(~obj)
+
+
+def blur(a):
+    b = a.copy()
+    b[1:-1, 1:-1] = (a[1:-1, 1:-1] * 4 + a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]
+                     + (a[:-2, :-2] + a[:-2, 2:] + a[2:, :-2] + a[2:, 2:]) * 0.5) / 10
+    return b
+
+
+alpha = blur(blur(obj_e.astype(np.float32)))
+alpha = np.clip((alpha - 0.5) * 1.6 + 0.5, 0, 1)
+# ふちの色から背景のクリーム色を抜く：明るいところは白（シールのふち）、暗いところは墨（影）
+band = obj & dilate(dilate(dilate(~obj)))
+rgb = rgb.copy()
+rgb[band & (lum > 0.55)] = 1.0
+rgb[band & (lum <= 0.55)] = (0.102, 0.102, 0.102)
 
 dark = (lum < 0.32) & ~bgmask
 
@@ -192,7 +209,8 @@ inside = np.zeros((H, W), bool)
 for y in range(top, bottom + 1):
     if left_out[y] >= 0:
         inside[y, left_out[y]: int(2 * cx - left_out[y]) + 1] = True
-white = (lum > 0.9) & (sat < 0.08) & inside & ~dark
+# ハイライトは真っ白だけ（左側のうすいガラスは 0.94 くらいなので入れない）
+white = (lum > 0.985) & (sat < 0.025) & inside & ~dark
 glassy = inside & ~dark & ~white
 front_a = np.zeros((H, W), np.float32)
 front_a[dark & inside] = 1.0
