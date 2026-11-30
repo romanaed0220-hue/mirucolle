@@ -8,6 +8,8 @@
 すべて Blender で描く（アプリ側では重ねるだけ）。
 
   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/render_jar.py -- <出力フォルダ> [スタイルid ...]
+  JAR_SHAPE=<形> で瓶の形を変える（jar／maru／beaker／glass／vase／tube／star。既定は jar）。
+  jar 以外は jar-<形>-<id>-back.webp …、jar-<形>-lines.webp、jar-<形>.json に書き出す。
 
 出力（スタイルごと）:
   jar-<id>-back.webp  側面（押し出し）と瓶の奥半分（形の後ろに置く）
@@ -48,6 +50,9 @@ LINE_PX = 5  # 輪郭線の太さ（書き出し px。アプリでは約 2.5px�
 SIDE = 0  # 側面の押し出しのうち、かげ色の部分（いまはすべて黒）
 EDGE = 9  # 黒い押し出し（重い影）の厚み
 
+SHAPE = os.environ.get("JAR_SHAPE", "jar")
+PREFIX = "jar" if SHAPE == "jar" else f"jar-{SHAPE}"
+
 # ---- 形（ころんとした広口瓶） ----
 R = 128  # 胴の半径
 NECK = 100  # 首の半径
@@ -80,9 +85,112 @@ def profile():
     return outer, inner
 
 
-OUTER, INNER = profile()
+def lip_and_inner(outer_side, top_r, top_z, inner_side, lip=8):
+    """外側の線（下→上）の最後に丸い口をつけ、内側の線（上→下）をつなぐ"""
+    outer = [(0, 0)] + outer_side
+    lip_c = top_z + lip
+    outer += arc(top_r + 2, lip_c, lip, -90, 180, 14)
+    ir = top_r + 2 - lip
+    inner = [(ir, lip_c - 2)] + inner_side + [(0, T)]
+    return outer, inner
+
+
+def smooth(pts, n=6):
+    """折れ線の角を少しだけ丸める（Chaikin）"""
+    for _ in range(n):
+        out = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            out += [(a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75)]
+        out.append(pts[-1])
+        pts = out
+    return pts
+
+
+def profile_maru():
+    """まる瓶：ころんとした丸い胴に、広めの短い首"""
+    Rb, cz = 140, 150  # 胴の球の半径と中心の高さ
+    a0 = -math.degrees(math.acos(70 / Rb))  # 底の平らなところ（半径 70）から
+    body = arc(0, cz, Rb, a0, 62, 28)  # 下から肩まで
+    neck_r = 78
+    body = [(70, 4)] + [p for p in body if p[0] >= neck_r - 2] + [(neck_r, 315)]
+    inner = [(neck_r - 8, 310)] + [(x - T * x / Rb, z) for x, z in reversed(body[1:-1])] + [(64, T + 4)]
+    return lip_and_inner(body, neck_r, 322, inner)
+
+
+def profile_beaker():
+    """ビーカー：まっすぐな筒。口が少し外へ開く"""
+    Rr = 118
+    side = arc(Rr - 22, 22, 22, -90, 0, 8) + [(Rr, 330), (Rr + 8, 352)]
+    inner = [(Rr - T, 345), (Rr - T, 30)] + arc(Rr - 22, 22, 22 - T, 0, -90, 8)[1:]
+    return lip_and_inner(side, Rr + 8, 352, inner, lip=6)
+
+
+def profile_glass():
+    """グラス：底がすぼまり、口が広いコップ。底は厚いガラス"""
+    side = smooth([(88, 0), (92, 40), (112, 200), (132, 350)], 3)
+    inner = [(125, 348), (106, 200), (86, 58), (80, 50)]
+    outer, inn = lip_and_inner(side, 132, 352, inner, lip=5)
+    inn[-1] = (0, 50)  # 底の内側は高い位置（厚い底）
+    return outer, inn
+
+
+def profile_vase():
+    """花瓶：大きな胴、細い首、ひらいた口"""
+    side = smooth([(72, 0), (118, 40), (142, 130), (118, 240), (70, 300), (66, 340), (92, 380)], 4)
+    inner = [(x - T, z) for x, z in reversed(side[1:-1])]
+    return lip_and_inner(side, 92, 382, [(84, 376)] + inner)
+
+
+def profile_tube():
+    """試験管：細い筒、丸い底"""
+    Rr = 66
+    side = arc(0, Rr, Rr, -90, 0, 16)[1:] + [(Rr, 380)]
+    inner = [(Rr - T, 376)] + arc(0, Rr, Rr - T, 0, -90, 16)[:-1]
+    return lip_and_inner(side, Rr, 384, inner, lip=6)
+
+
+PROFILES = {"jar": profile, "maru": profile_maru, "beaker": profile_beaker, "glass": profile_glass, "vase": profile_vase, "tube": profile_tube}
+
+# ---- 星の瓶（回転体ではなく、星形を前後に押し出した平たい瓶。上のとがりは首にする） ----
+STAR_R, STAR_r, STAR_CZ, STAR_DEPTH, STAR_NECK = 168, 86, 190, 110, 52
+
+
+def star_outline(shrink=0.0):
+    """正面から見た星（x, z）。上のとがりは首に置きかえる。shrink で内側へ"""
+    R, r = STAR_R - shrink, STAR_r - shrink * 0.6
+    pts = []
+    for k in range(10):
+        a = math.radians(90 + 36 * k)
+        rad = R if k % 2 == 0 else r
+        pts.append((rad * math.cos(a), STAR_CZ + rad * math.sin(a)))
+    # 上のとがり（k=0）の両どなり（k=9, k=1）の辺が x=±NECK と交わる点で切る
+    nk = STAR_NECK - shrink
+    tip = pts[0]
+    left_in, right_in = pts[1], pts[9]
+    # 辺の上で |x| = nk になる点（直線の補間）
+    def on_edge(a, b):
+        t = (abs(a[0]) - nk) / (abs(a[0]) - abs(b[0]))
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    l, rr = on_edge(left_in, tip), on_edge(right_in, tip)
+    return [rr, l] + pts[1:10]
+
+
+def star_neck_base():
+    """首をつける高さ（星の上の切り口）"""
+    return star_outline()[0][1]
+
+
+IS_STAR = SHAPE == "star"
+if IS_STAR:
+    OUTER, INNER = [], []
+    TOP_Z = 0  # 下で首の高さから決める
+else:
+    OUTER, INNER = PROFILES[SHAPE]()
+    TOP_Z = max(z for _, z in OUTER)
+if IS_STAR:
+    TOP_Z = star_neck_base() - 14 + 46 + 14
 WALL_INNER = [(r, z) for r, z in INNER if r > 0]  # 物理の壁（内側の線）
-TOP_Z = max(z for _, z in OUTER)
+MID_Z = TOP_Z * 0.45  # 明暗を決める中心の高さ
 
 
 def hex_rgb(h):
@@ -104,6 +212,38 @@ def spin_profile(name, prof, steps=256):
     edges = [bm.edges.new((verts[i], verts[i + 1])) for i in range(len(verts) - 1)]
     bmesh.ops.spin(bm, geom=verts + edges, cent=(0, 0, 0), axis=(0, 0, 1),
                    angle=math.radians(360), steps=steps, use_duplicate=False)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    return obj
+
+
+def star_mesh(name):
+    """星形を前後に押し出して、角を丸めた平たい瓶"""
+    mesh = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    bm = bmesh.new()
+    ring = star_outline()
+    vs = [bm.verts.new((x * S, -STAR_DEPTH / 2 * S, z * S)) for x, z in ring]
+    face = bm.faces.new(vs)
+    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
+    moved = [e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, verts=moved, vec=(0, STAR_DEPTH * S, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=16 * S, segments=4, affect="EDGES", profile=0.5)
+    # 首：ほかの瓶と同じ丸い首と口（回転体）を、星の上の切り口に立てる
+    z0 = star_neck_base() - 14
+    neck_side = [(STAR_NECK - 4, z0), (STAR_NECK - 4, z0 + 46)]
+    lip_c = z0 + 46 + 7
+    neck_side += arc(STAR_NECK - 2, lip_c, 7, -90, 180, 12)
+    neck_side += [(STAR_NECK - 9, lip_c - 2), (STAR_NECK - 9, z0)]
+    nv = [bm.verts.new((r * S, 0, z * S)) for r, z in neck_side]
+    ne = [bm.edges.new((nv[i], nv[i + 1])) for i in range(len(nv) - 1)]
+    bmesh.ops.spin(bm, geom=nv + ne, cent=(0, 0, 0), axis=(0, 0, 1), angle=math.radians(360), steps=96, use_duplicate=False)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
@@ -168,11 +308,11 @@ def glass_material(name, glass_hex, shade_hex, alpha_lit, alpha_shade, highlight
     tc = nt.nodes.new("ShaderNodeTexCoord")
     center = nt.nodes.new("ShaderNodeVectorMath")
     center.operation = "SUBTRACT"
-    center.inputs[1].default_value = (0, 0, 190 * S)
+    center.inputs[1].default_value = (0, 0, MID_Z * S)
     link(nt, tc.outputs["Object"], center.inputs[0])
     squash = nt.nodes.new("ShaderNodeVectorMath")  # 縦方向は弱める（胴の側面はほぼ真横を向く）
     squash.operation = "MULTIPLY"
-    squash.inputs[1].default_value = (1, 1, 0.55)
+    squash.inputs[1].default_value = (1, 0.12, 0.45) if IS_STAR else (1, 1, 0.55)
     link(nt, center.outputs["Vector"], squash.inputs[0])
     norm = nt.nodes.new("ShaderNodeVectorMath")
     norm.operation = "NORMALIZE"
@@ -222,7 +362,8 @@ def glass_material(name, glass_hex, shade_hex, alpha_lit, alpha_shade, highlight
     link(nt, tr.outputs[0], mix.inputs[1])
     link(nt, em.outputs[0], mix.inputs[2])
     link(nt, mix.outputs[0], out.inputs["Surface"])
-    set_blend(m, cull=True)  # ガラスの厚みの裏側の面は描かない（縁が二重にならないように）
+    # ガラスの厚みの裏側の面は描かない（縁が二重にならないように）。星は中が詰まった板なので、奥の面も描く
+    set_blend(m, cull=not IS_STAR)
     return m
 
 
@@ -403,7 +544,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     clear_scene()
     up, view = setup_scene()
-    jar = spin_profile("jar", OUTER + INNER)
+    jar = star_mesh("jar") if IS_STAR else spin_profile("jar", OUTER + INNER)
     jar.hide_render = True
     extrusion, side_em = make_extrusion(jar, up, view)
     sc = bpy.context.scene
@@ -419,7 +560,7 @@ def main():
             half = keep_half(jar, front)
             half.data.materials.clear()
             half.data.materials.append(glass_material(f"glass-{sid}-{part}", glass_hex, shade_hex, a_lit, a_shade, highlight))
-            sc.render.filepath = os.path.join(OUT, f"jar-{sid}-{part}.webp")
+            sc.render.filepath = os.path.join(OUT, f"{PREFIX}-{sid}-{part}.webp")
             bpy.ops.render.render(write_still=True)
             bpy.data.objects.remove(half, do_unlink=True)
         print("rendered", sid)
@@ -439,10 +580,13 @@ def main():
     set_blend(clear_mat)
     outline.data.materials.clear()
     outline.data.materials.append(clear_mat)
-    sc.render.filepath = os.path.join(OUT, "jar-lines.webp")
+    sc.render.filepath = os.path.join(OUT, f"{PREFIX}-lines.webp")
     bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(outline, do_unlink=True)
 
+    if IS_STAR:
+        print("done (star: 物理の線はあとで)", OUT)
+        return
     left = [project(-r, 0, z) for r, z in WALL_INNER]
     right = [project(r, 0, z) for r, z in reversed(WALL_INNER)]
     ring = []
@@ -450,7 +594,7 @@ def main():
         for k in range(72):
             a = 2 * math.pi * k / 72
             ring.append(project(r * math.cos(a), r * math.sin(a), z))
-    with open(os.path.join(OUT, "jar.json"), "w") as f:
+    with open(os.path.join(OUT, f"{PREFIX}.json"), "w") as f:
         json.dump({
             "viewBox": [VW, VH],
             "wallLeft": left,
