@@ -46,12 +46,24 @@ BASE_Y = 450  # 底の中心のアプリ座標 y
 TILT = math.radians(float(os.environ.get("JAR_TILT", "10")))  # 見下ろす角度
 S = 0.01  # アプリの 1 単位 → Blender の長さ
 RES = 2  # 書き出しの倍率（640 x 940）
-LINE_PX = 5  # 輪郭線の太さ（書き出し px。アプリでは約 2.5px）
+LINE_PX = 8 if os.environ.get("JAR_LOOK") == "toon" else 5  # 輪郭線の太さ（書き出し px。アプリではその半分）
 SIDE = 0  # 側面の押し出しのうち、かげ色の部分（いまはすべて黒）
 EDGE = 9  # 黒い押し出し（重い影）の厚み
 
 SHAPE = os.environ.get("JAR_SHAPE", "jar")
 PREFIX = "jar" if SHAPE == "jar" else f"jar-{SHAPE}"
+# JAR_LOOK=toon：三渲二のカートゥーン（色つきガラス・3 段の明暗・形の決まったハイライト・太い線）
+LOOK = os.environ.get("JAR_LOOK", "")
+if LOOK:
+    PREFIX += f"-{LOOK}"
+# 3 段の色（明るい面・中間・かげ）。かげも黒にせず同じ色の濃いめ
+TOON = {
+    "soda": ("#C9F2EE", "#8ADBD4", "#3E9C95"),
+    "peach": ("#FFD9E4", "#FFADC4", "#D9668A"),
+    "lemon": ("#FFF1B8", "#FFDF6B", "#C9A325"),
+    "lilac": ("#E6DDFF", "#C5B3FF", "#7E67D6"),
+    "night": ("#CCD9FF", "#93AEFF", "#4A63C9"),
+}
 
 # ---- 形（ころんとした広口瓶） ----
 R = 128  # 胴の半径
@@ -367,6 +379,87 @@ def glass_material(name, glass_hex, shade_hex, alpha_lit, alpha_shade, highlight
     return m
 
 
+def toon_material(name, sid, a_tones, highlight):
+    """三渲二のガラス：色つき・3 段の明暗（くっきり）・ハイライトは縦長の帯 2 本（瓶の丸みに沿って曲がる）"""
+    light, mid, dark = TOON[sid]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    # 明暗：瓶の中心から外への向きと、左上からの光（glass_material と同じ考え方）
+    center = nt.nodes.new("ShaderNodeVectorMath"); center.operation = "SUBTRACT"
+    center.inputs[1].default_value = (0, 0, MID_Z * S)
+    link(nt, tc.outputs["Object"], center.inputs[0])
+    squash = nt.nodes.new("ShaderNodeVectorMath"); squash.operation = "MULTIPLY"
+    squash.inputs[1].default_value = (1, 0.12, 0.45) if IS_STAR else (1, 1, 0.55)
+    link(nt, center.outputs["Vector"], squash.inputs[0])
+    norm = nt.nodes.new("ShaderNodeVectorMath"); norm.operation = "NORMALIZE"
+    link(nt, squash.outputs["Vector"], norm.inputs[0])
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = Vector((-1.0, 0.0, 0.3)).normalized()
+    link(nt, norm.outputs["Vector"], dot.inputs[0])
+    lit_map = nt.nodes.new("ShaderNodeMapRange"); lit_map.inputs["From Min"].default_value = -1.0
+    link(nt, dot.outputs["Value"], lit_map.inputs["Value"])
+    lit = lit_map.outputs["Result"]
+
+    def ramp3(sock, c0, c1, c2):
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        cr = r.color_ramp
+        cr.interpolation = "CONSTANT"
+        cr.elements[0].position = 0.0; cr.elements[0].color = c0
+        cr.elements[1].position = 0.2; cr.elements[1].color = c1
+        e = cr.elements.new(0.48); e.color = c2
+        link(nt, sock, r.inputs["Fac"])
+        return r
+    tone = ramp3(lit, (*hex_rgb(dark), 1), (*hex_rgb(mid), 1), (*hex_rgb(light), 1))
+    a0, a1, a2 = a_tones
+    alpha = ramp3(lit, (a0, a0, a0, 1), (a1, a1, a1, 1), (a2, a2, a2, 1))
+    a_bw = nt.nodes.new("ShaderNodeRGBToBW"); link(nt, alpha.outputs["Color"], a_bw.inputs[0])
+
+    # ハイライト：瓶の軸のまわりの角度（カメラ正面が 0、左がマイナス）で帯を決める
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); link(nt, tc.outputs["Object"], sep.inputs[0])
+    neg_y = nt.nodes.new("ShaderNodeMath"); neg_y.operation = "MULTIPLY"; neg_y.inputs[1].default_value = -1
+    link(nt, sep.outputs["Y"], neg_y.inputs[0])
+    ang = nt.nodes.new("ShaderNodeMath"); ang.operation = "ARCTAN2"
+    link(nt, sep.outputs["X"], ang.inputs[0]); link(nt, neg_y.outputs[0], ang.inputs[1])
+    def band(sock, lo, hi):
+        g = nt.nodes.new("ShaderNodeMath"); g.operation = "GREATER_THAN"; g.inputs[1].default_value = lo
+        l = nt.nodes.new("ShaderNodeMath"); l.operation = "LESS_THAN"; l.inputs[1].default_value = hi
+        link(nt, sock, g.inputs[0]); link(nt, sock, l.inputs[0])
+        mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+        link(nt, g.outputs[0], mul.inputs[0]); link(nt, l.outputs[0], mul.inputs[1])
+        return mul.outputs[0]
+    if IS_STAR:
+        # 星は平たいので、左の上半分に斜めの帯（x で決める）
+        s1 = band(sep.outputs["X"], -1.25, -0.95)
+        s2 = band(sep.outputs["X"], -0.80, -0.70)
+    else:
+        s1 = band(ang.outputs[0], -1.02, -0.70)
+        s2 = band(ang.outputs[0], -0.56, -0.47)
+    hz = band(sep.outputs["Z"], TOP_Z * 0.16 * S, TOP_Z * 0.80 * S)
+    hz2 = band(sep.outputs["Z"], TOP_Z * 0.44 * S, TOP_Z * 0.74 * S)
+    m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; link(nt, s1, m1.inputs[0]); link(nt, hz, m1.inputs[1])
+    m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; link(nt, s2, m2.inputs[0]); link(nt, hz2, m2.inputs[1])
+    hl = nt.nodes.new("ShaderNodeMath"); hl.operation = "MAXIMUM"; link(nt, m1.outputs[0], hl.inputs[0]); link(nt, m2.outputs[0], hl.inputs[1])
+    hl_k = nt.nodes.new("ShaderNodeMath"); hl_k.operation = "MULTIPLY"; hl_k.inputs[1].default_value = highlight
+    link(nt, hl.outputs[0], hl_k.inputs[0])
+
+    white = nt.nodes.new("ShaderNodeMix"); white.data_type = "RGBA"
+    white.inputs["B"].default_value = (1, 1, 1, 1)
+    link(nt, hl_k.outputs[0], white.inputs["Factor"]); link(nt, tone.outputs["Color"], white.inputs["A"])
+    a_max = nt.nodes.new("ShaderNodeMath"); a_max.operation = "MAXIMUM"
+    link(nt, a_bw.outputs[0], a_max.inputs[0]); link(nt, hl_k.outputs[0], a_max.inputs[1])
+    em = nt.nodes.new("ShaderNodeEmission"); link(nt, white.outputs["Result"], em.inputs["Color"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    link(nt, a_max.outputs[0], mix.inputs[0]); link(nt, tr.outputs[0], mix.inputs[1]); link(nt, em.outputs[0], mix.inputs[2])
+    link(nt, mix.outputs[0], out.inputs["Surface"])
+    set_blend(m, cull=not IS_STAR)
+    return m
+
+
 def solid_material(name):
     """側面・影用のべた塗り（色はあとで差し替える）"""
     m = bpy.data.materials.new(name)
@@ -559,7 +652,13 @@ def main():
                 e.hide_render = front  # 側面と塗りつぶしは奥のレイヤーだけ
             half = keep_half(jar, front)
             half.data.materials.clear()
-            half.data.materials.append(glass_material(f"glass-{sid}-{part}", glass_hex, shade_hex, a_lit, a_shade, highlight))
+            if LOOK == "toon":
+                # 奥：色つきの 3 段（かげは濃く）。手前：うすく、ハイライトだけはっきり
+                tones = (0.95, 0.72, 0.5) if not front else (0.1, 0.1, 0.1)
+                mat = toon_material(f"toon-{sid}-{part}", sid, tones, 1.0 if front else 0.0)
+            else:
+                mat = glass_material(f"glass-{sid}-{part}", glass_hex, shade_hex, a_lit, a_shade, highlight)
+            half.data.materials.append(mat)
             sc.render.filepath = os.path.join(OUT, f"{PREFIX}-{sid}-{part}.webp")
             bpy.ops.render.render(write_still=True)
             bpy.data.objects.remove(half, do_unlink=True)
