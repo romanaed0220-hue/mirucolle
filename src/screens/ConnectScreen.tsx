@@ -92,11 +92,10 @@ export function ConnectScreen() {
           <TraceFlow
             photoURL={drawing.photo}
             aspect={drawing.aspect}
-            outlineOnly
             saveLabel="描いて、見る"
             onClose={() => setDrawing(null)}
-            onSave={async ({ outline }) => {
-              setMyTrace(drawing.id, { createdAt: new Date().toISOString(), name: '', outline, details: [] });
+            onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
+              setMyTrace(drawing.id, { createdAt: new Date().toISOString(), name, outline, details, outlinePen, detailPens });
               setDrawing(null);
             }}
           />
