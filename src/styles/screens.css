@@ -533,3 +533,15 @@
 .candy-row { display: flex; justify-content: space-around; gap: 8px; }
 .candy-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border: var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; }
 .candy-btn svg { width: 48px; height: 48px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; margin-bottom: -6px; }
+.sec-head .record-h { margin: 0; }
+.sec-head .btn-text { padding: 2px 0; }
+.news-all { overflow-y: auto; padding-bottom: 8px; }
+.past-more { justify-content: center; align-items: center; text-align: center; gap: 6px; background: var(--accent); }
+.past-list .cat-tabs { flex: 0 0 auto; margin-top: 0; }
+.past-list-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 4px 2px 12px; }
+.past-year { font-size: 16px; margin-bottom: 8px; }
+.past-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.past-grid .past-card { flex: none; width: 100%; padding: 6px; }
+.past-grid .past-theme-name { font-size: 13px; }
+.past-grid .past-state { font-size: 10px; }

@@ -8,11 +8,15 @@ import { TraceFlow } from '../components/TraceFlow';
 import { activeThemeChallenge, currentPhotoChallenge, pastChallenges, takeChallengeFocus } from '../config/challenges';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { PastChallenge } from '../components/PastChallenge';
+import { PastCard, PastList } from '../components/PastList';
 import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
 import { addShape, joinChallenge, useAppState } from '../data/store';
 import { newId } from '../lib/path';
 import { href } from '../router';
+
+/** 記録に並べる「これまでのお題」の数（それより前は「すべて見る」で） */
+const PAST_IN_ROW = 4;
 
 type PickedPhoto = { blob: Blob; url: string; width: number; height: number };
 
@@ -40,6 +44,7 @@ export function RecordScreen() {
   const photoJoined = !!photoNow && challengeEntries.some((e) => e.challengeId === photoNow.id);
   const past = pastChallenges();
   const [pastId, setPastId] = useState<string | null>(null);
+  const [pastAll, setPastAll] = useState(false);
   const pastOpen = past.find((c) => c.id === pastId);
 
   const challengeRef = useRef<HTMLElement>(null);
@@ -134,19 +139,14 @@ export function RecordScreen() {
           <>
             <h3 class="head record-h">これまでのお題</h3>
             <div class="past-row">
-              {past.map((c) => {
-                const did = challengeEntries.some((e) => e.challengeId === c.id);
-                return (
-                  <button class="card past-card" onClick={() => setPastId(c.id)}>
-                    <span class="past-thumb">
-                      {c.kind === 'photo' ? <img decoding="async" loading="lazy" src={samplePhotoURL(c.slug)} alt="" /> : <StickerArt id={c.reward.stickerId} />}
-                    </span>
-                    <span class="small past-label">{c.label}</span>
-                    <b class="past-theme-name">{c.theme}</b>
-                    <span class={`past-state${did ? ' did' : ''}`}>{did ? '参加ずみ' : '見る・あとから参加'}</span>
-                  </button>
-                );
-              })}
+              {past.slice(0, PAST_IN_ROW).map((c) => (
+                <PastCard c={c} did={challengeEntries.some((e) => e.challengeId === c.id)} onOpen={() => setPastId(c.id)} />
+              ))}
+              {past.length > PAST_IN_ROW && (
+                <button class="card past-card past-more" onClick={() => setPastAll(true)}>
+                  <b>すべて見る</b><span class="small muted">{past.length} のお題</span>
+                </button>
+              )}
             </div>
           </>
         )}
@@ -185,6 +185,7 @@ export function RecordScreen() {
           />
         </Portal>
       )}
+      {pastAll && <Portal><PastList items={past} onOpen={setPastId} onClose={() => setPastAll(false)} /></Portal>}
       {pastOpen && <Portal><PastChallenge challenge={pastOpen} onClose={() => setPastId(null)} /></Portal>}
       {doneEntry && challenge && (
         <Portal><ChallengeDone challenge={challenge} entry={doneEntry} onClose={() => setDoneId(null)} /></Portal>

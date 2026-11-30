@@ -141,10 +141,22 @@ export function polishFriendJar(key: string): boolean {
   return true;
 }
 
-/** ともだちの瓶にあめを入れる（ポイントはもらった人に入る：仕様 5.4） */
-export function giveCandy(key: string, type: string) {
+/** きょうこのともだちにあめをあげたか（1 人に 1 日 1 つ） */
+export const gaveCandyToday = (friendId: string) => state.friends.candyDay[friendId] === todayStr();
+
+/** ともだちの瓶にあめを入れる（ポイントはもらった人に入る：仕様 5.4）。1 人に 1 日 1 つ */
+export function giveCandy(friendId: string, key: string, type: string): boolean {
+  if (gaveCandyToday(friendId)) return false;
   const list = state.friends.given[key] ?? [];
-  update({ ...state, friends: { ...state.friends, given: { ...state.friends.given, [key]: [...list, { id: newId(), type }] } } });
+  update({
+    ...state,
+    friends: {
+      ...state.friends,
+      given: { ...state.friends.given, [key]: [...list, { id: newId(), type }] },
+      candyDay: { ...state.friends.candyDay, [friendId]: todayStr() },
+    },
+  });
+  return true;
 }
 
 /**

@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -105,7 +105,7 @@ export interface AppState {
   /** いま使っているきせかえ・カード（未設定＝いつもの） */
   equipped: { theme?: string; card?: string };
   /** ともだち（見本）：みがいた日（瓶のキー → YYYY-MM-DD）、入れたあめ、受け取ったできごと */
-  friends: { polished: Record<string, string>; given: Record<string, CandyPiece[]>; seen: string[] };
+  friends: { polished: Record<string, string>; given: Record<string, CandyPiece[]>; seen: string[]; candyDay: Record<string, string> };
   /** 自分の瓶にもらったあめ（コレクションの id → あめ） */
   myCandies: Record<string, CandyPiece[]>;
 }
@@ -136,11 +136,13 @@ const migrations: Record<number, (s: any) => any> = {
   10: (s) => s,
   // v12：ともだち（見本）とあめ
   11: (s) => ({ ...s, friends: { polished: {}, given: {}, seen: [] }, myCandies: {} }),
+  // v13：あめはともだち 1 人に 1 日 1 つ（あげた日を覚える）
+  12: (s) => ({ ...s, friends: { ...s.friends, candyDay: {} } }),
 };
 
 function initialState(): AppState {
   return { version: SCHEMA_VERSION, firstOpenedAt: new Date().toISOString(), openedDays: [], shapes: [], myTraces: {}, collections: [], publishCount: 0, challengeEntries: [], stickers: [], points: 0, owned: [], equipped: {},
-    friends: { polished: {}, given: {}, seen: [] }, myCandies: {} };
+    friends: { polished: {}, given: {}, seen: [], candyDay: {} }, myCandies: {} };
 }
 
 function migrate(raw: any): AppState {
