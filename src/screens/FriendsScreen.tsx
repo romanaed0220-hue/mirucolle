@@ -8,7 +8,8 @@ import { JarFog } from '../components/JarFog';
 import { Portal } from '../components/Portal';
 import { bottleById } from '../config/bottles';
 import { CANDY_POINTS, FRIEND_EVENTS, FRIENDS, POLISH_POINTS, dustyJarIndex, friendById, friendJar, jarKey, type Friend } from '../config/friends';
-import { giveCandy, polishFriendJar, receiveFriendEvents, useAppState } from '../data/store';
+import { giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
+import { href } from '../router';
 import { requestOrientationPermission } from '../lib/orientation';
 
 export function Avatar({ f, size = 'm' }: { f: Friend; size?: 's' | 'm' }) {
@@ -17,12 +18,22 @@ export function Avatar({ f, size = 'm' }: { f: Friend; size?: 's' | 'm' }) {
 
 function NewsItem({ e }: { e: (typeof FRIEND_EVENTS)[number] }) {
   const f = friendById(e.friend)!;
+  const { friends, myCandies } = useAppState();
+  const jarId = friends.eventJar[e.id];
+  const waiting = e.kind === 'candy' && !!jarId && (myCandies[jarId] ?? []).length > 0;
+  // タップで、届いた瓶を開く（ふって、あめを受け取る）
+  const open = () => {
+    if (!jarId) return;
+    requestOrientationPermission();
+    requestOpenJar(jarId);
+    location.hash = href('collect');
+  };
   return (
-    <li class="card news-item">
+    <li class={`card news-item${waiting ? ' waiting' : ''}`} onClick={open} role="button" tabIndex={0}>
       <Avatar f={f} size="s" />
       <span class="small">
         {e.kind === 'candy'
-          ? <>{f.name}さんが、あなたの瓶にあめを入れてくれました <b>+{CANDY_POINTS}pt</b></>
+          ? <>{f.name}さんが、あなたの瓶にあめを入れてくれました{waiting ? <b>　瓶をふって受け取る</b> : <> <b>+{CANDY_POINTS}pt</b></>}</>
           : <>{f.name}さんが、あなたの瓶をみがいてくれました</>}
       </span>
       {e.kind === 'candy' ? <span class="news-candy"><CandyArt type={e.candy ?? 'pink'} /></span> : <Sparkles size={18} />}
@@ -132,7 +143,7 @@ function FriendDetail({ friend, onClose }: { friend: Friend; onClose: () => void
               <button class="card friend-jar" onClick={() => { requestOrientationPermission(); setJarIdx(i); }}>
                 <span class={`friend-jar-pic${dusty ? ' dusty' : ''}`}><BottleIcon style={bottleById(j.bottleId)} /></span>
                 <b>{j.theme}</b>
-                <span class="small muted">{dusty ? 'くもってる' : 'ピカピカ'}</span>
+                <span class="small muted">{i === dustyJarIndex(friend) ? (dusty ? 'きょうの瓶・くもってる' : 'きょうの瓶・ピカピカ') : 'ピカピカ'}</span>
               </button>
             </li>
           );
@@ -149,8 +160,11 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
   const [jar] = useState(() => friendJar(friend, index));
   const today = new Date().toLocaleDateString('sv-SE');
   // くもるのは、その日えらばれた 1 つの瓶だけ
-  const dusty = index === dustyJarIndex(friend) && friends.polished[key] !== today;
+  const isToday = index === dustyJarIndex(friend); // きょうの瓶：くもるのも、あめが入るのもこの瓶だけ
+  const dusty = isToday && friends.polished[key] !== today;
   const candyDone = friends.candyDay[friend.id] === today;
+  const todayTheme = friend.jars[dustyJarIndex(friend)].theme;
+  const [blingKey, setBlingKey] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
 
@@ -163,17 +177,20 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
         candies={friends.given[key] ?? []}
         label={`${friend.name}さんの瓶`}
         onClose={onClose}
-        hint={note ?? (dusty ? 'くもっています。指でこすって、みがいてあげましょう。' : candyDone ? `きょうは${friend.name}さんにあめをあげました。瓶をタップすると、ゆれます。` : '瓶をタップすると、ゆれます。')}
+        blingKey={blingKey}
+        hint={note ?? (dusty ? 'くもっています。指でこすって、みがいてあげましょう。'
+          : !isToday ? `きょうのあめは「${todayTheme}」の瓶へ。`
+          : candyDone ? `きょうは${friend.name}さんにあめをあげました。瓶をタップすると、ゆれます。` : '瓶をタップすると、ゆれます。')}
         overlay={(w, h) => dusty && (
           <JarFog w={w} h={h} onClean={() => {
-            if (polishFriendJar(key)) setNote(`ピカピカになりました！ ポイント +${POLISH_POINTS}`);
+            if (polishFriendJar(key)) { setBlingKey((k) => k + 1); setNote(`ピカピカになりました！ ポイント +${POLISH_POINTS}`); }
           }} />
         )}
-        actions={
+        actions={isToday && (
           <button class="btn primary" onClick={() => setPicking(true)} disabled={candyDone}>
             <Candy size={18} strokeWidth={2.4} />{candyDone ? 'きょうはあげました' : 'あめをあげる'}
           </button>
-        }
+        )}
       />
       {picking && (
         <div class="overlay candy-pick" onClick={() => setPicking(false)}>

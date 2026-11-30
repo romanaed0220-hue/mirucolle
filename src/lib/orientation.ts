@@ -6,7 +6,12 @@ let asked = false;
 
 export function requestOrientationPermission(): void {
   const DOE = (window as any).DeviceOrientationEvent;
-  if (asked || !DOE || typeof DOE.requestPermission !== 'function') return;
+  const DME = (window as any).DeviceMotionEvent; // 振る（あめを受け取る）用の加速度も同じタップで
+  if (asked) return;
+  const reqs: Promise<unknown>[] = [];
+  if (DOE && typeof DOE.requestPermission === 'function') reqs.push(DOE.requestPermission());
+  if (DME && typeof DME.requestPermission === 'function') reqs.push(DME.requestPermission());
+  if (!reqs.length) return;
   asked = true;
-  DOE.requestPermission().catch(() => { asked = false; });
+  Promise.all(reqs).catch(() => { asked = false; });
 }

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Plus } from 'lucide-preact';
 import { BottleIcon } from '../components/BottleIcon';
 import { BottleView } from '../components/BottleView';
@@ -8,7 +8,7 @@ import { Dots, HalfCircle, Ring, Squiggle } from '../components/Deco';
 import { Portal } from '../components/Portal';
 import { ShapeDetail } from '../components/ShapeDetail';
 import { hashOf, ShapeSticker } from '../components/ShapeSticker';
-import { addCollection, deleteCollection, takeLastAddedId, updateCollection, useAppState } from '../data/store';
+import { addCollection, collectCandies, deleteCollection, takeLastAddedId, takeOpenJar, updateCollection, useAppState } from '../data/store';
 import type { Shape } from '../data/storage';
 import { requestOrientationPermission } from '../lib/orientation';
 import { href } from '../router';
@@ -33,6 +33,11 @@ export function CollectScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = shapes.find((s) => s.id === openId) ?? null;
   const [newId] = useState(takeLastAddedId);
+  // おとどけから来たら、その瓶を開く（傾きの許可は、おとどけをタップしたときに取ってある）
+  useEffect(() => {
+    const id = takeOpenJar();
+    if (id && collections.some((c) => c.id === id)) setBottleOpenId(id);
+  }, []);
 
   return (
     <div class="screen fill">
@@ -113,6 +118,7 @@ export function CollectScreen() {
             shapes={bottleOpen.shapeIds.map((id) => shapes.find((s) => s.id === id)).filter((s): s is Shape => !!s)}
             allShapes={shapes}
             candies={myCandies[bottleOpen.id] ?? []}
+            onCollect={() => collectCandies(bottleOpen.id)}
             onSave={(patch) => updateCollection(bottleOpen.id, patch)}
             onDelete={() => { deleteCollection(bottleOpen.id); setBottleOpenId(null); }}
             onClose={() => setBottleOpenId(null)}

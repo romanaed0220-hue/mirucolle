@@ -4,7 +4,7 @@ import { newId } from '../lib/path';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { savePhoto } from './photos';
 import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
-import { CANDY_POINTS, FRIEND_EVENTS, POLISH_POINTS } from '../config/friends';
+import { CANDY_POINTS, FRIEND_EVENTS, POLISH_POINTS, todayJarIndex } from '../config/friends';
 
 let state: AppState = recordOpen(loadState());
 saveState(state);
@@ -159,26 +159,52 @@ export function giveCandy(friendId: string, key: string, type: string): boolean 
   return true;
 }
 
+/** 自分の「きょうの瓶」（ともだちのあめ・みがきが届く瓶）。瓶がなければ null */
+export function myTodayJar(): Collection | null {
+  const i = todayJarIndex('me', state.collections.length);
+  return i >= 0 ? state.collections[i] : null;
+}
+
 /**
  * ともだちからのできごと（見本）を受け取る。届く日になったもの、まだ受け取っていないものだけ。
- * あめは自分の最初の瓶に入り、ポイントがもらえる。瓶がまだなければ、瓶ができるまで待つ
+ * あめは自分の「きょうの瓶」に入って待っている（瓶をふると受け取ってポイント）。瓶がまだなければ、瓶ができるまで待つ
  */
 export function receiveFriendEvents() {
   const start = new Date(state.firstOpenedAt).getTime();
   const days = Math.floor((Date.now() - start) / 86400000);
   const due = FRIEND_EVENTS.filter((e) => e.day <= days && !state.friends.seen.includes(e.id));
-  if (!due.length) return;
-  const jar = state.collections[0];
-  let points = state.points;
+  const jar = myTodayJar();
+  if (!due.length || !jar) return; // 自分の瓶ができてから届く
   const seen = [...state.friends.seen];
+  const eventJar = { ...state.friends.eventJar };
   const myCandies = { ...state.myCandies };
   for (const e of due) {
-    if (!jar) continue; // 自分の瓶ができてから届く
     if (e.kind === 'candy') {
       myCandies[jar.id] = [...(myCandies[jar.id] ?? []), { id: newId(), type: e.candy ?? 'pink', from: e.friend } as CandyPiece];
-      points += CANDY_POINTS;
     }
+    eventJar[e.id] = jar.id;
     seen.push(e.id);
   }
-  update({ ...state, points, myCandies, friends: { ...state.friends, seen } });
+  update({ ...state, myCandies, friends: { ...state.friends, seen, eventJar } });
+}
+
+/** 瓶をふって、届いているあめを全部受け取る。受け取った数を返す */
+export function collectCandies(collectionId: string): number {
+  const n = (state.myCandies[collectionId] ?? []).length;
+  if (!n) return 0;
+  update({ ...state, points: state.points + n * CANDY_POINTS, myCandies: { ...state.myCandies, [collectionId]: [] } });
+  return n;
+}
+
+/** 別の画面から「この瓶を開いて」と頼む（おとどけ → 収集） */
+const OPEN_JAR_KEY = 'open-jar';
+export function requestOpenJar(id: string) {
+  try { sessionStorage.setItem(OPEN_JAR_KEY, id); } catch { /* noop */ }
+}
+export function takeOpenJar(): string | null {
+  try {
+    const id = sessionStorage.getItem(OPEN_JAR_KEY);
+    sessionStorage.removeItem(OPEN_JAR_KEY);
+    return id;
+  } catch { return null; }
 }

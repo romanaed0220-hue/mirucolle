@@ -545,3 +545,21 @@
 .past-grid .past-card { flex: none; width: 100%; padding: 6px; }
 .past-grid .past-theme-name { font-size: 13px; }
 .past-grid .past-state { font-size: 10px; }
+
+/* ---------- ピカッ（みがき終わり・あめを受け取ったとき） ---------- */
+.bling { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.bling-shine { position: absolute; inset: 0; overflow: hidden; }
+.bling-shine i { position: absolute; top: -20%; bottom: -20%; width: 28%; left: -40%; background: rgba(255, 255, 255, .75); transform: skewX(-20deg); animation: shine .7s .1s ease-in-out both; }
+@keyframes shine { from { left: -40%; } to { left: 120%; } }
+.bling-star { position: absolute; transform: translate(-50%, -50%) scale(0); animation: star-pop .9s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes star-pop {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(-40deg); opacity: 1; }
+  45% { transform: translate(-50%, -50%) scale(1.15) rotate(10deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0) rotate(60deg); opacity: 0; }
+}
+/* 受け取ったあめは上へ飛んでいって消える */
+.bottle-candy.collecting > svg { animation: candy-out .7s ease-in both; }
+@keyframes candy-out { 0% { transform: scale(1); } 30% { transform: scale(1.4); } 100% { transform: translateY(-260px) scale(.6); opacity: 0; } }
+.news-item { cursor: pointer; }
+.news-item.waiting { background: var(--accent); }
+.news-item.waiting b { white-space: nowrap; }

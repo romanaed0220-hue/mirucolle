@@ -26,12 +26,17 @@ export const FRIENDS: Friend[] = [
   ] },
 ];
 
-/** きょうくもっている瓶（ともだち 1 人につき 1 つ。日付とともだちから決まるので、1 日のあいだは同じ） */
-export function dustyJarIndex(f: Friend, day = new Date().toLocaleDateString('sv-SE')): number {
+/**
+ * 「きょうの瓶」：その日くもる瓶で、あめもこの瓶にだけ入る（あめが散らばらないように）。
+ * 1 人につき 1 日 1 つ。名前と日付から決まるので 1 日のあいだは同じで、日によって変わる
+ */
+export function todayJarIndex(owner: string, count: number, day = new Date().toLocaleDateString('sv-SE')): number {
+  if (count <= 0) return -1;
   let h = 0;
-  for (const ch of `${f.id}:${day}`) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  return Math.abs(h) % f.jars.length;
+  for (const ch of `${owner}:${day}`) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return Math.abs(h) % count;
 }
+export const dustyJarIndex = (f: Friend) => todayJarIndex(f.id, f.jars.length);
 
 /** 瓶をひとつ区別するキー */
 export const jarKey = (f: Friend, i: number) => `${f.id}:${i}`;

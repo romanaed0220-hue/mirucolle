@@ -12,9 +12,11 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import Matter from 'matter-js';
 import { Pencil, Trash2, X } from 'lucide-preact';
 import { BOTTLE_MAX_SHAPES } from '../config/bottles';
+import { CANDY_POINTS } from '../config/friends';
 import JAR from '../config/jar.json';
 import type { CandyPiece, Collection, Shape } from '../data/storage';
 import { CandyArt } from './CandyArt';
+import { Bling } from './Bling';
 import { useFit } from '../lib/useFit';
 import { ShapePickGrid } from './ShapePickGrid';
 import { ShapeSticker, stickerBox } from './ShapeSticker';
@@ -93,12 +95,16 @@ type Props = {
   hint?: string;
   /** 瓶の絵の上に重ねるもの（くもり など）。大きさ（px）を受け取る */
   overlay?: (w: number, h: number) => ComponentChildren;
+  /** 自分の瓶：ふったら、届いているあめを全部受け取る。受け取った数を返す */
+  onCollect?: () => number;
+  /** 変わるたびに「ピカッ」（みがき終わり など） */
+  blingKey?: number;
 };
 
 const CANDY_SIZE = 34;
 const candyKey = (c: CandyPiece) => `candy-${c.id}`;
 
-export function BottleView({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = 'コレクション', srcOf, actions, hint, overlay }: Props) {
+export function BottleView({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = 'コレクション', srcOf, actions, hint, overlay, onCollect, blingKey = 0 }: Props) {
   const style = collection.bottleId;
   const [stageRef, size] = useFit<HTMLDivElement>(VW / VH);
   const scale = size.w / VW;
@@ -111,6 +117,14 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
   scaleRef.current = scale;
   const [tilting, setTilting] = useState(false);
   const [editing, setEditing] = useState(false);
+  // ピカッ：外から（blingKey）と、あめを受け取ったとき
+  const [ownBling, setOwnBling] = useState(0);
+  const [got, setGot] = useState<string | null>(null);
+  const collecting = useRef(false);
+  const candiesRef = useRef(candies);
+  candiesRef.current = candies;
+  const collectRef = useRef(onCollect);
+  collectRef.current = onCollect;
 
   // 形の大きさは、瓶に入った時点の個数で決めて、あとから変えない（中で急に大きさが変わらないように）
   const sizeOf = (s: Shape | CandyPiece) => {
@@ -242,9 +256,35 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
       void box.offsetWidth; // アニメーションを最初からやり直す
       box.classList.add('shaking');
     }
+    // 届いているあめがあれば、ふったときに全部受け取る（飛んでいく → ピカッ → ポイント）
+    if (collectRef.current && candiesRef.current.length && !collecting.current) {
+      collecting.current = true;
+      candiesRef.current.forEach((c) => elRefs.current.get(candyKey(c))?.classList.add('collecting'));
+      window.setTimeout(() => {
+        const n = collectRef.current?.() ?? 0;
+        collecting.current = false;
+        if (n) { setOwnBling((k) => k + 1); setGot(`あめを ${n} こ受け取りました（+${n * CANDY_POINTS}pt）`); }
+      }, 650);
+    }
   };
   const shakeRef = useRef(shake);
   shakeRef.current = shake;
+
+  // スマホを振ったら、瓶をタップしたのと同じ（ゆれる＋あめを受け取る）
+  useEffect(() => {
+    let lastAt = 0;
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.acceleration;
+      if (!a || a.x === null || a.y === null || a.z === null) return;
+      const now = performance.now();
+      if (Math.hypot(a.x, a.y, a.z) > 14 && now - lastAt > 900) {
+        lastAt = now;
+        shakeRef.current();
+      }
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, []);
 
   // 指の操作：形をつまんで動かす（つまむ点は瓶の内側に制限）／瓶を軽くタップしたらゆらす
   useEffect(() => {
@@ -337,12 +377,14 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
           <img class="bottle-img" src={IMG(`jar-${style}-front`)} alt="" draggable={false} />
           <img class="bottle-img" src={IMG('jar-lines')} alt="" draggable={false} />
           {overlay?.(size.w, size.h)}
+          {blingKey > 0 && <Bling key={`b${blingKey}`} />}
+          {ownBling > 0 && <Bling key={`o${ownBling}`} />}
         </div>
       </div>
 
       <footer class="bottle-foot">
         <p class="small muted bottle-hint">
-          {hint ?? (tilting ? '傾けると転がります。瓶をタップすると、ゆれます。' : '指でつまんで動かせます。瓶をタップすると、ゆれます。')}
+          {got ?? hint ?? (candies.length && onCollect ? `ともだちからあめが ${candies.length} こ届いています。瓶をふって（タップして）受け取りましょう。` : null) ?? (tilting ? '傾けると転がります。瓶をタップすると、ゆれます。' : '指でつまんで動かせます。瓶をタップすると、ゆれます。')}
         </p>
         <div class="flow-foot">
           {actions}
