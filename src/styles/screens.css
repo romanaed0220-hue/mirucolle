@@ -27,7 +27,7 @@
 .shelf { position: relative; z-index: 1; padding: 0 20px 16px; }
 .shelf-cap { display: inline-block; margin-bottom: 10px; background: var(--c-yellow); border-radius: 6px; }
 .shelf-row { display: flex; gap: 14px; align-items: flex-end; }
-.bottle { width: 40px; height: 58px; overflow: visible; }
+.bottle { width: 48px; height: auto; overflow: visible; } /* 縦横比は瓶の絵から（BottleIcon） */
 
 /* ---------- つながり（重なったカード） ---------- */
 .connect-screen { overflow: hidden; }
@@ -517,12 +517,12 @@
 .friend-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: var(--ink); font: inherit; text-align: left; box-shadow: var(--hard-sm); }
 .friend-main { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .friend-shelf { display: flex; gap: 6px; }
-.friend-shelf .bottle { width: 24px; height: 35px; }
+.friend-shelf .bottle { width: 30px; }
 .friend-dusty { background: var(--page-outside); font-size: 10px; }
 .friend-name { font-size: 18px; }
 .friend-jars { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding-top: 8px; }
 .friend-jar { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 10px; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
-.friend-jar-pic .bottle { width: 70px; height: 103px; }
+.friend-jar-pic .bottle { width: 90px; }
 .friend-jar-pic.dusty { filter: saturate(.4) brightness(.92); }
 .jar-fog { position: absolute; inset: 0; z-index: 3; touch-action: none; cursor: grab; }
 .bottle-candy svg { width: 100%; height: 100%; display: block; }

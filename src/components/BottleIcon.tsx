@@ -5,12 +5,14 @@ import JAR from '../config/jar.json';
 
 const [VW, VH] = JAR.viewBox as [number, number];
 const OUTLINE = JAR.silhouette.map((p) => p.join(',')).join(' ');
+const HAS_LINES = (JAR as { lines?: boolean }).lines !== false;
+const RATIO = { aspectRatio: `${VW} / ${VH}` };
 const IMG = (name: string) => `${import.meta.env.BASE_URL}jars/${name}.webp`;
 
 export function BottleIcon({ style, locked, empty }: { style?: BottleStyle; locked?: boolean; empty?: boolean }) {
   if (locked || empty || !style) {
     return (
-      <svg class="bottle" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
+      <svg class="bottle" style={RATIO} viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
         <polygon points={OUTLINE} fill={locked ? 'var(--line)' : 'none'} opacity={locked ? 0.12 : 1}
           stroke={locked ? 'none' : 'var(--muted)'} stroke-width="14" stroke-dasharray={empty ? '28 20' : undefined}
           stroke-linejoin="round" />
@@ -18,10 +20,10 @@ export function BottleIcon({ style, locked, empty }: { style?: BottleStyle; lock
     );
   }
   return (
-    <span class="bottle bottle-pic" aria-hidden="true">
+    <span class="bottle bottle-pic" style={RATIO} aria-hidden="true">
       <img src={IMG(`jar-${style.id}-back`)} alt="" />
       <img src={IMG(`jar-${style.id}-front`)} alt="" />
-      <img src={IMG('jar-lines')} alt="" />
+      {HAS_LINES && <img src={IMG('jar-lines')} alt="" />}
     </span>
   );
 }

@@ -66,8 +66,15 @@ function isOutside(x: number, y: number, lidOn: boolean) {
 }
 
 
+// 瓶の中の広さに合わせて、形の大きさを縮める（もとの瓶：内側がおよそ 244 × 360）
+const WXS = WALL.map((p) => p[0]), WYS = WALL.map((p) => p[1]);
+const ROOM = (Math.max(...WXS) - Math.min(...WXS)) * (Math.max(...WYS) - Math.min(...WYS));
+const SIZE_K = Math.min(1, Math.sqrt(ROOM / (244 * 360)));
+/** 輪郭線を別の画像で重ねるか（AI の絵から作った瓶は front に線が入っている） */
+export const JAR_HAS_LINES = (JAR as { lines?: boolean }).lines !== false;
+
 function maxSideFor(n: number) {
-  return Math.max(60, Math.min(100, 116 - n * 6));
+  return Math.round(Math.max(60, Math.min(100, 116 - n * 6)) * SIZE_K);
 }
 
 const DROP_EVERY = 260; // 形が 1 つ落ちてくる間隔（ms）
@@ -375,7 +382,7 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
             ))}
           </div>
           <img class="bottle-img" src={IMG(`jar-${style}-front`)} alt="" draggable={false} />
-          <img class="bottle-img" src={IMG('jar-lines')} alt="" draggable={false} />
+          {JAR_HAS_LINES && <img class="bottle-img" src={IMG('jar-lines')} alt="" draggable={false} />}
           {overlay?.(size.w, size.h)}
           {blingKey > 0 && <Bling key={`b${blingKey}`} />}
           {ownBling > 0 && <Bling key={`o${ownBling}`} />}
