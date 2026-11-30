@@ -32,6 +32,8 @@ function ownItems(shapes: Shape[]): FeedItem[] {
 
 // タブを切り替えても、めくった位置を覚えておく（アプリを開き直すとお題から）
 let savedIndex = 0;
+/** 記録の「いまのお題」から来たとき、1 枚目（お題）から見せる */
+export const resetConnectToTop = () => { savedIndex = 0; };
 
 export function ConnectScreen() {
   const { myTraces, shapes, challengeEntries } = useAppState();

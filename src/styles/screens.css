@@ -5,7 +5,7 @@
 
 /* ---------- 記録 ---------- */
 .record { display: flex; flex-direction: column; gap: 18px; padding-top: 28px; }
-.record-title { font-size: 26px; }
+.record-title { font-size: 24px; }
 .steps { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; box-shadow: var(--hard-sm); }
 .step-n {
@@ -87,7 +87,45 @@
 .drawer-about { padding: 14px; }
 .drawer-about .muted { margin-top: 6px; }
 
-.record-actions { display: flex; flex-direction: column; gap: 10px; }
+.record-actions { display: flex; gap: 10px; }
+.record-actions .record-cta { flex: 1; }
+.record-album { flex: 0 0 auto; }
+.record-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -8px; font-weight: 700; }
+.record-step { display: inline-flex; align-items: center; gap: 5px; }
+.record-step b { width: 20px; height: 20px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 11px; }
+.record-arrow { color: var(--muted); }
+.record-note { margin-top: -8px; }
+.record-h { font-size: 16px; margin-top: 10px; margin-bottom: -6px; }
+
+/* いまの A お題（つながりへ） */
+.odai-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; text-align: left; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
+.odai-card img { width: 64px; height: 64px; object-fit: cover; border: var(--border); border-radius: var(--r-sm); flex: 0 0 auto; }
+.odai-card-text { flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.odai-card-text b { font-size: 18px; }
+.odai-card-chip { background: var(--tag); font-size: 10px; }
+
+/* これまでのお題（横にスクロール） */
+.past-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 6px 10px 2px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+.past-row::-webkit-scrollbar { display: none; }
+.past-card { flex: 0 0 132px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px; text-align: left; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
+.past-thumb { width: 100%; aspect-ratio: 1; border: var(--border); border-radius: var(--r-sm); overflow: hidden; display: grid; place-items: center; background: var(--challenge); margin-bottom: 4px; }
+.past-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.past-thumb svg { width: 80%; height: auto; }
+.past-label { color: var(--muted); font-size: 11px; }
+.past-theme-name { font-size: 15px; }
+.past-state { font-size: 11px; font-weight: 800; color: var(--muted); }
+.past-state.did { color: var(--ink); }
+
+/* これまでのお題を開いたところ */
+.past-chip { background: var(--tag); }
+.past-stage { flex: 1; min-height: 0; display: grid; place-items: center; }
+.past-photo { position: relative; border: var(--border); border-radius: var(--r-md); overflow: hidden; box-shadow: var(--hard); background: var(--page-outside); }
+.past-photo > img, .past-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.past-foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.past-foot .ways { margin-top: 0; max-height: 96px; overflow-y: auto; }
+.past-note { text-align: center; }
+.past-theme { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.past-mine { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 /* ---------- 記録フロー（全画面） ---------- */
 .flow {

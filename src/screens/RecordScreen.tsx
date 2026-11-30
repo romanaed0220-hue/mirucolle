@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Camera, Image as ImageIcon } from 'lucide-preact';
+import { Camera, Check, ChevronRight, Image as ImageIcon } from 'lucide-preact';
 import { Dots, Ring, Squiggle } from '../components/Deco';
 import { ChallengeDone } from '../components/ChallengeDone';
 import { Portal } from '../components/Portal';
 import { StickerArt } from '../components/StickerArt';
 import { TraceFlow } from '../components/TraceFlow';
-import { activeThemeChallenge, takeChallengeFocus } from '../config/challenges';
+import { activeThemeChallenge, currentPhotoChallenge, pastChallenges, takeChallengeFocus } from '../config/challenges';
+import { samplePhotoURL } from '../config/samplePhotos';
+import { PastChallenge } from '../components/PastChallenge';
+import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
 import { addShape, joinChallenge, useAppState } from '../data/store';
 import { newId } from '../lib/path';
@@ -32,6 +35,12 @@ export function RecordScreen() {
   const [forChallenge, setForChallenge] = useState(false);
   const [doneId, setDoneId] = useState<string | null>(null);
   const doneEntry = doneId ? challengeEntries.find((e) => e.challengeId === doneId) : undefined;
+  // A お題（いま）と、これまでのお題
+  const photoNow = currentPhotoChallenge();
+  const photoJoined = !!photoNow && challengeEntries.some((e) => e.challengeId === photoNow.id);
+  const past = pastChallenges();
+  const [pastId, setPastId] = useState<string | null>(null);
+  const pastOpen = past.find((c) => c.id === pastId);
 
   const challengeRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -78,6 +87,21 @@ export function RecordScreen() {
       <Ring x="84%" y="540px" s={36} color={2} />
 
       <div class="screen-inner record">
+        <h2 class="head record-title">今日、何に見えた？</h2>
+        <p class="small record-steps">
+          {STEPS.map((st, i) => <><span class="record-step"><b>{st.n}</b>{st.title}</span>{i < STEPS.length - 1 && <span class="record-arrow">→</span>}</>)}
+        </p>
+        <div class="record-actions">
+          <button class="btn primary record-cta" onClick={() => pick(cameraRef, false)} disabled={loading}>
+            <Camera size={20} strokeWidth={2.4} />{loading ? '読み込み中…' : '写真を撮る'}
+          </button>
+          <button class="btn record-album" onClick={() => pick(albumRef, false)} disabled={loading} aria-label="アルバムから選ぶ">
+            <ImageIcon size={18} strokeWidth={2.4} />アルバム
+          </button>
+        </div>
+        <p class="small muted record-note">保存されるのは、あなたが描いた「形」です。</p>
+
+        {(challenge && !joined) || photoNow ? <h3 class="head record-h">いまのお題</h3> : null}
         {challenge && !joined && (
           <section ref={challengeRef} class="card challenge-card" aria-label={challenge.label}>
             <div class="challenge-art"><StickerArt id={challenge.reward.stickerId} /></div>
@@ -94,30 +118,38 @@ export function RecordScreen() {
             </div>
           </section>
         )}
-
-        <h2 class="head record-title">今日、何に<br />見えた？</h2>
-
-        <ol class="steps">
-          {STEPS.map((s) => (
-            <li class="card step">
-              <span class="head step-n">{s.n}</span>
-              <div>
-                <div class="step-title">{s.title}</div>
-                <div class="small muted">{s.text}</div>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <div class="record-actions">
-          <button class="btn primary block record-cta" onClick={() => pick(cameraRef, false)} disabled={loading}>
-            <Camera size={20} strokeWidth={2.4} />{loading ? '読み込み中…' : '写真を撮る'}
+        {photoNow && (
+          <button class="card odai-card" onClick={() => { resetConnectToTop(); location.hash = href('connect'); }}>
+            <img decoding="async" src={samplePhotoURL(photoNow.slug)} alt="" />
+            <span class="odai-card-text">
+              <span class="chip odai-card-chip">{photoNow.label}</span>
+              <b class="head">{photoNow.theme}</b>
+              <span class="small muted">{photoJoined ? '参加ずみ・みんなの見え方を見る' : 'みんなで同じ写真を。つながりで参加'}</span>
+            </span>
+            {photoJoined ? <Check size={20} strokeWidth={2.8} /> : <ChevronRight size={20} strokeWidth={2.6} />}
           </button>
-          <button class="btn block" onClick={() => pick(albumRef, false)} disabled={loading}>
-            <ImageIcon size={18} strokeWidth={2.4} />アルバムから選ぶ
-          </button>
-        </div>
-        <p class="small muted record-note">保存されるのは、あなたが描いた「形」です。</p>
+        )}
+
+        {past.length > 0 && (
+          <>
+            <h3 class="head record-h">これまでのお題</h3>
+            <div class="past-row">
+              {past.map((c) => {
+                const did = challengeEntries.some((e) => e.challengeId === c.id);
+                return (
+                  <button class="card past-card" onClick={() => setPastId(c.id)}>
+                    <span class="past-thumb">
+                      {c.kind === 'photo' ? <img decoding="async" loading="lazy" src={samplePhotoURL(c.slug)} alt="" /> : <StickerArt id={c.reward.stickerId} />}
+                    </span>
+                    <span class="small past-label">{c.label}</span>
+                    <b class="past-theme-name">{c.theme}</b>
+                    <span class={`past-state${did ? ' did' : ''}`}>{did ? '参加ずみ' : '見る・あとから参加'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
 
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onPick} />
         <input ref={albumRef} type="file" accept="image/*" hidden onChange={onPick} />
@@ -153,6 +185,7 @@ export function RecordScreen() {
           />
         </Portal>
       )}
+      {pastOpen && <Portal><PastChallenge challenge={pastOpen} onClose={() => setPastId(null)} /></Portal>}
       {doneEntry && challenge && (
         <Portal><ChallengeDone challenge={challenge} entry={doneEntry} onClose={() => setDoneId(null)} /></Portal>
       )}

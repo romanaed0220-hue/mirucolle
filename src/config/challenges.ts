@@ -57,6 +57,9 @@ export const PHOTO_CHALLENGES: PhotoChallenge[] = [
 
 const today = (now = new Date()) => now.toLocaleDateString('sv-SE');
 
+/** これまでのお題に、あとから参加するときのポイント（数値は【未定】の仮）。補参加ではポイントはもらえない */
+export const MAKEUP_PRICE = 10;
+
 /** いまの A お題（始まっているうちでいちばん新しいもの） */
 export function currentPhotoChallenge(now = new Date()): PhotoChallenge | null {
   const started = PHOTO_CHALLENGES.filter((c) => c.start <= today(now));
