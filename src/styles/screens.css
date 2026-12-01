@@ -568,3 +568,22 @@
 .news-item { cursor: pointer; }
 .news-item.waiting { background: var(--accent); }
 .news-item.waiting b { white-space: nowrap; }
+
+/* 記録：今日のヒント（天気・時間帯） */
+.hint-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; box-shadow: var(--hard-sm); }
+.hint-head { display: flex; align-items: center; gap: 8px; }
+.hint-head b { flex: 1; }
+.hint-icon { width: 32px; height: 32px; border: var(--border); border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); flex: 0 0 auto; }
+.hint-card.w-cloudy .hint-icon, .hint-card.w-fog .hint-icon { background: var(--deco-4); }
+.hint-card.w-rain .hint-icon, .hint-card.w-storm .hint-icon { background: var(--tag); }
+.hint-card.w-snow .hint-icon { background: var(--surface); }
+.hint-btn { width: 32px; height: 32px; }
+.hint-text { font-weight: 700; font-size: 15px; line-height: 1.6; }
+.hint-where { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hint-pick { display: flex; flex-direction: column; gap: 6px; border-top: 1.5px dashed var(--line); padding-top: 8px; margin-top: 2px; }
+.hint-chips { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px 3px; }
+.hint-chips::-webkit-scrollbar { display: none; }
+.hint-chip { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; }
+.hint-chip.on { background: var(--accent); color: var(--on-accent); }
+.hint-note { font-size: 11px; }
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }

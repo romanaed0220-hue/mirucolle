@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Camera, Check, ChevronRight, Image as ImageIcon } from 'lucide-preact';
 import { Dots, Ring, Squiggle } from '../components/Deco';
 import { ChallengeDone } from '../components/ChallengeDone';
+import { HintCard } from '../components/HintCard';
 import { Portal } from '../components/Portal';
 import { StickerArt } from '../components/StickerArt';
 import { TraceFlow } from '../components/TraceFlow';
@@ -105,6 +106,7 @@ export function RecordScreen() {
           </button>
         </div>
         <p class="small muted record-note">保存されるのは、あなたが描いた「形」です。</p>
+        <HintCard />
 
         {(challenge && !joined) || photoNow ? <h3 class="head record-h">いまのお題</h3> : null}
         {challenge && !joined && (

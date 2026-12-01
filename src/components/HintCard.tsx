@@ -1,0 +1,86 @@
+// 記録の「今日のヒント」：天気や時間帯から、見つけやすそうな場所を問いかける（仕様 4.1）。答えは言わない
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, Lightbulb, MapPin, Moon, Shuffle, Sun, X } from 'lucide-preact';
+import { hintsFor, PICKABLE, WEATHER_NAMES, type WeatherKind } from '../config/hints';
+import { closeToday, fetchWeather, isClosedToday, loadPref, modsFor, savePref, todayStr, type Weather, type WeatherPref } from '../lib/weather';
+
+const ICONS = { clear: Sun, cloudy: Cloud, rain: CloudRain, snow: CloudSnow, fog: CloudFog, storm: CloudLightning };
+
+/** 日ごとに出だしのヒントを変える */
+function daySeed(): number {
+  let h = 0;
+  for (const ch of todayStr()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+export function HintCard() {
+  const [pref, setPref] = useState<WeatherPref | null>(loadPref);
+  const [weather, setWeather] = useState<Weather | null>(null);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [picking, setPicking] = useState(false);
+  const [turn, setTurn] = useState(0);
+  const [closed, setClosed] = useState(isClosedToday);
+
+  const choose = (p: WeatherPref | null) => { savePref(p); setPref(p); setPicking(false); setTurn(0); };
+
+  useEffect(() => {
+    if (pref?.mode !== 'auto' || closed) return;
+    let alive = true;
+    setStatus('loading');
+    fetchWeather()
+      .then((w) => { if (alive) { setWeather(w); setStatus('idle'); } })
+      .catch((e) => { console.warn('[weather]', e); if (alive) setStatus('error'); });
+    return () => { alive = false; };
+  }, [pref]);
+
+  const kind: WeatherKind | null = pref?.mode === 'manual' ? pref.kind : pref?.mode === 'auto' ? weather?.kind ?? null : null;
+  const mods = modsFor(pref?.mode === 'auto' ? weather : kind ? { kind } : null);
+  const hints = useMemo(() => hintsFor(kind, mods), [kind, mods.join()]);
+  const hint = hints[(daySeed() + turn) % hints.length];
+
+  if (closed) return null;
+
+  const Icon = mods.includes('night') && kind !== 'rain' && kind !== 'snow' ? Moon : kind ? ICONS[kind] : Lightbulb;
+  const where = pref?.mode === 'auto'
+    ? status === 'loading' ? 'いまの天気をしらべています…'
+      : status === 'error' ? '天気がわかりませんでした。下から選べます。'
+      : weather ? `現在地：${WEATHER_NAMES[weather.kind]}・${Math.round(weather.temp)}℃` : ''
+    : pref?.mode === 'manual' ? `今日の天気：${WEATHER_NAMES[pref.kind]}` : '';
+  const showPicker = picking || !pref || status === 'error';
+
+  return (
+    <section class={`card hint-card${kind ? ` w-${kind}` : ''}`} aria-label="今日のヒント">
+      <div class="hint-head">
+        <span class="hint-icon"><Icon size={20} strokeWidth={2.4} /></span>
+        <b class="small">今日のヒント</b>
+        <button class="icon-btn hint-btn" aria-label="ほかのヒント" onClick={() => setTurn((t) => t + 1)}><Shuffle size={16} strokeWidth={2.6} /></button>
+        <button class="icon-btn hint-btn" aria-label="今日はとじる" onClick={() => { closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
+      </div>
+      <p class="hint-text">{hint}</p>
+
+      {where && !showPicker && (
+        <p class="small muted hint-where">{where}<button class="link-btn" onClick={() => setPicking(true)}>変える</button></p>
+      )}
+      {showPicker && (
+        <div class="hint-pick">
+          {where && status === 'error' && <p class="small muted hint-where">{where}</p>}
+          <span class="small muted">天気に合わせる</span>
+          <div class="hint-chips">
+            <button class={`hint-chip${pref?.mode === 'auto' ? ' on' : ''}`} onClick={() => choose({ mode: 'auto' })}>
+              <MapPin size={14} strokeWidth={2.6} />現在地
+            </button>
+            {PICKABLE.map((k) => {
+              const I = ICONS[k];
+              return (
+                <button class={`hint-chip${pref?.mode === 'manual' && pref.kind === k ? ' on' : ''}`} onClick={() => choose({ mode: 'manual', kind: k, day: todayStr() })}>
+                  <I size={14} strokeWidth={2.6} />{WEATHER_NAMES[k]}
+                </button>
+              );
+            })}
+          </div>
+          {!pref && <p class="small muted hint-note">現在地は天気を調べるときだけ、おおまかに使います（保存しません）。</p>}
+        </div>
+      )}
+    </section>
+  );
+}
