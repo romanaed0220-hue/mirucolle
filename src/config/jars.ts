@@ -10,6 +10,8 @@ import beaker from './jars/beaker.json';
 import glass from './jars/glass.json';
 import tube from './jars/tube.json';
 import flask from './jars/flask.json';
+import star from './jars/star.json';
+import heart from './jars/heart.json';
 
 export type JarGeom = {
   viewBox: number[];
@@ -33,6 +35,8 @@ export const JAR_SHAPES: JarShape[] = [
   { id: 'glass', name: 'グラス', geom: glass },
   { id: 'tube', name: 'しけんかん', geom: tube },
   { id: 'flask', name: 'フラスコ', geom: flask },
+  { id: 'star', name: 'ほし', geom: star },
+  { id: 'heart', name: 'ハート', geom: heart },
 ];
 
 export const DEFAULT_JAR = 'pot';

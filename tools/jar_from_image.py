@@ -203,20 +203,57 @@ if floor_line is None:
     floor_line = groups[-1][0]
 mouth_l, mouth_r = ml, mr
 
-# 3) 物理の壁：外の輪郭線の内側の端（瓶の中に描かれた線＝底の楕円などには左右されない）。ふちの下の線より下だけ
+# 3) 物理の壁：瓶の中（輪郭線に囲まれた所）を中心から塗り広げて、そのふちを左回りにたどる。
+#    星の足・ハートのとがった底のように、真ん中より低いところがあってもそのまま壁になる。
+#    中に描かれた線（ビーカーの底の楕円など）があると、その上が底になる
+allowed = obj & ~dark
+allowed[: rim_line + 3] = False
+seed_y = int((rim_line + floor_line) / 2)
+sx = int(cx)
+while dark[seed_y, sx]:
+    sx += 1
+seed = np.zeros((H, W), bool); seed[seed_y, sx] = True
+interior = flood(seed, allowed)
+
+# ふちをたどる（Moore 近傍）。上の左端から始めて、左のふちを下へ、底を通って真ん中まで
+ys_i, xs_i = np.where(interior)
+y_start = ys_i.min()
+x_start = xs_i[ys_i == y_start].min()
+NB = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]  # (dx, dy) 画面で時計回り
+
+
+def trace(x0, y0):
+    """Moore 近傍のふちたどり（画面で時計回り：上のふちを右へ進む）"""
+    pts = [(x0, y0)]
+    px, py = x0, y0
+    bx, by = x0 - 1, y0  # 左から入ってきた
+    for _ in range(400000):
+        i = NB.index((bx - px, by - py))
+        for k in range(1, 9):
+            dx, dy = NB[(i + k) % 8]
+            if interior[py + dy, px + dx]:
+                ddx, ddy = NB[(i + k - 1) % 8]
+                bx, by = px + ddx, py + ddy
+                px, py = px + dx, py + dy
+                break
+        if (px, py) == (x0, y0):
+            break
+        pts.append((px, py))
+    return pts
+
+
+contour = trace(x_start, y_start)
+# 左のふちを下る向きにそろえる（はじめの数歩で y が増えるほう）
+if contour[min(20, len(contour) - 1)][1] < contour[0][1] + 2:
+    contour = [contour[0]] + contour[1:][::-1]
+mid_y = (y_start + interior.any(1).nonzero()[0].max()) / 2
 wall_l = []
-for y in range(rim_line + line_w + 4, floor_line - 2, 6):
-    x = left_out[y]
-    if x < 0:
-        continue
-    k = x
-    while k < cx and dark[y, k]:
-        k += 1
-    if k - x > line_w * 2.5:  # 横向きの線（底のカーブ）はとばす
-        continue
-    wall_l.append((k, y))
-# 底の丸み：中心から下へ
-wall_l.append((cx - 1, floor_line - 2))
+for i, (x, y) in enumerate(contour):
+    if i and y > mid_y and x >= cx:
+        break
+    if not wall_l or np.hypot(x - wall_l[-1][0], y - wall_l[-1][1]) >= 14:
+        wall_l.append((x, y))
+wall_l.append((cx - 1, wall_l[-1][1]))
 # 4) 切り抜く範囲（影まで）
 ys, xs = np.where(alpha > 0)
 x0, x1, y0, y1 = xs.min() - 4, xs.max() + 4, ys.min() - 4, ys.max() + 4

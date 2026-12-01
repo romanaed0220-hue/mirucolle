@@ -40,6 +40,8 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'beaker', category: 'jar', name: 'ビーカー', price: 12 },
   { id: 'flask', category: 'jar', name: 'フラスコ', price: 15 },
   { id: 'tube', category: 'jar', name: 'しけんかん', price: 15 },
+  { id: 'star', category: 'jar', name: 'ほし', price: 20 },
+  { id: 'heart', category: 'jar', name: 'ハート', price: 20 },
 ];
 
 /** きせかえ・カードの「いつもの」（最初から持っている） */
