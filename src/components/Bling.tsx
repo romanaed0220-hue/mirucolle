@@ -1,13 +1,13 @@
 // 「ピカッ」：星がいくつか光って、瓶の形に沿って光の帯がななめに通りすぎる。
 // 瓶の絵（bottle-box）の上に重ねる。key を変えると最初からもう一度
 import { useMemo } from 'preact/hooks';
-import JAR from '../config/jar.json';
+import { jarShapeById } from '../config/jars';
 
-const [VW, VH] = JAR.viewBox as [number, number];
-// 光の帯を瓶の形で切り抜く（% にした輪郭）
-const CLIP = `polygon(${JAR.silhouette.map(([x, y]) => `${((x / VW) * 100).toFixed(1)}% ${((y / VH) * 100).toFixed(1)}%`).join(', ')})`;
-
-export function Bling() {
+export function Bling({ shape }: { shape?: string }) {
+  const g = jarShapeById(shape).geom;
+  const [VW, VH] = g.viewBox;
+  // 光の帯を瓶の形で切り抜く（% にした輪郭）
+  const CLIP = `polygon(${g.silhouette.map(([x, y]) => `${((x / VW) * 100).toFixed(1)}% ${((y / VH) * 100).toFixed(1)}%`).join(', ')})`;
   const stars = useMemo(() => Array.from({ length: 9 }, (_, i) => ({
     x: 14 + Math.random() * 72,
     y: 22 + Math.random() * 66,

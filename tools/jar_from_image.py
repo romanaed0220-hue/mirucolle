@@ -1,14 +1,18 @@
 """
 1 枚の瓶のイラスト（AI で描いたものなど）を、アプリの瓶の部品にする。Blender の Python（numpy）で動かす：
 
-  /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/jar_from_image.py -- <入力 png> <出力フォルダ>
+  /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/jar_from_image.py -- <瓶の形の id> <出力フォルダ> <入力 png> [色]
+
+色を書かないとき：その絵（ソーダ色の想定）から色相を回して 5 色を作り、物理の線（<形>.json）も書き出す。
+色を書いたとき：その色の絵 1 枚だけ（ソーダ色の絵と同じ瓶を、色だけ変えて描いたもの）。大きさはソーダの <形>.json に合わせる。
 
 前提の絵：正面・少し見下ろし、左右対称の瓶、黒い輪郭線、外側に白いふち（シール）と右下の黒い影、背景は無地。
 出力：
-  jar-<色>-back.webp   瓶ぜんぶ（形の後ろ）
-  jar-<色>-front.webp  輪郭線・ハイライト・うすいガラスの色だけ（形の前に重ねる）
-  jar.json             物理の壁（内側の線）・口・外形（アプリの座標）。"lines": false（線は front に入っている）
-色ちがいは色相を回して作る（白・黒・灰色は変わらない）。
+  jar-<形>-<色>-back.webp   瓶ぜんぶ（形の後ろ）
+  jar-<形>-<色>-front.webp  輪郭線・ハイライト・うすいガラスの色だけ（形の前に重ねる）
+  <形>.json                 物理の壁（輪郭線の内側）・口・外形（アプリの座標）
+  <形>-check.png            確かめ用：もとの絵に壁（赤）と口（青）を重ねたもの
+色相を回すとき、白・黒・灰色は変わらない。
 """
 import json
 import os
@@ -18,7 +22,8 @@ import bpy
 import numpy as np
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
-SRC, OUT = ARGS[0], ARGS[1]
+SHAPE, OUT, SRC = ARGS[0], ARGS[1], ARGS[2]
+ONLY = ARGS[3] if len(ARGS) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 
 # 色相をいくつ回すか（もとの絵：ミント → ラベンダー）
@@ -130,17 +135,10 @@ rgb[band & (lum <= 0.55)] = (0.102, 0.102, 0.102)
 
 dark = (lum < 0.32) & ~bgmask
 
-# 2) 瓶の中心と外形：左の輪郭線の外側の端を行ごとに。右は左右対称で（右は影があるので）
+# 2) 中心の縦の線：いちばん上の輪郭線（口の上の弧）の真ん中。影は右下にずれているので上のほうには出ない
 rows = np.where(dark.any(1))[0]
 top, bottom = rows.min(), rows.max()
-left_out = np.full(H, -1)
-for y in range(top, bottom + 1):
-    xs = np.where(dark[y, : W // 2 + 50])[0]
-    if len(xs):
-        left_out[y] = xs.min()
-# 口の穴（楕円）の中心から左右対称の軸を決める：いちばん上の行の左右の輪郭の中点
-mid_rows = [y for y in range(top, top + 40) if dark[y].any()]
-cx = float(np.mean([(np.where(dark[y])[0].min() + np.where(dark[y])[0][np.where(dark[y])[0] < W * 0.8].max()) / 2 for y in mid_rows]))
+cx = float(np.mean(np.concatenate([np.where(dark[y])[0] for y in range(top, top + 4)])))
 
 
 def scan(y, x0, step):
@@ -151,9 +149,38 @@ def scan(y, x0, step):
     return x - step
 
 
-# 輪郭線の太さ（左の外の端から内の端まで）
+def col_groups(x):
+    gs = []
+    for y in range(top, bottom + 1):
+        if dark[y, int(x)]:
+            if gs and y - gs[-1][-1] <= 2:
+                gs[-1].append(y)
+            else:
+                gs.append([y])
+    return gs
+
+
+# 中心の縦線上の黒：口のふちの上の線、口の穴の上・下、ふちの下の線、…、瓶の底の線、（影）
+groups = col_groups(cx)
+hole_top, hole_bot = groups[1][-1], groups[2][0]
+mouth_y = (hole_top + hole_bot) / 2
+# 口の穴の左右の真ん中で、中心をそろえ直す
+ml, mr = scan(int(mouth_y), cx, -1), scan(int(mouth_y), cx, 1)
+cx = (ml + mr) / 2
+groups = col_groups(cx)
+# ふちの下の線。ビーカーのように口が楕円だけのときは、次の線がずっと下（底の楕円）なので、穴の下の線をふちとする
+rim_line = groups[3][-1] if groups[3][0] - hole_bot < (bottom - top) * 0.3 else hole_bot
+
+# 左の輪郭線の外の端（行ごと）。右は左右対称（右には影があるので）
+left_out = np.full(H, -1)
+for y in range(top, bottom + 1):
+    xs = np.where(dark[y, : int(cx)])[0]
+    if len(xs):
+        left_out[y] = xs.min()
+
+# 輪郭線の太さ
 lw = []
-for y in range(int(top + (bottom - top) * 0.55), int(top + (bottom - top) * 0.65)):
+for y in range(int(top + (bottom - top) * 0.45), int(top + (bottom - top) * 0.7)):
     x = left_out[y]
     if x < 0:
         continue
@@ -163,29 +190,33 @@ for y in range(int(top + (bottom - top) * 0.55), int(top + (bottom - top) * 0.65
     lw.append(k - x)
 line_w = int(np.median(lw)) if lw else 8
 
-# 3) 物理の壁：胴の内側（中心から左右へ、輪郭線の手前まで）。口のドーナツの下の線より下だけ
-cy_col = [y for y in range(top, bottom + 1) if dark[y, int(cx)]]  # 中心の縦線上の黒（口の穴の上下・ドーナツの下の線・底）
-groups = []
-for y in cy_col:
-    if groups and y - groups[-1][-1] <= 2:
-        groups[-1].append(y)
-    else:
-        groups.append([y])
-# 上から：口の穴の上の線、口の穴の下の線、ドーナツの下の線、… 底の線
-# 中心の縦線上の黒：口のドーナツの上の線、口の穴の上・下、ドーナツの下の線、… 瓶の底の線、（影）
-hole_top, hole_bot = groups[1][-1], groups[2][0]
-rim_line = groups[3][-1]
-# 底：線の太さくらいの黒のうち、いちばん下（それより下の太い黒は影）
-floor_line = [g for g in groups[4:] if len(g) <= line_w * 1.6 + 2][-1][0]
-mouth_y = (hole_top + hole_bot) / 2
-mouth_l, mouth_r = scan(int(mouth_y), cx, -1), scan(int(mouth_y), cx, 1)
-wall_l, wall_r = [], []
+# 底：外の輪郭線の下の線。その下は白いふち（真っ白）をはさんで影なので、すぐ下が真っ白な線を探す
+floor_line = None
+for a, b in zip(groups, groups[1:]):
+    if a[0] <= rim_line:
+        continue
+    gap = lum[a[-1] + 2: b[0] - 1, int(cx)]
+    if len(gap) and (gap > 0.95).mean() > 0.8:
+        floor_line = a[0]
+        break
+if floor_line is None:
+    floor_line = groups[-1][0]
+mouth_l, mouth_r = ml, mr
+
+# 3) 物理の壁：外の輪郭線の内側の端（瓶の中に描かれた線＝底の楕円などには左右されない）。ふちの下の線より下だけ
+wall_l = []
 for y in range(rim_line + line_w + 4, floor_line - 2, 6):
-    wall_l.append((scan(y, cx, -1), y))
-    wall_r.append((scan(y, cx, 1), y))
+    x = left_out[y]
+    if x < 0:
+        continue
+    k = x
+    while k < cx and dark[y, k]:
+        k += 1
+    if k - x > line_w * 2.5:  # 横向きの線（底のカーブ）はとばす
+        continue
+    wall_l.append((k, y))
 # 底の丸み：中心から下へ
 wall_l.append((cx - 1, floor_line - 2))
-
 # 4) 切り抜く範囲（影まで）
 ys, xs = np.where(alpha > 0)
 x0, x1, y0, y1 = xs.min() - 4, xs.max() + 4, ys.min() - 4, ys.max() + 4
@@ -222,22 +253,39 @@ lines_soft = np.clip((0.45 - lum) / 0.2, 0, 1) * inside
 front_a = np.maximum(front_a, lines_soft)
 
 out_w, out_h = VW * RES, VH * RES
-for name, deg in HUES.items():
+GEOM = os.path.join(OUT, f"{SHAPE}.json")
+if ONLY:
+    # 色ちがいの絵：ソーダの絵と同じ大きさにそろえる
+    VW, VH = json.load(open(GEOM))["viewBox"]
+    out_w, out_h = VW * RES, VH * RES
+for name, deg in ([(ONLY, 0)] if ONLY else HUES.items()):
     col = hue_rotate(rgb, deg)
     back = np.dstack([col, alpha])[y0:y1, x0:x1]
     front = np.dstack([col, front_a])[y0:y1, x0:x1]
-    save(resize(back, out_w, out_h), os.path.join(OUT, f"jar-{name}-back.webp"))
-    save(resize(front, out_w, out_h), os.path.join(OUT, f"jar-{name}-front.webp"))
+    save(resize(back, out_w, out_h), os.path.join(OUT, f"jar-{SHAPE}-{name}-back.webp"))
+    save(resize(front, out_w, out_h), os.path.join(OUT, f"jar-{SHAPE}-{name}-front.webp"))
     print("saved", name)
 
-with open(os.path.join(OUT, "jar.json"), "w") as f:
-    json.dump({
-        "viewBox": [VW, VH],
-        "wallLeft": left_pts,
-        "wallRight": right_pts,
-        "rimY": round((mouth_y - y0) * K, 1),
-        "silhouette": sil,
-        "lines": False,
-        "styles": {k: {"hue": v} for k, v in HUES.items()},
-    }, f)
+# 確かめ用の絵：壁（赤）と口（青）
+chk = np.dstack([src[..., :3].copy(), np.ones((H, W), np.float32)])
+for (x, y) in wall_l + [(2 * cx - x, y) for x, y in wall_l]:
+    chk[max(0, int(y) - 3): int(y) + 4, max(0, int(x) - 3): int(x) + 4] = (1, 0, 0, 1)
+for x in (mouth_l, mouth_r):
+    chk[int(mouth_y) - 5: int(mouth_y) + 6, int(x) - 5: int(x) + 6] = (0, 0.3, 1, 1)
+chk[int(floor_line) - 2: int(floor_line) + 2, :] = (0, 0.7, 0, 1)
+img = bpy.data.images.new("chk", W, H, alpha=True)
+img.pixels.foreach_set(chk[::-1].astype(np.float32).ravel())
+img.filepath_raw = os.path.join(OUT, f"{SHAPE}{'-' + ONLY if ONLY else ''}-check.png")
+img.file_format = "PNG"
+img.save()
+
+if not ONLY:
+    with open(GEOM, "w") as f:
+        json.dump({
+            "viewBox": [VW, VH],
+            "wallLeft": left_pts,
+            "wallRight": right_pts,
+            "rimY": round((mouth_y - y0) * K, 1),
+            "silhouette": sil,
+        }, f)
 print("done", VW, VH, "cx", cx, "mouth", mouth_l, mouth_r, mouth_y, "rim", rim_line, "floor", floor_line, "line", line_w)

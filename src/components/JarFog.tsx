@@ -1,13 +1,13 @@
 // ともだちの瓶のくもり。指でこすると消えていき、だいたい消えたら onClean。
-// 瓶の形（jar.json の silhouette）の中だけをくもらせる
+// 瓶の形（config/jars の silhouette）の中だけをくもらせる
 import { useEffect, useRef } from 'preact/hooks';
-import JAR from '../config/jar.json';
+import { jarShapeById } from '../config/jars';
 
-const [VW, VH] = JAR.viewBox as [number, number];
 const BRUSH = 26; // こする太さ（px）
 const CLEAN_AT = 0.35; // 残りがこの割合を下回ったらきれい
 
-export function JarFog({ w, h, onClean }: { w: number; h: number; onClean: () => void }) {
+export function JarFog({ w, h, shape, onClean }: { w: number; h: number; shape?: string; onClean: () => void }) {
+  const g = jarShapeById(shape).geom;
   const ref = useRef<HTMLCanvasElement>(null);
   const done = useRef(false);
   const cleanRef = useRef(onClean);
@@ -18,10 +18,10 @@ export function JarFog({ w, h, onClean }: { w: number; h: number; onClean: () =>
     if (!c || !w) return;
     c.width = w; c.height = h; // くもりは粗くてよいので dpr 1 で軽く
     const ctx = c.getContext('2d')!;
-    const sx = w / VW, sy = h / VH;
+    const sx = w / g.viewBox[0], sy = h / g.viewBox[1];
     ctx.save();
     ctx.beginPath();
-    JAR.silhouette.forEach(([x, y], i) => (i ? ctx.lineTo(x * sx, y * sy) : ctx.moveTo(x * sx, y * sy)));
+    g.silhouette.forEach(([x, y], i) => (i ? ctx.lineTo(x * sx, y * sy) : ctx.moveTo(x * sx, y * sy)));
     ctx.closePath();
     ctx.clip();
     ctx.fillStyle = 'rgba(214, 208, 196, 0.82)';
@@ -73,7 +73,7 @@ export function JarFog({ w, h, onClean }: { w: number; h: number; onClean: () =>
       c.removeEventListener('pointerup', up);
       c.removeEventListener('pointercancel', up);
     };
-  }, [w, h]);
+  }, [w, h, g]);
 
   return <canvas ref={ref} class="jar-fog" style={{ width: `${w}px`, height: `${h}px` }} aria-label="くもった瓶。指でこすってみがく" />;
 }

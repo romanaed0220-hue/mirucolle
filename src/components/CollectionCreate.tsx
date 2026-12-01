@@ -1,10 +1,11 @@
 // コレクションをつくる：形を選ぶ → テーマと瓶を決めて発表する。
 import { useState } from 'preact/hooks';
-import { Lock, X } from 'lucide-preact';
-import { BOTTLE_MAX_SHAPES, BOTTLES, unlockedBottles } from '../config/bottles';
+import { X } from 'lucide-preact';
+import { BOTTLE_MAX_SHAPES, unlockedBottles } from '../config/bottles';
+import { DEFAULT_JAR } from '../config/jars';
 import type { Collection, Shape } from '../data/storage';
 import { newId } from '../lib/path';
-import { BottleIcon } from './BottleIcon';
+import { JarPicker } from './JarPicker';
 import { ShapePickGrid } from './ShapePickGrid';
 
 const THEME_MAX = 24;
@@ -21,7 +22,8 @@ export function CollectionCreate({ shapes, publishedCount, onCreate, onClose }: 
   const [picked, setPicked] = useState<string[]>([]);
   const [theme, setTheme] = useState('');
   const unlocked = unlockedBottles(publishedCount);
-  const [bottleId, setBottleId] = useState(unlocked[unlocked.length - 1].id); // いちばん新しく解けた瓶を選んでおく
+  const [bottleId, setBottleId] = useState(unlocked[unlocked.length - 1].id); // いちばん新しく解けた色を選んでおく
+  const [jarShape, setJarShape] = useState(DEFAULT_JAR);
 
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= BOTTLE_MAX_SHAPES ? p : [...p, id]));
@@ -33,7 +35,7 @@ export function CollectionCreate({ shapes, publishedCount, onCreate, onClose }: 
 
   const publish = () => {
     if (!theme.trim()) return;
-    onCreate({ id: newId(), createdAt: new Date().toISOString(), theme: theme.trim(), shapeIds: picked, bottleId });
+    onCreate({ id: newId(), createdAt: new Date().toISOString(), theme: theme.trim(), shapeIds: picked, bottleId, jarShape });
   };
 
   return (
@@ -67,19 +69,7 @@ export function CollectionCreate({ shapes, publishedCount, onCreate, onClose }: 
               value={theme}
               onInput={(e) => setTheme((e.currentTarget as HTMLInputElement).value)}
             />
-            <div class="bottle-pick" role="radiogroup" aria-label="瓶">
-              {BOTTLES.map((b) => {
-                const isOpen = unlocked.some((u) => u.id === b.id);
-                return (
-                  <button role="radio" aria-checked={bottleId === b.id} class={`bottle-choice${bottleId === b.id ? ' on' : ''}`}
-                    disabled={!isOpen} onClick={() => setBottleId(b.id)} aria-label={isOpen ? b.name : 'まだ解けていない瓶'}>
-                    <BottleIcon style={b} locked={!isOpen} />
-                    <span class="small">{isOpen ? b.name : <Lock size={12} strokeWidth={2.6} />}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p class="small muted">コレクションを発表するたびに、新しい瓶がひとつ解けます。</p>
+            <JarPicker shape={jarShape} color={bottleId} onShape={setJarShape} onColor={setBottleId} />
           </div>
           <footer class="flow-foot">
             <button class="btn" onClick={() => setStep('pick')}>戻る</button>

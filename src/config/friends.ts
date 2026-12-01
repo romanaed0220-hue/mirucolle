@@ -10,19 +10,19 @@ import type { Collection, Shape } from '../data/storage';
 export const POLISH_POINTS = 2; // ともだちの瓶をみがくと（みがいた人が）もらえる
 export const CANDY_POINTS = 2; // あめをもらうと（もらった人が）もらえる
 
-export type FriendJar = { theme: string; bottleId: string; shapes: string[] /* slug（その写真の 1 つめの見え方） */ };
+export type FriendJar = { theme: string; bottleId: string; jarShape: string; shapes: string[] /* slug（その写真の 1 つめの見え方） */ };
 export type Friend = { id: string; name: string; color: string; jars: FriendJar[] };
 
 export const FRIENDS: Friend[] = [
   { id: 'mio', name: 'みお', color: '#FF8FB1', jars: [
-    { theme: 'まいにちの顔', bottleId: 'soda', shapes: ['faucet', 'socket', 'egg', 'hanger'] },
-    { theme: 'そらのいきもの', bottleId: 'lilac', shapes: ['cloud-dolphin', 'cloud-shark', 'cirrus'] },
+    { theme: 'まいにちの顔', bottleId: 'soda', jarShape: 'pot', shapes: ['faucet', 'socket', 'egg', 'hanger'] },
+    { theme: 'そらのいきもの', bottleId: 'lilac', jarShape: 'maru', shapes: ['cloud-dolphin', 'cloud-shark', 'cirrus'] },
   ] },
   { id: 'yu', name: 'ゆう', color: '#3DCCC7', jars: [
-    { theme: '木のなかま', bottleId: 'lemon', shapes: ['rings', 'bark-eye', 'rock-bear'] },
+    { theme: '木のなかま', bottleId: 'lemon', jarShape: 'flask', shapes: ['rings', 'bark-eye', 'rock-bear'] },
   ] },
   { id: 'sora', name: 'そら', color: '#B79CFF', jars: [
-    { theme: 'ふしぎなもの', bottleId: 'peach', shapes: ['lorry', 'cloud-heart', 'foxglove'] },
+    { theme: 'ふしぎなもの', bottleId: 'peach', jarShape: 'vase', shapes: ['lorry', 'cloud-heart', 'foxglove'] },
   ] },
 ];
 
@@ -54,7 +54,7 @@ export function friendJar(f: Friend, i: number): { collection: Collection; shape
     src[id] = samplePhotoURL(slug);
     shapes.push({ id, createdAt: '', name: t.name, photoId: '', aspect: p.aspect, outline: t.outline, details: t.details, outlinePen: t.outlinePen, detailPens: t.detailPens });
   }
-  return { collection: { id: jarKey(f, i), createdAt: '', theme: jar.theme, shapeIds: shapes.map((s) => s.id), bottleId: jar.bottleId }, shapes, src };
+  return { collection: { id: jarKey(f, i), createdAt: '', theme: jar.theme, shapeIds: shapes.map((s) => s.id), bottleId: jar.bottleId, jarShape: jar.jarShape }, shapes, src };
 }
 
 /** ともだちから自分へのできごと（見本）。初めて開いた日から day 日後に届く */

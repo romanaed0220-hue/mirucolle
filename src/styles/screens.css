@@ -27,7 +27,7 @@
 .shelf { position: relative; z-index: 1; padding: 0 20px 16px; }
 .shelf-cap { display: inline-block; margin-bottom: 10px; background: var(--c-yellow); border-radius: 6px; }
 .shelf-row { display: flex; gap: 14px; align-items: flex-end; }
-.bottle { width: 48px; height: auto; overflow: visible; } /* 縦横比は瓶の絵から（BottleIcon） */
+.bottle { height: 50px; width: auto; overflow: visible; } /* 縦横比は瓶の絵から（BottleIcon）。形によって幅がちがうので高さでそろえる */
 
 /* ---------- つながり（重なったカード） ---------- */
 .connect-screen { overflow: hidden; }
@@ -265,6 +265,11 @@
 }
 .bottle-choice.on { background: var(--highlight); box-shadow: var(--hard-sm); }
 .bottle-choice:disabled { border-style: dashed; color: var(--muted); }
+.jar-pick-label { font-weight: 800; font-size: 13px; }
+.jar-pick-row { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
+.jar-pick-row .bottle-choice { flex: 0 0 auto; width: auto; min-width: 64px; padding: 8px 6px; white-space: nowrap; }
+.jar-pick-row .bottle-choice:disabled .bottle-pic { opacity: .35; }
+.item-pic > .bottle { height: 72px; }
 
 /* ---------- コレクション：瓶 ---------- */
 .bottle-view {

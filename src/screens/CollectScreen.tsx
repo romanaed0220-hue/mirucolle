@@ -79,7 +79,7 @@ export function CollectScreen() {
         <div class="shelf-row">
           {collections.map((c) => (
             <button class="shelf-bottle" onClick={() => { requestOrientationPermission(); setBottleOpenId(c.id); }} aria-label={`コレクション「${c.theme}」をひらく`}>
-              <BottleIcon style={bottleById(c.bottleId)} />
+              <BottleIcon style={bottleById(c.bottleId)} shape={c.jarShape} />
               <span class="shelf-label">{c.theme}</span>
             </button>
           ))}

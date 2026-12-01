@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -55,8 +55,10 @@ export interface Collection {
   createdAt: string;
   theme: string;
   shapeIds: string[];
-  /** 瓶のスタイル（config/bottles.ts の id） */
+  /** 瓶の色（config/bottles.ts の id） */
   bottleId: string;
+  /** 瓶の形（config/jars.ts の id）。v15 から */
+  jarShape: string;
 }
 
 /** チャレンジ（お題）への参加作品。収集とは別に持つ（収集にも入れたら shapeId が入る） */
@@ -144,6 +146,8 @@ const migrations: Record<number, (s: any) => any> = {
   12: (s) => ({ ...s, friends: { ...s.friends, candyDay: {} } }),
   // v14：できごとが届いた瓶。あめは「瓶をふって受け取る」に（届いた時点ではポイントなし）
   13: (s) => ({ ...s, friends: { ...s.friends, eventJar: {} } }),
+  // v15：瓶の形（jarShape）。今までの瓶はぜんぶ「つぼ」
+  14: (s) => ({ ...s, collections: (s.collections ?? []).map((c: any) => ({ ...c, jarShape: 'pot' })) }),
 };
 
 function initialState(): AppState {

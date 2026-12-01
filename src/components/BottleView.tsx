@@ -13,68 +13,72 @@ import Matter from 'matter-js';
 import { Pencil, Trash2, X } from 'lucide-preact';
 import { BOTTLE_MAX_SHAPES } from '../config/bottles';
 import { CANDY_POINTS } from '../config/friends';
-import JAR from '../config/jar.json';
+import { jarImg, jarShapeById } from '../config/jars';
 import type { CandyPiece, Collection, Shape } from '../data/storage';
+import type { CollectionPatch } from '../data/store';
 import { CandyArt } from './CandyArt';
 import { Bling } from './Bling';
 import { useFit } from '../lib/useFit';
+import { JarPicker } from './JarPicker';
 import { ShapePickGrid } from './ShapePickGrid';
 import { ShapeSticker, stickerBox } from './ShapeSticker';
 
 const { Engine, Bodies, Body, Composite, Constraint, Query } = Matter;
 
-// 瓶の座標系（この単位で物理演算し、表示時に拡大縮小する）
-const [VW, VH] = JAR.viewBox as [number, number];
-const CX = VW / 2;
-const WALL = JAR.wallLeft.concat(JAR.wallRight) as [number, number][]; // 口の左 → 底 → 口の右
-const XS = JAR.silhouette.map((p) => p[0]);
-const YS = JAR.silhouette.map((p) => p[1]);
-const BOX = { left: Math.min(...XS), right: Math.max(...XS), top: Math.min(...YS), bottom: Math.max(...YS) };
-const RIM_Y = JAR.rimY;
-const MOUTH = { left: JAR.wallLeft[0][0], right: JAR.wallRight[JAR.wallRight.length - 1][0] }; // 口の内側の幅
-const IMG = (name: string) => `${import.meta.env.BASE_URL}jars/${name}.webp`;
-
 const WALL_T = 40; // 壁の厚み（すり抜け防止に厚めに）
-const BODY_CENTER_Y = (RIM_Y + BOX.bottom) / 2;
+
+/** 瓶の形ごとの座標（この単位で物理演算し、表示時に拡大縮小する） */
+function makeGeom(shape?: string) {
+  const g = jarShapeById(shape).geom;
+  const [VW, VH] = g.viewBox;
+  const CX = VW / 2;
+  const WALL = g.wallLeft.concat(g.wallRight) as [number, number][]; // 口の左 → 底 → 口の右
+  const XS = g.silhouette.map((p) => p[0]);
+  const YS = g.silhouette.map((p) => p[1]);
+  const BOX = { left: Math.min(...XS), right: Math.max(...XS), top: Math.min(...YS), bottom: Math.max(...YS) };
+  const RIM_Y = g.rimY;
+  const MOUTH = { left: g.wallLeft[0][0], right: g.wallRight[g.wallRight.length - 1][0] }; // 口の内側の幅
+  const BODY_CENTER_Y = (RIM_Y + BOX.bottom) / 2;
+  // 瓶の中の広さに合わせて、形の大きさを縮める（もとの瓶：内側がおよそ 244 × 360）。口より大きい形は入らないので、口の幅でもおさえる
+  const WXS = WALL.map((p) => p[0]), WYS = WALL.map((p) => p[1]);
+  const ROOM = (Math.max(...WXS) - Math.min(...WXS)) * (Math.max(...WYS) - Math.min(...WYS));
+  const SIZE_K = Math.min(1, Math.sqrt(ROOM / (244 * 360)));
+  const mouthW = MOUTH.right - MOUTH.left;
+  return { VW, VH, CX, WALL, BOX, RIM_Y, MOUTH, BODY_CENTER_Y, SIZE_K, mouthW };
+}
+type Geom = ReturnType<typeof makeGeom>;
 
 /** 線分に沿った、瓶の外側へ向いた厚い壁 */
-function wall(x1: number, y1: number, x2: number, y2: number) {
+function wall(G: Geom, x1: number, y1: number, x2: number, y2: number) {
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const len = Math.hypot(x2 - x1, y2 - y1) || 1;
   let nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
-  if (nx * (mx - CX) + ny * (my - BODY_CENTER_Y) < 0) { nx = -nx; ny = -ny; }
+  if (nx * (mx - G.CX) + ny * (my - G.BODY_CENTER_Y) < 0) { nx = -nx; ny = -ny; }
   return Bodies.rectangle(mx + nx * WALL_T / 2, my + ny * WALL_T / 2, len + WALL_T * 0.6, WALL_T, {
     isStatic: true,
     angle: Math.atan2(y2 - y1, x2 - x1),
   });
 }
 
-function buildWalls() {
+function buildWalls(G: Geom) {
   const walls: Matter.Body[] = [];
-  for (let i = 0; i < WALL.length - 1; i++) walls.push(wall(WALL[i][0], WALL[i][1], WALL[i + 1][0], WALL[i + 1][1]));
+  for (let i = 0; i < G.WALL.length - 1; i++) walls.push(wall(G, G.WALL[i][0], G.WALL[i][1], G.WALL[i + 1][0], G.WALL[i + 1][1]));
   return walls;
 }
 
 /** ふた（口をふさぐ見えない壁）。形が全部入ってから置く */
-function lid() {
-  return Bodies.rectangle(CX, RIM_Y - WALL_T / 2 + 6, VW, WALL_T, { isStatic: true });
+function lid(G: Geom) {
+  return Bodies.rectangle(G.CX, G.RIM_Y - WALL_T / 2 + 6, G.VW, WALL_T, { isStatic: true });
 }
 
 /** 形の中心が瓶の外に出ていないか（念のための保険） */
-function isOutside(x: number, y: number, lidOn: boolean) {
-  return x < BOX.left || x > BOX.right || y > BOX.bottom || (lidOn && y < RIM_Y - 10) || y < -400;
+function isOutside(G: Geom, x: number, y: number, lidOn: boolean) {
+  return x < G.BOX.left || x > G.BOX.right || y > G.BOX.bottom || (lidOn && y < G.RIM_Y - 10) || y < -400;
 }
 
-
-// 瓶の中の広さに合わせて、形の大きさを縮める（もとの瓶：内側がおよそ 244 × 360）
-const WXS = WALL.map((p) => p[0]), WYS = WALL.map((p) => p[1]);
-const ROOM = (Math.max(...WXS) - Math.min(...WXS)) * (Math.max(...WYS) - Math.min(...WYS));
-const SIZE_K = Math.min(1, Math.sqrt(ROOM / (244 * 360)));
-/** 輪郭線を別の画像で重ねるか（AI の絵から作った瓶は front に線が入っている） */
-export const JAR_HAS_LINES = (JAR as { lines?: boolean }).lines !== false;
-
-function maxSideFor(n: number) {
-  return Math.round(Math.max(60, Math.min(100, 116 - n * 6)) * SIZE_K);
+function maxSideFor(G: Geom, n: number) {
+  // 口を通れる大きさまで（細い口の瓶：しけんかん・フラスコ など）
+  return Math.round(Math.min(Math.max(60, Math.min(100, 116 - n * 6)) * G.SIZE_K, G.mouthW * 0.8));
 }
 
 const DROP_EVERY = 260; // 形が 1 つ落ちてくる間隔（ms）
@@ -90,7 +94,7 @@ type Props = {
   candies?: CandyPiece[];
   /** 自分の形すべて（編集で入れる・取り出すの候補）。ともだちの瓶では渡さない＝編集なし */
   allShapes?: Shape[];
-  onSave?: (patch: { theme: string; shapeIds: string[] }) => void;
+  onSave?: (patch: CollectionPatch) => void;
   onDelete?: () => void;
   onClose: () => void;
   /** 見出しの上の小さな文字（既定：コレクション） */
@@ -111,8 +115,16 @@ type Props = {
 const CANDY_SIZE = 34;
 const candyKey = (c: CandyPiece) => `candy-${c.id}`;
 
-export function BottleView({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = 'コレクション', srcOf, actions, hint, overlay, onCollect, blingKey = 0 }: Props) {
+/** 瓶の形・色が変わったら（編集で）、最初から作り直す */
+export function BottleView(p: Props) {
+  return <BottleViewInner key={`${p.collection.jarShape ?? ''}-${p.collection.bottleId}`} {...p} />;
+}
+
+function BottleViewInner({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = 'コレクション', srcOf, actions, hint, overlay, onCollect, blingKey = 0 }: Props) {
   const style = collection.bottleId;
+  const shapeId = collection.jarShape;
+  const [G] = useState(() => makeGeom(shapeId));
+  const { VW, VH, CX, BOX, RIM_Y } = G;
   const [stageRef, size] = useFit<HTMLDivElement>(VW / VH);
   const scale = size.w / VW;
   const layerRef = useRef<HTMLDivElement>(null);
@@ -139,7 +151,7 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
     const known = itemsRef.current.get(key);
     if (known) return known;
     if (!('outline' in s)) return { w: CANDY_SIZE, h: CANDY_SIZE, maxSide: CANDY_SIZE };
-    const maxSide = maxSideFor(shapes.length);
+    const maxSide = maxSideFor(G, shapes.length);
     const b = stickerBox(s);
     const k = maxSide / Math.max(b.w, b.h);
     return { w: Math.round(b.w * k), h: Math.round(b.h * k), maxSide };
@@ -150,7 +162,7 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
     const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
     engine.gravity.y = 1;
     engineRef.current = engine;
-    Composite.add(engine.world, buildWalls());
+    Composite.add(engine.world, buildWalls(G));
 
     let raf = 0;
     let last = performance.now();
@@ -168,8 +180,8 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
         // 速すぎると壁をすり抜けるので上限をかける
         const v = Math.hypot(b.velocity.x, b.velocity.y);
         if (v > 18) Body.setVelocity(b, { x: (b.velocity.x / v) * 18, y: (b.velocity.y / v) * 18 });
-        if (isOutside(b.position.x, b.position.y, lidRef.current.on)) {
-          Body.setPosition(b, { x: CX, y: BODY_CENTER_Y });
+        if (isOutside(G, b.position.x, b.position.y, lidRef.current.on)) {
+          Body.setPosition(b, { x: CX, y: G.BODY_CENTER_Y });
           Body.setVelocity(b, { x: 0, y: 0 });
         }
         if (el) {
@@ -209,7 +221,7 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
     lidState.body = null;
     lidState.on = false;
 
-    const mouthW = MOUTH.right - MOUTH.left;
+    const mouthW = G.mouthW;
     const timers: number[] = [];
     fresh.forEach((s, i) => {
       const sz = sizeOf(s);
@@ -228,7 +240,7 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
 
     // 全部落ちたら、ふたを閉める
     lidState.timer = window.setTimeout(() => {
-      lidState.body = lid();
+      lidState.body = lid(G);
       Composite.add(engine.world, lidState.body);
       lidState.on = true;
     }, 200 + fresh.length * DROP_EVERY + LID_AFTER);
@@ -361,7 +373,7 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
 
       <div class="bottle-stage" ref={stageRef}>
         <div class="bottle-box" ref={boxRef} style={{ width: `${size.w}px`, height: `${size.h}px` }}>
-          <img class="bottle-img" src={IMG(`jar-${style}-back`)} alt="" draggable={false} />
+          <img class="bottle-img" src={jarImg(shapeId, style, 'back')} alt="" draggable={false} />
           <div class="bottle-layer" ref={layerRef} style={{ width: `${VW}px`, height: `${VH}px`, transform: `scale(${scale})` }}>
             {shapes.map((s) => {
               const sz = sizeOf(s);
@@ -381,11 +393,10 @@ export function BottleView({ collection, shapes, candies = [], allShapes, onSave
               </div>
             ))}
           </div>
-          <img class="bottle-img" src={IMG(`jar-${style}-front`)} alt="" draggable={false} />
-          {JAR_HAS_LINES && <img class="bottle-img" src={IMG('jar-lines')} alt="" draggable={false} />}
+          <img class="bottle-img" src={jarImg(shapeId, style, 'front')} alt="" draggable={false} />
           {overlay?.(size.w, size.h)}
-          {blingKey > 0 && <Bling key={`b${blingKey}`} />}
-          {ownBling > 0 && <Bling key={`o${ownBling}`} />}
+          {blingKey > 0 && <Bling key={`b${blingKey}`} shape={shapeId} />}
+          {ownBling > 0 && <Bling key={`o${ownBling}`} shape={shapeId} />}
         </div>
       </div>
 
@@ -422,11 +433,13 @@ const THEME_MAX = 24;
 function EditCollection({ collection, allShapes, onSave, onDelete, onClose }: {
   collection: Collection;
   allShapes: Shape[];
-  onSave: (patch: { theme: string; shapeIds: string[] }) => void;
+  onSave: (patch: CollectionPatch) => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
   const [theme, setTheme] = useState(collection.theme);
+  const [jarShape, setJarShape] = useState(collection.jarShape);
+  const [bottleId, setBottleId] = useState(collection.bottleId);
   // もう存在しない形の id は落としておく
   const [picked, setPicked] = useState(collection.shapeIds.filter((id) => allShapes.some((s) => s.id === id)));
   const full = picked.length >= BOTTLE_MAX_SHAPES;
@@ -461,9 +474,10 @@ function EditCollection({ collection, allShapes, onSave, onDelete, onClose }: {
         選んだ形が瓶に入ります。外すと取り出します。{full ? '（この瓶はいっぱいです）' : ''}
       </p>
       <ShapePickGrid shapes={shapesInOrder} picked={picked} onToggle={toggle} />
+      <JarPicker shape={jarShape} color={bottleId} onShape={setJarShape} onColor={setBottleId} />
       <footer class="flow-foot edit-foot">
         <button class="btn danger" onClick={remove}><Trash2 size={18} strokeWidth={2.4} />瓶を消す</button>
-        <button class="btn primary" onClick={() => onSave({ theme: theme.trim() || collection.theme, shapeIds: picked })}
+        <button class="btn primary" onClick={() => onSave({ theme: theme.trim() || collection.theme, shapeIds: picked, bottleId, jarShape })}
           disabled={picked.length === 0}>保存する</button>
       </footer>
       {picked.length === 0 && <p class="small muted">形を 1 つ以上選んでください。</p>}

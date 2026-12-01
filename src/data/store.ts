@@ -61,8 +61,10 @@ export function deleteCollection(collectionId: string) {
   update({ ...state, collections: state.collections.filter((c) => c.id !== collectionId) });
 }
 
-/** コレクション（瓶）を編集する：テーマと中身の形 */
-export function updateCollection(collectionId: string, patch: { theme: string; shapeIds: string[] }) {
+export type CollectionPatch = { theme: string; shapeIds: string[]; bottleId: string; jarShape: string };
+
+/** コレクション（瓶）を編集する：テーマ・中身の形・瓶の形と色 */
+export function updateCollection(collectionId: string, patch: CollectionPatch) {
   update({
     ...state,
     collections: state.collections.map((c) => (c.id === collectionId ? { ...c, ...patch } : c)),

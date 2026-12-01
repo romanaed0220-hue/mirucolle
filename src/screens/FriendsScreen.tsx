@@ -81,7 +81,7 @@ export function FriendsScreen() {
                   <span class="friend-main">
                     <b>{f.name}</b>
                     <span class="friend-shelf">
-                      {f.jars.map((j) => <BottleIcon style={bottleById(j.bottleId)} />)}
+                      {f.jars.map((j) => <BottleIcon style={bottleById(j.bottleId)} shape={j.jarShape} />)}
                     </span>
                   </span>
                   {dusty && <span class="chip friend-dusty">くもってる</span>}
@@ -141,7 +141,7 @@ function FriendDetail({ friend, onClose }: { friend: Friend; onClose: () => void
           return (
             <li>
               <button class="card friend-jar" onClick={() => { requestOrientationPermission(); setJarIdx(i); }}>
-                <span class={`friend-jar-pic${dusty ? ' dusty' : ''}`}><BottleIcon style={bottleById(j.bottleId)} /></span>
+                <span class={`friend-jar-pic${dusty ? ' dusty' : ''}`}><BottleIcon style={bottleById(j.bottleId)} shape={j.jarShape} /></span>
                 <b>{j.theme}</b>
                 <span class="small muted">{dusty ? 'くもってる' : 'ピカピカ'}</span>
               </button>
@@ -180,7 +180,7 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
         hint={note ?? (dusty ? 'くもっています。指でこすって、みがいてあげましょう。'
           : candyDone ? `きょうは${friend.name}さんにあめをあげました。瓶をタップすると、ゆれます。` : '瓶をタップすると、ゆれます。')}
         overlay={(w, h) => dusty && (
-          <JarFog w={w} h={h} onClean={() => {
+          <JarFog w={w} h={h} shape={jar.collection.jarShape} onClean={() => {
             if (polishFriendJar(key)) { setBlingKey((k) => k + 1); setNote(`ピカピカになりました！ ポイント +${POLISH_POINTS}`); }
           }} />
         )}
