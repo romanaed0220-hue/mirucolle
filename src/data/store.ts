@@ -81,6 +81,12 @@ export function joinChallenge(entry: ChallengeEntry, reward: { stickerId?: strin
   });
 }
 
+/** 開発用：お題への参加をなかったことにする（入口がまた出る）。もらったシール・ポイントと、収集に入れた形はそのまま */
+export function resetChallengeEntry(challengeId: string) {
+  if (!state.challengeEntries.some((e) => e.challengeId === challengeId)) return;
+  update({ ...state, challengeEntries: state.challengeEntries.filter((e) => e.challengeId !== challengeId) });
+}
+
 /**
  * 参加作品を収集にも入れる（写真は同じものを使う）。
  * A お題の写真は運営のものなので、ここで取ってきて端末に保存してから形にする

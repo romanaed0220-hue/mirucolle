@@ -1,8 +1,8 @@
 import { Backpack, CalendarHeart, ChevronRight, Coins, Info, PenTool, Settings, X } from 'lucide-preact';
 import { canMakeSamples } from '../data/maker';
-import { canForceChallenge, isChallengeForced, setChallengeForced } from '../config/challenges';
+import { canForceChallenge, isChallengeForced, setChallengeForced, THEME_CHALLENGES } from '../config/challenges';
 import { APP_ENV, APP_VERSION } from '../config/env';
-import { useAppState } from '../data/store';
+import { resetChallengeEntry, useAppState } from '../data/store';
 import { href } from '../router';
 
 export function Drawer({ onClose }: { onClose: () => void }) {
@@ -43,7 +43,13 @@ export function Drawer({ onClose }: { onClose: () => void }) {
         {canForceChallenge && (
           <label class="dev-toggle muted">
             <input type="checkbox" checked={isChallengeForced()}
-              onChange={(e) => { setChallengeForced((e.currentTarget as HTMLInputElement).checked); location.reload(); }} />
+              onChange={(e) => {
+                const on = (e.currentTarget as HTMLInputElement).checked;
+                // 入れなおすたびに、参加前の状態からためせるように
+                if (on && THEME_CHALLENGES[0]) resetChallengeEntry(THEME_CHALLENGES[0].id);
+                setChallengeForced(on);
+                location.reload();
+              }} />
             開発用：お題を開催中にする
           </label>
         )}
