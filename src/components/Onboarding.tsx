@@ -1,12 +1,14 @@
 /*
- * はじめて開いたときの説明（仕様 7.3・路线图 8）。4 枚：遊び方／なぞるとどうなるか／先に描く、それから見る／データ。
+ * はじめて開いたときの説明（仕様 7.3・路线图 8）。3 枚：遊び方／先に描く、それから見る／データ。
+ * 最後は「さっそく 1 枚撮ってみる」で記録のカメラをひらく（使ってから覚える）。操作の説明は Tip.tsx で、はじめて使うときにその場で出す。
  * 「先に描く、それから見る」と「データはこの端末の中だけ」をはっきり書く。マイページ → 設定 からもう一度見られる。
  */
 import { useEffect, useState } from 'preact/hooks';
-import { Eye, Lock, Scissors, Smartphone } from 'lucide-preact';
+import { Camera, Eye, Lock, Smartphone } from 'lucide-preact';
 import { STORAGE_PREFIX } from '../config/env';
 import { Dots, Squiggle, Triangle } from './Deco';
 import { L, t } from '../i18n';
+import { resetTips } from './Tip';
 
 const KEY = `${STORAGE_PREFIX}:onboarded`;
 const EVENT = 'mirucolle:onboarding';
@@ -14,7 +16,9 @@ const EVENT = 'mirucolle:onboarding';
 export const needsOnboarding = () => { try { return !localStorage.getItem(KEY); } catch { return false; } };
 const markDone = () => { try { localStorage.setItem(KEY, new Date().toISOString()); } catch { /* noop */ } };
 /** 設定の「使い方をもう一度見る」 */
-export const openOnboarding = () => window.dispatchEvent(new Event(EVENT));
+export const openOnboarding = () => { resetTips(); window.dispatchEvent(new Event(EVENT)); };
+/** 記録のカメラをひらく（RecordScreen が受ける。クリックの中で同期的に呼ぶこと） */
+export const TAKE_PHOTO_EVENT = 'mirucolle:take-photo';
 
 const PAGES = [
   {
@@ -28,6 +32,7 @@ const PAGES = [
           <li>見えた形を、指でぐるっとなぞる</li>
           <li>目や手足を描き足して、名前をつける</li>
         </ol>
+        なぞった形だけが切り抜かれて、自動で<b>収集</b>に並びます。
       </>,
       zh: <>
         像脸的墙渍、像动物的云。发现了，就点进<b>记录</b>：
@@ -36,15 +41,8 @@ const PAGES = [
           <li>用手指把形状描一圈</li>
           <li>添上眼睛和手脚，起个名字</li>
         </ol>
+        描出来的形状会自动抠下来，存进<b>收集</b>。
       </>,
-    }),
-  },
-  {
-    Icon: Scissors, color: 'var(--deco-4)',
-    title: L({ ja: 'なぞった形だけが、\n切り抜かれます', zh: '描出来的形状，\n会自动抠下来' }),
-    body: L({
-      ja: <>見えた部分だけを指でなぞると、そのまま形になって自動で<b>収集</b>に並びます。</>,
-      zh: <>只把看到的那一块描出来，它就会变成独立的形状，自动存进<b>收集</b>。</>,
     }),
   },
   {
@@ -79,6 +77,12 @@ export function Onboarding() {
   const p = PAGES[page];
   const last = page === PAGES.length - 1;
   const done = () => { markDone(); setOpen(false); };
+  // 使ってから覚える：記録のカメラをそのままひらく（記録にいないときは記録へ移るだけ）
+  const takeFirst = () => {
+    done();
+    if (!location.hash.startsWith('#/record') && location.hash !== '' && location.hash !== '#/') { location.hash = '#/record'; return; }
+    window.dispatchEvent(new Event(TAKE_PHOTO_EVENT));
+  };
 
   return (
     <div class="onboard" role="dialog" aria-modal="true" aria-label={t('ミルコレの使い方')}>
@@ -94,9 +98,16 @@ export function Onboarding() {
       </div>
       <div class="onboard-foot">
         <div class="onboard-dots" aria-hidden="true">{PAGES.map((_, i) => <i class={i === page ? 'on' : ''} />)}</div>
-        <div class="onboard-actions">
+        <div class={`onboard-actions${last ? ' is-last' : ''}`}>
           {page > 0 && <button class="btn" onClick={() => setPage(page - 1)}>{t('もどる')}</button>}
-          <button class="btn primary" onClick={() => (last ? done() : setPage(page + 1))}>{last ? t('はじめる') : t('次へ')}</button>
+          {last ? (
+            <>
+              <button class="btn" onClick={done}>{t('あとで')}</button>
+              <button class="btn primary" onClick={takeFirst}><Camera size={18} strokeWidth={2.4} />{t('さっそく1枚撮ってみる')}</button>
+            </>
+          ) : (
+            <button class="btn primary" onClick={() => setPage(page + 1)}>{t('次へ')}</button>
+          )}
         </div>
       </div>
     </div>

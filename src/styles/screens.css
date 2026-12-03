@@ -699,3 +699,35 @@
 .about-dl dt { font-weight: 800; }
 .about-dl dd { margin: 0; }
 .onboard-kicker { align-self: flex-start; font-weight: 800; font-size: 14px; }
+
+/* 1 回だけの説明（Tip.tsx） */
+.tip {
+  position: relative; z-index: 30; display: flex; align-items: flex-start; gap: 6px;
+  background: var(--surface); border: var(--border); border-radius: var(--r-md); box-shadow: var(--hard-sm);
+  padding: 10px 8px 10px 12px; font-weight: 700; animation: tip-in .35s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.tip-body { flex: 1; line-height: 1.6; }
+.tip-x { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); }
+.tip-down::after, .tip-up::after {
+  content: ''; position: absolute; left: 50%; width: 12px; height: 12px; background: var(--surface);
+  border: var(--border); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg);
+}
+.tip-down::after { bottom: -8px; }
+.tip-up::after { top: -8px; transform: translateX(-50%) rotate(225deg); }
+@keyframes tip-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+.connect-screen { position: relative; }
+.tip-connect { position: absolute; top: 6px; left: 50%; width: min(86%, 340px); transform: translateX(-50%); animation-name: tip-in-c; }
+@keyframes tip-in-c { from { opacity: 0; transform: translate(-50%, 6px) scale(.96); } }
+.tip-swipe { display: inline-grid; place-items: center; margin-right: 6px; vertical-align: -4px; animation: tip-swipe 1.2s ease-in-out infinite; }
+@keyframes tip-swipe { 0%, 100% { transform: translateX(-6px) rotate(-8deg); } 50% { transform: translateX(6px) rotate(8deg); } }
+.tip-collect { position: absolute; top: 4px; left: 16px; right: 16px; }
+.trace-tip { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: grid; place-items: center; align-content: center; gap: 10px; }
+.trace-tip-stage { position: relative; width: 150px; height: 150px; }
+.trace-tip-ring { width: 150px; height: 150px; overflow: visible; }
+.trace-tip-ring path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 300; stroke-dashoffset: 300; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); animation: trace-ring 2.2s ease-in-out infinite; }
+@keyframes trace-ring { 0% { stroke-dashoffset: 300; } 70%, 100% { stroke-dashoffset: 0; } }
+.trace-tip-finger { position: absolute; left: 0; top: 0; offset-anchor: 30% 20%; offset-rotate: 0deg; color: var(--c-ink); background: #fff; border: var(--border); border-radius: 50%; padding: 6px; offset-path: path("M75 17.5 C 115 17.5 132.5 50 130 77.5 C 127.5 112.5 100 132.5 72.5 130 C 37.5 127.5 17.5 102.5 20 72.5 C 22.5 40 45 17.5 75 17.5 Z"); animation: trace-finger 2.2s ease-in-out infinite; }
+@keyframes trace-finger { 0% { offset-distance: 0%; } 70%, 100% { offset-distance: 100%; } }
+.trace-tip-text { background: var(--surface); border: var(--border); border-radius: 999px; padding: 6px 14px; font-weight: 800; box-shadow: var(--hard-sm); }
+.onboard-actions.is-last { flex-wrap: wrap; }
+.onboard-actions.is-last .btn.primary { flex: 1 0 100%; order: -1; }

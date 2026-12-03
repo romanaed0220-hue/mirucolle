@@ -18,6 +18,7 @@ import { logEvent } from '../data/events';
 import { newId } from '../lib/path';
 import { href } from '../router';
 import { t } from '../i18n';
+import { TAKE_PHOTO_EVENT } from '../components/Onboarding';
 
 type PickedPhoto = { blob: Blob; url: string; width: number; height: number };
 
@@ -66,6 +67,12 @@ export function RecordScreen() {
     setForChallenge(challengeMode);
     ref.current?.click();
   };
+  // はじめての説明の「さっそく1枚撮ってみる」
+  useEffect(() => {
+    const on = () => pick(cameraRef, false);
+    window.addEventListener(TAKE_PHOTO_EVENT, on);
+    return () => window.removeEventListener(TAKE_PHOTO_EVENT, on);
+  }, []);
 
   const onPick = async (e: Event) => {
     const input = e.currentTarget as HTMLInputElement;

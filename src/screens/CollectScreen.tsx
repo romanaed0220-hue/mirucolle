@@ -13,6 +13,7 @@ import type { Shape } from '../data/storage';
 import { requestOrientationPermission } from '../lib/orientation';
 import { href } from '../router';
 import { L, t } from '../i18n';
+import { Tip, useTip } from '../components/Tip';
 
 // 形をばらばらに散らす配置（id から決まるので毎回同じ位置）
 const ROW = 118;
@@ -27,6 +28,8 @@ function place(shape: Shape, i: number) {
 
 export function CollectScreen() {
   const { shapes, collections, publishCount, myCandies } = useAppState();
+  // 1 回だけの説明：はじめて形ができたとき
+  const [colTip, doneCol] = useTip('collect', shapes.length > 0);
   const [creating, setCreating] = useState(false);
   const [bottleOpenId, setBottleOpenId] = useState<string | null>(null);
   const bottleOpen = collections.find((c) => c.id === bottleOpenId) ?? null;
@@ -61,13 +64,18 @@ export function CollectScreen() {
         </div>
       ) : (
         <div class="float-field" style={{ height: `${shapes.length * ROW + 120}px` }}>
+          {colTip && (
+            <Tip class="tip-collect" arrow="none" onClose={doneCol}>
+              {t('あなたが描いた形です。タップすると、元の写真となぞった線が見られます。')}
+            </Tip>
+          )}
           {shapes.map((s, i) => {
             const p = place(s, i);
             return (
               <button
                 class={`floater${s.id === newId ? ' is-new' : ''}`}
                 style={{ left: `${p.left}%`, top: `${p.top}px`, '--r0': `${p.r0}deg`, '--r1': `${p.r1}deg`, animationDelay: `-${p.delay}s` }}
-                onClick={() => setOpenId(s.id)}
+                onClick={() => { if (colTip) doneCol(); setOpenId(s.id); }}
                 aria-label={t('{name}をひらく', { name: s.name })}
               >
                 <ShapeSticker shape={s} maxSide={p.size} uid={`c-${s.id}`} />

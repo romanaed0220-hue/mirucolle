@@ -1,6 +1,6 @@
 // なぞる → 描き足す・名付ける の全画面フロー。記録（自分の写真）とつながり（ほかの人の写真）で共用。
 import { useState } from 'preact/hooks';
-import { RotateCcw, Undo2, X } from 'lucide-preact';
+import { RotateCcw, Undo2, X, Pointer } from 'lucide-preact';
 import { DrawCanvas } from '../components/DrawCanvas';
 import type { PlacedSticker, Point } from '../data/storage';
 import { useAppState } from '../data/store';
@@ -8,6 +8,7 @@ import { DecorateStep } from './DecorateStep';
 import { DEFAULT_PEN, type PenStyle } from '../lib/pen';
 import { PenBar } from './PenBar';
 import { t } from '../i18n';
+import { useTip } from './Tip';
 
 export type TraceResult = {
   outline: Point[]; details: Point[][]; name: string; outlinePen?: PenStyle; detailPens?: PenStyle[];
@@ -72,8 +73,20 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
     }
   };
 
+  // 1 回だけの説明：はじめてなぞるとき、指で一周するアニメーション。画面にふれたら消える
+  const [traceTip, doneTrace] = useTip('trace', step === 'trace' && !outline);
+
   return (
-    <div class="flow">
+    <div class="flow" onPointerDownCapture={traceTip ? doneTrace : undefined}>
+      {traceTip && (
+        <div class="trace-tip" aria-hidden="true">
+          <div class="trace-tip-stage">
+            <svg viewBox="0 0 120 120" class="trace-tip-ring"><path d="M60 14 C 92 14 106 40 104 62 C 102 90 80 106 58 104 C 30 102 14 82 16 58 C 18 32 36 14 60 14 Z" /></svg>
+            <span class="trace-tip-finger"><Pointer size={26} strokeWidth={2.2} /></span>
+          </div>
+          <p class="trace-tip-text small">{t('指で、見えた形をぐるっと一周なぞる')}</p>
+        </div>
+      )}
       <header class="flow-head">
         <button class="icon-btn" aria-label={t('やめる')} onClick={close}><X size={20} strokeWidth={2.4} /></button>
         <ol class="flow-steps" aria-label={t('ステップ')}>

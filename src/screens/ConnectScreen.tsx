@@ -14,7 +14,9 @@ import { loadMakerBook } from '../data/maker';
 import { logEvent } from '../data/events';
 import { monthStr, pickupFor } from '../config/pickup';
 import { samplePhotoURL } from '../config/samplePhotos';
-import { t } from '../i18n';
+import { L, t } from '../i18n';
+import { Hand } from 'lucide-preact';
+import { Tip, useTip } from '../components/Tip';
 
 
 /** 投稿した自分の形を「見るだけ」のカードにする */
@@ -57,15 +59,33 @@ export function ConnectScreen() {
   const ITEMS: FeedItem[] = [...ODAI, ...REST.slice(0, 2), ...(PICK ? [PICK] : []), ...ownItems(shapes), ...REST.slice(2)];
   const [index, setIndex] = useState(savedIndex);
   const [drawing, setDrawing] = useState<FeedItem | null>(null);
-  const go = (i: number) => { savedIndex = i; setIndex(i); };
   // 使用ログ：いちばん上に出てきたカード
   const topItem = ITEMS[index];
+  // 1 回だけの説明：はじめての「先に描く」カード／はじめての見るだけのカード（一度に 1 つ）
+  const isAsk = !!topItem && (topItem.kind === 'ask' || topItem.kind === 'odai') && !myTraces[topItem.id];
+  const [askTip, doneAsk] = useTip('connect-ask', isAsk && !drawing);
+  const [swipeTip, doneSwipe] = useTip('connect-swipe', !!topItem && !isAsk && !drawing);
+  const go = (i: number) => { if (askTip) doneAsk(); if (swipeTip) doneSwipe(); savedIndex = i; setIndex(i); };
   useEffect(() => { if (topItem) logEvent('card', `${topItem.kind}:${topItem.id}`); }, [topItem?.id]);
-  const startDraw = (it: FeedItem) => { logEvent('draw_start', it.kind); setDrawing(it); };
+  const startDraw = (it: FeedItem) => { if (askTip) doneAsk(); logEvent('draw_start', it.kind); setDrawing(it); };
   const cancelDraw = () => { if (drawing) logEvent('draw_cancel', drawing.kind); setDrawing(null); };
 
   return (
     <div class="screen fill connect-screen">
+      {askTip && (
+        <Tip class="tip-connect" onClose={doneAsk}>
+          {L({
+            ja: <>このカードは、<b>先に自分でなぞると</b>みんなの形が出てきます。下の「なぞってみる」からどうぞ。</>,
+            zh: <>这张卡片要<b>先自己描</b>，描完才会出现大家的形状。点下面的「描一描」开始。</>,
+          })}
+        </Tip>
+      )}
+      {swipeTip && (
+        <Tip class="tip-connect" onClose={doneSwipe}>
+          <span class="tip-swipe"><Hand size={18} strokeWidth={2.4} /></span>
+          {t('カードを左右にはらうと、次のカードへ')}
+        </Tip>
+      )}
       <CardStack
         items={ITEMS}
         index={index}
