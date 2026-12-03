@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Camera, Check, ChevronRight, Image as ImageIcon } from 'lucide-preact';
+import { Camera, Check, ChevronRight, History, Image as ImageIcon } from 'lucide-preact';
 import { Dots, Ring, Squiggle } from '../components/Deco';
 import { ChallengeDone } from '../components/ChallengeDone';
 import { HintCard } from '../components/HintCard';
@@ -10,15 +10,12 @@ import { activeThemeChallenge, currentPhotoChallenge, pastChallenges, takeChalle
 import { samplePhotoURL } from '../config/samplePhotos';
 import { PastChallenge } from '../components/PastChallenge';
 import { OdaiInfo } from '../components/OdaiInfo';
-import { PastCard, PastList } from '../components/PastList';
+import { PastList } from '../components/PastList';
 import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
 import { addShape, joinChallenge, useAppState } from '../data/store';
 import { newId } from '../lib/path';
 import { href } from '../router';
-
-/** 記録に並べる「これまでのお題」の数（それより前は「すべて見る」で） */
-const PAST_IN_ROW = 4;
 
 type PickedPhoto = { blob: Blob; url: string; width: number; height: number };
 
@@ -49,6 +46,8 @@ export function RecordScreen() {
   const [pastAll, setPastAll] = useState(false);
   const [odaiInfo, setOdaiInfo] = useState(false);
   const pastOpen = past.find((c) => c.id === pastId);
+  // 開催中でまだ参加していない B お題があるときは、ヒントはお題の下に下げる
+  const hintBelow = !!challenge && !joined;
 
   const challengeRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -108,7 +107,7 @@ export function RecordScreen() {
           </button>
         </div>
         <p class="small muted record-note">保存されるのは、あなたが描いた「形」です。</p>
-        <HintCard />
+        {!hintBelow && <HintCard />}
 
         {(challenge && !joined) || photoNow ? <h3 class="head record-h">いまのお題</h3> : null}
         {challenge && !joined && (
@@ -146,20 +145,15 @@ export function RecordScreen() {
           </Portal>
         )}
 
+        {/* お題が開催中のときは、ヒントはお題の下に */}
+        {hintBelow && <HintCard />}
+
         {past.length > 0 && (
-          <>
-            <h3 class="head record-h">これまでのお題</h3>
-            <div class="past-row">
-              {past.slice(0, PAST_IN_ROW).map((c) => (
-                <PastCard c={c} did={challengeEntries.some((e) => e.challengeId === c.id)} onOpen={() => setPastId(c.id)} />
-              ))}
-              {past.length > PAST_IN_ROW && (
-                <button class="card past-card past-more" onClick={() => setPastAll(true)}>
-                  <b>すべて見る</b><span class="small muted">{past.length} のお題</span>
-                </button>
-              )}
-            </div>
-          </>
+          <button class="card past-link" onClick={() => setPastAll(true)}>
+            <History size={20} strokeWidth={2.4} />
+            <span class="past-link-text"><b>これまでのお題</b><span class="small muted">見る・あとから参加する</span></span>
+            <ChevronRight size={20} strokeWidth={2.6} />
+          </button>
         )}
 
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onPick} />

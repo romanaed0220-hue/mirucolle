@@ -202,7 +202,10 @@
 .odai-card-text b { font-size: 18px; }
 .odai-card-chip { background: var(--tag); font-size: 10px; }
 
-/* これまでのお題（横にスクロール） */
+/* これまでのお題：記録からは 1 行の入口だけ */
+.past-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
+.past-link-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+/* これまでのお題（一覧の中） */
 .past-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 6px 10px 2px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
 .past-row::-webkit-scrollbar { display: none; }
 .past-card { flex: 0 0 132px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px; text-align: left; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }

@@ -1,4 +1,4 @@
-// これまでのお題：記録には新しい 4 つだけ。ここで年ごとにまとめて、参加した／まだ で絞り込める
+// これまでのお題：記録の「これまでのお題 ›」から。年ごとにまとめて、参加した／まだ で絞り込める
 import { useState } from 'preact/hooks';
 import { X } from 'lucide-preact';
 import type { PhotoChallenge, ThemeChallenge } from '../config/challenges';
