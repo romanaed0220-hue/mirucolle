@@ -47,6 +47,27 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
     credit: { title: "Lion-face mushroom (21839974418).jpg", author: "Peter Stevens from Seattle", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Lion-face_mushroom_(21839974418).jpg" } },
   { slug: 'rock-bear', kind: 'view', aspect: 1.2837, what: '海辺の岩',
     credit: { title: "Pedra do oso (3680405649).jpg", author: "amaianos from Galicia", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Pedra_do_oso_(3680405649).jpg" } },
+  // 2026-12 追加（見立ての幅が広がるもの）。見え方はまだない → 「サンプルを描く」で描くとつながりに出る
+  { slug: 'fireball', kind: 'view', aspect: 1.1494, what: '火の玉',
+    credit: { title: "Ghoul in the Fireball.jpg", author: "Michael Au", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Ghoul_in_the_Fireball.jpg" } },
+  { slug: 'wheel', kind: 'view', aspect: 1.6, what: '車のホイール',
+    credit: { title: "Pareidolie Grimming - Flickr - kuhnmi.jpg", author: "kuhnmi", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Pareidolie_Grimming_-_Flickr_-_kuhnmi.jpg" } },
+  { slug: 'cloud-scar', kind: 'view', aspect: 0.75, what: '白い雲',
+    credit: { title: "Harry Potter scar cloud.jpg", author: "Packer1028", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:Harry_Potter_scar_cloud.jpg" } },
+  { slug: 'cloud-gulf', kind: 'view', aspect: 1.5, what: 'もくもく雲',
+    credit: { title: "Persian Gulf Shaped Clouds.jpg", author: "Ezra S F", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Persian_Gulf_Shaped_Clouds.jpg" } },
+  { slug: 'rusty-machine', kind: 'view', aspect: 1.3333, what: 'さびた機械',
+    credit: { title: "Pareidolia.jpg", author: "Thom Quine", license: 'CC BY 3.0', url: "https://commons.wikimedia.org/wiki/File:Pareidolia.jpg" } },
+  { slug: 'driftwood', kind: 'view', aspect: 1.5028, what: '流木',
+    credit: { title: "2009-365-184 Spotted- Azzie The Elusive Arizona Monster (3686042750).jpg", author: "cogdogblog", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:2009-365-184_Spotted-_Azzie_The_Elusive_Arizona_Monster_(3686042750).jpg" } },
+  { slug: 'roots', kind: 'view', aspect: 1.3333, what: '森の木の根',
+    credit: { title: "2021-04-20 17-30-50 bois.jpg", author: "Thomas Bresson", license: 'CC BY 4.0', url: "https://commons.wikimedia.org/wiki/File:2021-04-20_17-30-50_bois.jpg" } },
+  { slug: 'cumulus', kind: 'view', aspect: 1.3333, what: '入道雲',
+    credit: { title: "Towering white cumulus cloud against a vibrant blue sky framed by trees - 2026.jpg", author: "AzureNP", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:Towering_white_cumulus_cloud_against_a_vibrant_blue_sky_framed_by_trees_-_2026.jpg" } },
+  { slug: 'balloon-shadow', kind: 'view', aspect: 1.1919, what: '風船の影',
+    credit: { title: "The shadow of balloons in summer - filtered rainbow, san francisco (2012) (7443381960).jpg", author: "torbakhopper", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:The_shadow_of_balloons_in_summer_-_filtered_rainbow,_san_francisco_(2012)_(7443381960).jpg" } },
+  { slug: 'smoke', kind: 'view', aspect: 0.5625, what: '花火のけむり',
+    credit: { title: "A cloud of smoke left after a firework.jpg", author: "Horizon206", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:A_cloud_of_smoke_left_after_a_firework.jpg" } },
 ];
 
 const BASE = import.meta.env.BASE_URL;
