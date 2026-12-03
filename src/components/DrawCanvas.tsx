@@ -11,6 +11,7 @@ import { Minus, Plus, Maximize } from 'lucide-preact';
 import type { Point } from '../data/storage';
 import { bounds, round4, tracePath } from '../lib/path';
 import { strokeWithPen, type PenStyle } from '../lib/pen';
+import { t } from '../i18n';
 
 type Props = {
   photoURL: string;
@@ -257,10 +258,10 @@ export function DrawCanvas(props: Props) {
         </div>
         <div class="zoom-ctl" onPointerDown={(e) => e.stopPropagation()}>
           {view.z > 1 && (
-            <button class="zoom-btn" aria-label="もとの大きさにもどす" onClick={() => setView({ z: 1, x: 0, y: 0 })}><Maximize size={16} strokeWidth={2.6} /></button>
+            <button class="zoom-btn" aria-label={t('もとの大きさにもどす')} onClick={() => setView({ z: 1, x: 0, y: 0 })}><Maximize size={16} strokeWidth={2.6} /></button>
           )}
-          <button class="zoom-btn" aria-label="ちいさく" disabled={view.z <= 1} onClick={() => zoomBy(1 / 1.5)}><Minus size={16} strokeWidth={2.8} /></button>
-          <button class="zoom-btn" aria-label="おおきく" disabled={view.z >= MAX_ZOOM} onClick={() => zoomBy(1.5)}><Plus size={16} strokeWidth={2.8} /></button>
+          <button class="zoom-btn" aria-label={t('ちいさく')} disabled={view.z <= 1} onClick={() => zoomBy(1 / 1.5)}><Minus size={16} strokeWidth={2.8} /></button>
+          <button class="zoom-btn" aria-label={t('おおきく')} disabled={view.z >= MAX_ZOOM} onClick={() => zoomBy(1.5)}><Plus size={16} strokeWidth={2.8} /></button>
         </div>
       </div>
     </div>

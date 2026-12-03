@@ -12,6 +12,7 @@ import { CardSample } from './CardFrame';
 import { PenPath } from './PenPath';
 import { StickerArt } from './StickerArt';
 import { StickerLayer } from './StickerLayer';
+import { t } from '../i18n';
 
 type Props = {
   photoURL: string;
@@ -58,29 +59,29 @@ export function DecorateStep(p: Props) {
       </div>
 
       {cur && sel !== null ? (
-        <div class="deco-tools" role="toolbar" aria-label="選んだシール">
+        <div class="deco-tools" role="toolbar" aria-label={t('選んだシール')}>
           <span class="small deco-tools-name">{stickerById(cur.id)?.name}</span>
-          <button class="icon-btn" aria-label="ちいさく" onClick={() => patch(sel, { ...cur, s: Math.round(Math.max(MIN_S, cur.s * 0.85) * 1000) / 1000 })}><Minus size={18} strokeWidth={2.6} /></button>
-          <button class="icon-btn" aria-label="おおきく" onClick={() => patch(sel, { ...cur, s: Math.round(Math.min(MAX_S, cur.s * 1.18) * 1000) / 1000 })}><Plus size={18} strokeWidth={2.6} /></button>
-          <button class="icon-btn" aria-label="まわす" onClick={() => patch(sel, { ...cur, r: (cur.r + 15) % 360 })}><RotateCw size={18} strokeWidth={2.6} /></button>
-          <button class="icon-btn" aria-label="はがす" onClick={() => { p.onStickers(p.stickers.filter((_, j) => j !== sel)); setSel(null); }}><Trash2 size={18} strokeWidth={2.4} /></button>
+          <button class="icon-btn" aria-label={t('ちいさく')} onClick={() => patch(sel, { ...cur, s: Math.round(Math.max(MIN_S, cur.s * 0.85) * 1000) / 1000 })}><Minus size={18} strokeWidth={2.6} /></button>
+          <button class="icon-btn" aria-label={t('おおきく')} onClick={() => patch(sel, { ...cur, s: Math.round(Math.min(MAX_S, cur.s * 1.18) * 1000) / 1000 })}><Plus size={18} strokeWidth={2.6} /></button>
+          <button class="icon-btn" aria-label={t('まわす')} onClick={() => patch(sel, { ...cur, r: (cur.r + 15) % 360 })}><RotateCw size={18} strokeWidth={2.6} /></button>
+          <button class="icon-btn" aria-label={t('はがす')} onClick={() => { p.onStickers(p.stickers.filter((_, j) => j !== sel)); setSel(null); }}><Trash2 size={18} strokeWidth={2.4} /></button>
           <button class="btn deco-done" onClick={() => setSel(null)}>OK</button>
         </div>
       ) : (
         <div class="deco-panel">
           <div class="deco-tabs" role="tablist">
-            <button role="tab" aria-selected={tab === 'sticker'} class={tab === 'sticker' ? 'on' : ''} onClick={() => setTab('sticker')}>シール</button>
-            <button role="tab" aria-selected={tab === 'card'} class={tab === 'card' ? 'on' : ''} onClick={() => setTab('card')}>カード</button>
+            <button role="tab" aria-selected={tab === 'sticker'} class={tab === 'sticker' ? 'on' : ''} onClick={() => setTab('sticker')}>{t('シール')}</button>
+            <button role="tab" aria-selected={tab === 'card'} class={tab === 'card' ? 'on' : ''} onClick={() => setTab('card')}>{t('カード')}</button>
           </div>
           {tab === 'sticker' ? (
             mine.length ? (
               <div class="deco-tray">
                 {mine.map((id) => (
-                  <button class="deco-item" aria-label={`${stickerById(id)?.name}を貼る`} onClick={() => add(id)}><StickerArt id={id} /></button>
+                  <button class="deco-item" aria-label={t('{name}を貼る', { name: t(stickerById(id)?.name ?? '') })} onClick={() => add(id)}><StickerArt id={id} /></button>
                 ))}
               </div>
             ) : (
-              <p class="small muted deco-empty">シールはまだありません。お題に参加したり、マイページの交換所で交換したりすると使えます。</p>
+              <p class="small muted deco-empty">{t('シールはまだありません。お題に参加したり、マイページの交換所で交換したりすると使えます。')}</p>
             )
           ) : (
             <div class="deco-tray">

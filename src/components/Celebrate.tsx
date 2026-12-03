@@ -8,6 +8,7 @@ import type { ChallengeEntry } from '../data/storage';
 import { copyEntryToCollect } from '../data/store';
 import { ShapeSticker } from './ShapeSticker';
 import { StickerArt } from './StickerArt';
+import { t } from '../i18n';
 
 const CONFETTI = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'];
 
@@ -36,7 +37,7 @@ export function Celebrate({ challenge, entry, next, onGoNext, onClose }: Props) 
     outline: entry.outline, details: entry.details, outlinePen: entry.outlinePen, detailPens: entry.detailPens };
 
   return (
-    <div class="overlay celebrate" role="dialog" aria-modal="true" aria-label="参加しました" onClick={onClose}>
+    <div class="overlay celebrate" role="dialog" aria-modal="true" aria-label={t('参加しました')} onClick={onClose}>
       <div class="confetti" aria-hidden="true">
         {pieces.map((p) => (
           <i class={`cf cf-${p.kind}`} style={{
@@ -48,26 +49,26 @@ export function Celebrate({ challenge, entry, next, onGoNext, onClose }: Props) 
       </div>
 
       <div class="card celebrate-card" onClick={(e) => e.stopPropagation()}>
-        <button class="icon-btn celebrate-x" aria-label="閉じる" onClick={onClose}><X size={18} strokeWidth={2.6} /></button>
+        <button class="icon-btn celebrate-x" aria-label={t('閉じる')} onClick={onClose}><X size={18} strokeWidth={2.6} /></button>
         <span class="chip celebrate-chip">{challenge.label}：{challenge.theme}</span>
-        <h2 class="head celebrate-title">参加しました！</h2>
+        <h2 class="head celebrate-title">{t('参加しました！')}</h2>
         <div class="celebrate-work">
           <ShapeSticker shape={shape} maxSide={120} uid="celebrate" src={samplePhotoURL(challenge.slug)} />
           <p class="head celebrate-name">{entry.name}</p>
         </div>
-        <p class="small celebrate-points">ポイント <b>+{challenge.reward.points}</b></p>
+        <p class="small celebrate-points">{t('ポイント')} <b>+{challenge.reward.points}</b></p>
 
         <button class="btn block" onClick={async () => { setCopied(true); await copyEntryToCollect(entry.challengeId); }} disabled={copied}>
-          {copied ? <><Check size={18} strokeWidth={2.6} />収集にも入れました</> : <><FlaskConical size={18} strokeWidth={2.4} />収集にも入れる</>}
+          {copied ? <><Check size={18} strokeWidth={2.6} />{t('収集にも入れました')}</> : <><FlaskConical size={18} strokeWidth={2.4} />{t('収集にも入れる')}</>}
         </button>
         {next && (
           <button class="btn primary block celebrate-next" onClick={onGoNext}>
             <span class="celebrate-next-art"><StickerArt id={next.reward.stickerId} /></span>
-            <span>{next.label}「{next.theme}」<br /><small>にも参加する</small></span>
+            <span>{next.label}「{next.theme}」<br /><small>{t('にも参加する')}</small></span>
             <ArrowRight size={18} strokeWidth={2.6} />
           </button>
         )}
-        <button class="btn-text small" onClick={onClose}>とじる</button>
+        <button class="btn-text small" onClick={onClose}>{t('とじる')}</button>
       </div>
     </div>
   );

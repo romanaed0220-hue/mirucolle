@@ -5,6 +5,7 @@ import type { PhotoChallenge, ThemeChallenge } from '../config/challenges';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { useAppState } from '../data/store';
 import { StickerArt } from './StickerArt';
+import { t } from '../i18n';
 
 type C = PhotoChallenge | ThemeChallenge;
 
@@ -16,15 +17,15 @@ export function PastCard({ c, did, onOpen }: { c: C; did: boolean; onOpen: () =>
       </span>
       <span class="small past-label">{c.label}</span>
       <b class="past-theme-name">{c.theme}</b>
-      <span class={`past-state${did ? ' did' : ''}`}>{did ? '参加ずみ' : '見る・あとから参加'}</span>
+      <span class={`past-state${did ? ' did' : ''}`}>{did ? t('参加ずみ') : t('見る・あとから参加')}</span>
     </button>
   );
 }
 
 const FILTERS = [
-  { id: 'all', label: 'すべて' },
-  { id: 'did', label: '参加した' },
-  { id: 'not', label: 'まだ' },
+  { id: 'all', label: t('すべて') },
+  { id: 'did', label: t('参加した') },
+  { id: 'not', label: t('まだ') },
 ] as const;
 
 export function PastList({ items, onOpen, onClose }: { items: C[]; onOpen: (id: string) => void; onClose: () => void }) {
@@ -42,8 +43,8 @@ export function PastList({ items, onOpen, onClose }: { items: C[]; onOpen: (id: 
   return (
     <div class="flow past-list">
       <header class="flow-head">
-        <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
-        <h2 class="head friend-name">これまでのお題</h2>
+        <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+        <h2 class="head friend-name">{t('これまでのお題')}</h2>
       </header>
       <div class="cat-tabs" role="tablist">
         {FILTERS.map((f) => (
@@ -51,7 +52,7 @@ export function PastList({ items, onOpen, onClose }: { items: C[]; onOpen: (id: 
         ))}
       </div>
       <div class="past-list-body">
-        {years.length === 0 && <p class="small muted">ありません。</p>}
+        {years.length === 0 && <p class="small muted">{t('ありません。')}</p>}
         {years.map(([y, list]) => (
           <section>
             <h3 class="head past-year">{y}</h3>

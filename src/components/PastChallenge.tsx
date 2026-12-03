@@ -13,6 +13,7 @@ import { PenPath } from './PenPath';
 import { Portal } from './Portal';
 import { ShapeSticker } from './ShapeSticker';
 import { TraceFlow } from './TraceFlow';
+import { t } from '../i18n';
 
 const COLORS = ['#FF8FB1', '#3A6FF7', '#3DCCC7', '#B79CFF', '#FF6B5B'];
 const LINE = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' } as const;
@@ -23,7 +24,7 @@ export function PastChallenge({ challenge, onClose }: Props) {
   return (
     <div class="flow past">
       <header class="flow-head">
-        <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+        <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
         <span class="chip past-chip">{challenge.label}：{challenge.theme}</span>
       </header>
       {challenge.kind === 'photo' ? <PhotoPast c={challenge} /> : <ThemePast c={challenge} />}
@@ -76,7 +77,7 @@ function PhotoPast({ c }: { c: PhotoChallenge }) {
         <div class="ways">
           {mine && (
             <button class={`way${focus === 'mine' ? ' on' : ''}`} aria-pressed={focus === 'mine'} onClick={() => setFocus(focus === 'mine' ? null : 'mine')}>
-              <i style={{ background: '#1A1A1A' }} />あなた「{mine.name}」
+              <i style={{ background: '#1A1A1A' }} />{t('あなた「{name}」', { name: mine.name })}
             </button>
           )}
           {others.map((t, i) => (
@@ -85,21 +86,21 @@ function PhotoPast({ c }: { c: PhotoChallenge }) {
             </button>
           ))}
         </div>
-        {others.length === 0 && <p class="small muted">{mine ? 'ほかの人の見え方は、まだありません。' : 'まだだれの見え方もありません。'}</p>}
+        {others.length === 0 && <p class="small muted">{mine ? t('ほかの人の見え方は、まだありません。') : t('まだだれの見え方もありません。')}</p>}
         {!mine && (
           <>
             <button class="btn primary block" disabled={points < MAKEUP_PRICE}
-              onClick={() => { if (confirm(`${MAKEUP_PRICE} ポイントで、このお題にあとから参加しますか？`)) setDrawing(true); }}>
-              <Pencil size={16} strokeWidth={2.4} />あとから参加する（{MAKEUP_PRICE} pt）
+              onClick={() => { if (confirm(t('{n} ポイントで、このお題にあとから参加しますか？', { n: MAKEUP_PRICE }))) setDrawing(true); }}>
+              <Pencil size={16} strokeWidth={2.4} />{t('あとから参加する（{n} pt）', { n: MAKEUP_PRICE })}
             </button>
-            {points < MAKEUP_PRICE && <p class="small muted past-note">ポイントが足りません（いま {points} pt）。開催中のお題に参加するともらえます。</p>}
+            {points < MAKEUP_PRICE && <p class="small muted past-note">{t('ポイントが足りません（いま {n} pt）。開催中のお題に参加するともらえます。', { n: points })}</p>}
           </>
         )}
       </div>
 
       {drawing && (
         <Portal>
-          <TraceFlow photoURL={samplePhotoURL(c.slug)} aspect={a} topic={`${c.label}：${c.theme}`} saveLabel="参加する"
+          <TraceFlow photoURL={samplePhotoURL(c.slug)} aspect={a} topic={`${c.label}：${c.theme}`} saveLabel={t('参加する')}
             onClose={() => setDrawing(false)}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               joinChallenge(
@@ -122,10 +123,10 @@ function ThemePast({ c }: { c: ThemeChallenge }) {
       {mine ? (
         <div class="past-mine">
           <ShapeSticker shape={{ ...mine, id: `entry-${mine.challengeId}` }} maxSide={180} uid="past-theme" />
-          <p class="head">あなた「{mine.name}」</p>
+          <p class="head">{t('あなた「{name}」', { name: mine.name })}</p>
         </div>
-      ) : <p class="small muted">このお題には参加していません。</p>}
-      <p class="small muted">ほかの人の作品は、まだありません。</p>
+      ) : <p class="small muted">{t('このお題には参加していません。')}</p>}
+      <p class="small muted">{t('ほかの人の作品は、まだありません。')}</p>
     </div>
   );
 }

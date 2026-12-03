@@ -4,6 +4,7 @@ import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, Lightbulb, MapPi
 import { logEvent } from '../data/events';
 import { hintsFor, PICKABLE, WEATHER_NAMES, type WeatherKind } from '../config/hints';
 import { closeToday, fetchWeather, isClosedToday, isHintOff, loadPref, modsFor, savePref, todayStr, type Weather, type WeatherPref } from '../lib/weather';
+import { t } from '../i18n';
 
 const ICONS = { clear: Sun, cloudy: Cloud, rain: CloudRain, snow: CloudSnow, fog: CloudFog, storm: CloudLightning };
 
@@ -43,32 +44,32 @@ export function HintCard() {
 
   const Icon = mods.includes('night') && kind !== 'rain' && kind !== 'snow' ? Moon : kind ? ICONS[kind] : Lightbulb;
   const where = pref?.mode === 'auto'
-    ? status === 'loading' ? 'いまの天気をしらべています…'
-      : status === 'error' ? '天気がわかりませんでした。下から選べます。'
-      : weather ? `現在地：${WEATHER_NAMES[weather.kind]}・${Math.round(weather.temp)}℃` : ''
-    : pref?.mode === 'manual' ? `今日の天気：${WEATHER_NAMES[pref.kind]}` : '';
+    ? status === 'loading' ? t('いまの天気をしらべています…')
+      : status === 'error' ? t('天気がわかりませんでした。下から選べます。')
+      : weather ? t('現在地：{w}・{c}℃', { w: WEATHER_NAMES[weather.kind], c: Math.round(weather.temp) }) : ''
+    : pref?.mode === 'manual' ? t('今日の天気：{w}', { w: WEATHER_NAMES[pref.kind] }) : '';
   const showPicker = picking || !pref || status === 'error';
 
   return (
-    <section class={`card hint-card${kind ? ` w-${kind}` : ''}`} aria-label="今日のヒント">
+    <section class={`card hint-card${kind ? ` w-${kind}` : ''}`} aria-label={t('今日のヒント')}>
       <div class="hint-head">
         <span class="hint-icon"><Icon size={20} strokeWidth={2.4} /></span>
-        <b class="small">今日のヒント</b>
-        <button class="icon-btn hint-btn" aria-label="ほかのヒント" onClick={() => { logEvent('hint_shuffle'); setTurn((t) => t + 1); }}><Shuffle size={16} strokeWidth={2.6} /></button>
-        <button class="icon-btn hint-btn" aria-label="今日はとじる" onClick={() => { logEvent('hint_close'); closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
+        <b class="small">{t('今日のヒント')}</b>
+        <button class="icon-btn hint-btn" aria-label={t('ほかのヒント')} onClick={() => { logEvent('hint_shuffle'); setTurn((n) => n + 1); }}><Shuffle size={16} strokeWidth={2.6} /></button>
+        <button class="icon-btn hint-btn" aria-label={t('今日はとじる')} onClick={() => { logEvent('hint_close'); closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
       </div>
       <p class="hint-text">{hint}</p>
 
       {where && !showPicker && (
-        <p class="small muted hint-where">{where}<button class="link-btn" onClick={() => setPicking(true)}>変える</button></p>
+        <p class="small muted hint-where">{where}<button class="link-btn" onClick={() => setPicking(true)}>{t('変える')}</button></p>
       )}
       {showPicker && (
         <div class="hint-pick">
           {where && status === 'error' && <p class="small muted hint-where">{where}</p>}
-          <span class="small muted">天気に合わせる</span>
+          <span class="small muted">{t('天気に合わせる')}</span>
           <div class="hint-chips">
             <button class={`hint-chip${pref?.mode === 'auto' ? ' on' : ''}`} onClick={() => choose({ mode: 'auto' })}>
-              <MapPin size={14} strokeWidth={2.6} />現在地
+              <MapPin size={14} strokeWidth={2.6} />{t('現在地')}
             </button>
             {PICKABLE.map((k) => {
               const I = ICONS[k];
@@ -79,7 +80,7 @@ export function HintCard() {
               );
             })}
           </div>
-          {!pref && <p class="small muted hint-note">現在地は天気を調べるときだけ、おおまかに使います（保存しません）。</p>}
+          {!pref && <p class="small muted hint-note">{t('現在地は天気を調べるときだけ、おおまかに使います（保存しません）。')}</p>}
         </div>
       )}
     </section>

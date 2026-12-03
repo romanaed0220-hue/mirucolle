@@ -6,6 +6,7 @@
  * 日付は端末のローカル日付で比べる（YYYY-MM-DD、両端を含む）。
  */
 import { APP_ENV, STORAGE_PREFIX } from './env';
+import { t } from '../i18n';
 
 export type ThemeChallenge = {
   id: string;
@@ -26,9 +27,9 @@ export const THEME_CHALLENGES: ThemeChallenge[] = [
   {
     id: 'theme-2027-newyear-hitsuji',
     kind: 'theme',
-    label: 'お正月のお題',
-    theme: 'ひつじ',
-    lead: 'どんなひつじでも。身のまわりで見つけて、撮って、なぞってください。',
+    label: t('お正月のお題'),
+    theme: t('ひつじ'),
+    lead: t('どんなひつじでも。身のまわりで見つけて、撮って、なぞってください。'),
     start: '2026-12-29',
     end: '2027-01-07',
     reward: { stickerId: 'hitsuji', points: 10 },
@@ -50,9 +51,9 @@ export type PhotoChallenge = {
 
 /** 古い順に書く */
 export const PHOTO_CHALLENGES: PhotoChallenge[] = [
-  { id: 'photo-2026-09-mushroom', kind: 'photo', label: '9月のお題', theme: 'きのこ', slug: 'mushroom', start: '2026-09-01', reward: { points: 5 } },
-  { id: 'photo-2026-10-manhole', kind: 'photo', label: '10月のお題', theme: 'マンホール', slug: 'manhole', start: '2026-10-01', reward: { points: 5 } },
-  { id: 'photo-2026-11-kobu', kind: 'photo', label: '11月のお題', theme: '木のこぶ', slug: 'kobu', start: '2026-11-01', reward: { points: 5 } },
+  { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のお題'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: 5 } },
+  { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のお題'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: 5 } },
+  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: t('木のこぶ'), slug: 'kobu', start: '2026-11-01', reward: { points: 5 } },
 ];
 
 const today = (now = new Date()) => now.toLocaleDateString('sv-SE');

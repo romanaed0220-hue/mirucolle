@@ -17,13 +17,14 @@ import { addShape, joinChallenge, useAppState } from '../data/store';
 import { logEvent } from '../data/events';
 import { newId } from '../lib/path';
 import { href } from '../router';
+import { t } from '../i18n';
 
 type PickedPhoto = { blob: Blob; url: string; width: number; height: number };
 
 const STEPS = [
-  { n: 1, title: '撮る', text: '「何かに見える」瞬間を撮る' },
-  { n: 2, title: 'なぞる', text: '指で形をぐるっと囲む' },
-  { n: 3, title: '描き足す・名付ける', text: '目や手足を足して、名前をつける' },
+  { n: 1, title: t('撮る'), text: t('「何かに見える」瞬間を撮る') },
+  { n: 2, title: t('なぞる'), text: t('指で形をぐるっと囲む') },
+  { n: 3, title: t('描き足す・名付ける'), text: t('目や手足を足して、名前をつける') },
 ];
 
 export function RecordScreen() {
@@ -78,7 +79,7 @@ export function RecordScreen() {
       logEvent('record_photo', forChallenge ? 'challenge' : 'normal');
     } catch (err) {
       console.error(err);
-      alert('写真を読み込めませんでした。別の写真でお試しください。');
+      alert(t('写真を読み込めませんでした。別の写真でお試しください。'));
     } finally {
       setLoading(false);
     }
@@ -96,22 +97,22 @@ export function RecordScreen() {
       <Ring x="84%" y="540px" s={36} color={2} />
 
       <div class="screen-inner record">
-        <h2 class="head record-title">今日、何に見えた？</h2>
+        <h2 class="head record-title">{t('今日、何に見えた？')}</h2>
         <p class="small record-steps">
           {STEPS.map((st, i) => <><span class="record-step"><b>{st.n}</b>{st.title}</span>{i < STEPS.length - 1 && <span class="record-arrow">→</span>}</>)}
         </p>
         <div class="record-actions">
           <button class="btn primary record-cta" onClick={() => pick(cameraRef, false)} disabled={loading}>
-            <Camera size={20} strokeWidth={2.4} />{loading ? '読み込み中…' : '写真を撮る'}
+            <Camera size={20} strokeWidth={2.4} />{loading ? t('読み込み中…') : t('写真を撮る')}
           </button>
-          <button class="btn record-album" onClick={() => pick(albumRef, false)} disabled={loading} aria-label="アルバムから選ぶ">
-            <ImageIcon size={18} strokeWidth={2.4} />アルバム
+          <button class="btn record-album" onClick={() => pick(albumRef, false)} disabled={loading} aria-label={t('アルバムから選ぶ')}>
+            <ImageIcon size={18} strokeWidth={2.4} />{t('アルバム')}
           </button>
         </div>
-        <p class="small muted record-note">保存されるのは、あなたが描いた「形」です。</p>
+        <p class="small muted record-note">{t('保存されるのは、あなたが描いた「形」です。')}</p>
         {!hintBelow && <HintCard />}
 
-        {(challenge && !joined) || photoNow ? <h3 class="head record-h">いまのお題</h3> : null}
+        {(challenge && !joined) || photoNow ? <h3 class="head record-h">{t('いまのお題')}</h3> : null}
         {challenge && !joined && (
           <section ref={challengeRef} class="card challenge-card" aria-label={challenge.label}>
             <div class="challenge-art"><StickerArt id={challenge.reward.stickerId} /></div>
@@ -120,10 +121,10 @@ export function RecordScreen() {
             <p class="small challenge-lead">{challenge.lead}</p>
             <div class="challenge-actions">
               <button class="btn primary" onClick={() => pick(cameraRef, true)} disabled={loading}>
-                <Camera size={18} strokeWidth={2.4} />撮って参加
+                <Camera size={18} strokeWidth={2.4} />{t('撮って参加')}
               </button>
-              <button class="btn" onClick={() => pick(albumRef, true)} disabled={loading} aria-label="アルバムから選んで参加">
-                <ImageIcon size={18} strokeWidth={2.4} />アルバム
+              <button class="btn" onClick={() => pick(albumRef, true)} disabled={loading} aria-label={t('アルバムから選んで参加')}>
+                <ImageIcon size={18} strokeWidth={2.4} />{t('アルバム')}
               </button>
             </div>
           </section>
@@ -134,7 +135,7 @@ export function RecordScreen() {
             <span class="odai-card-text">
               <span class="chip odai-card-chip">{photoNow.label}</span>
               <b class="head">{photoNow.theme}</b>
-              <span class="small muted">{photoJoined ? '参加ずみ・みんなの見え方を見る' : 'みんなで同じ写真に描くお題'}</span>
+              <span class="small muted">{photoJoined ? t('参加ずみ・みんなの見え方を見る') : t('みんなで同じ写真に描くお題')}</span>
             </span>
             {photoJoined ? <Check size={20} strokeWidth={2.8} /> : <ChevronRight size={20} strokeWidth={2.6} />}
           </button>
@@ -153,7 +154,7 @@ export function RecordScreen() {
         {past.length > 0 && (
           <button class="card past-link" onClick={() => setPastAll(true)}>
             <History size={20} strokeWidth={2.4} />
-            <span class="past-link-text"><b>これまでのお題</b><span class="small muted">見る・あとから参加する</span></span>
+            <span class="past-link-text"><b>{t('これまでのお題')}</b><span class="small muted">{t('見る・あとから参加する')}</span></span>
             <ChevronRight size={20} strokeWidth={2.6} />
           </button>
         )}
@@ -169,7 +170,7 @@ export function RecordScreen() {
             aspect={photo.width / photo.height}
             showTakeStep
             topic={forChallenge && challenge ? `${challenge.label}「${challenge.theme}」` : undefined}
-            saveLabel={forChallenge ? '参加する' : undefined}
+            saveLabel={forChallenge ? t('参加する') : undefined}
             decorate={!forChallenge}
             onClose={() => { logEvent('record_cancel', forChallenge ? 'challenge' : 'normal'); closeFlow(); }}
             onSave={async ({ outline, details, name, outlinePen, detailPens, stickers, card }) => {

@@ -7,6 +7,7 @@ import { useAppState } from '../data/store';
 import { DecorateStep } from './DecorateStep';
 import { DEFAULT_PEN, type PenStyle } from '../lib/pen';
 import { PenBar } from './PenBar';
+import { t } from '../i18n';
 
 export type TraceResult = {
   outline: Point[]; details: Point[][]; name: string; outlinePen?: PenStyle; detailPens?: PenStyle[];
@@ -31,7 +32,7 @@ type Props = {
   onClose: () => void;
 };
 
-export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLabel = '保存する', decorate, topic, onSave, onClose }: Props) {
+export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLabel = t('保存する'), decorate, topic, onSave, onClose }: Props) {
   const [step, setStep] = useState<'trace' | 'detail' | 'decorate'>('trace');
   const { equipped } = useAppState();
   const [stickers, setStickers] = useState<PlacedSticker[]>([]);
@@ -51,7 +52,7 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
   const [saving, setSaving] = useState(false);
 
   const close = () => {
-    if (outline && !confirm('描いた形は保存されません。やめますか？')) return;
+    if (outline && !confirm(t('描いた形は保存されません。やめますか？'))) return;
     onClose();
   };
 
@@ -60,13 +61,13 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
     setSaving(true);
     try {
       await onSave({
-        outline, details, name: outlineOnly ? "" : name.trim() || "なまえのない形",
+        outline, details, name: outlineOnly ? "" : name.trim() || t('なまえのない形'),
         ...(outlineOnly ? {} : { outlinePen, detailPens }),
         ...(decorate ? { stickers, card } : {}),
       });
     } catch (e) {
       console.error(e);
-      alert('保存できませんでした。もう一度お試しください。');
+      alert(t('保存できませんでした。もう一度お試しください。'));
       setSaving(false);
     }
   };
@@ -74,12 +75,12 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
   return (
     <div class="flow">
       <header class="flow-head">
-        <button class="icon-btn" aria-label="やめる" onClick={close}><X size={20} strokeWidth={2.4} /></button>
-        <ol class="flow-steps" aria-label="ステップ">
-          {showTakeStep && <li class="done">撮る</li>}
-          <li class={step === 'trace' ? 'on' : 'done'}>なぞる</li>
-          {!outlineOnly && <li class={step === 'detail' ? 'on' : step === 'decorate' ? 'done' : ''}>描き足す・名付ける</li>}
-          {decorate && <li class={step === 'decorate' ? 'on' : ''}>かざる</li>}
+        <button class="icon-btn" aria-label={t('やめる')} onClick={close}><X size={20} strokeWidth={2.4} /></button>
+        <ol class="flow-steps" aria-label={t('ステップ')}>
+          {showTakeStep && <li class="done">{t('撮る')}</li>}
+          <li class={step === 'trace' ? 'on' : 'done'}>{t('なぞる')}</li>
+          {!outlineOnly && <li class={step === 'detail' ? 'on' : step === 'decorate' ? 'done' : ''}>{t('描き足す・名付ける')}</li>}
+          {decorate && <li class={step === 'decorate' ? 'on' : ''}>{t('かざる')}</li>}
         </ol>
       </header>
 
@@ -87,13 +88,13 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
       <p class="flow-hint small">
         {step === 'trace'
           ? outline
-            ? '形ができました。描き直すときは「やり直す」を押してください。'
+            ? t('形ができました。描き直すときは「やり直す」を押してください。')
             : tooSmall
-            ? 'もう少し大きく、ぐるっと一周囲んでみてください。'
-            : '見えた形を、指でぐるっと一周なぞってください。2本指で拡大できます。'
+            ? t('もう少し大きく、ぐるっと一周囲んでみてください。')
+            : t('見えた形を、指でぐるっと一周なぞってください。2本指で拡大できます。')
           : step === 'detail'
-          ? '目や口、手足などを描き足して、名前をつけましょう。細かいところは2本指で拡大。'
-          : 'シールを貼ったり、投稿したときのカードを選んだり。しなくても大丈夫です。'}
+          ? t('目や口、手足などを描き足して、名前をつけましょう。細かいところは2本指で拡大。')
+          : t('シールを貼ったり、投稿したときのカードを選んだり。しなくても大丈夫です。')}
       </p>
 
       {!outlineOnly && step !== 'decorate' && <PenBar pen={pen} onChange={changePen} />}
@@ -122,18 +123,18 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
 
       {step === 'decorate' ? (
         <footer class="flow-foot">
-          <button class="btn" onClick={() => setStep('detail')}><Undo2 size={18} strokeWidth={2.4} />もどる</button>
-          <button class="btn primary" onClick={save} disabled={saving}>{saving ? '保存中…' : saveLabel}</button>
+          <button class="btn" onClick={() => setStep('detail')}><Undo2 size={18} strokeWidth={2.4} />{t('もどる')}</button>
+          <button class="btn primary" onClick={save} disabled={saving}>{saving ? t('保存中…') : saveLabel}</button>
         </footer>
       ) : step === 'trace' ? (
         <footer class="flow-foot">
           <button class="btn" onClick={() => { setOutline(null); setTooSmall(false); }} disabled={!outline}>
-            <RotateCcw size={18} strokeWidth={2.4} />やり直す
+            <RotateCcw size={18} strokeWidth={2.4} />{t('やり直す')}
           </button>
           {outlineOnly ? (
-            <button class="btn primary" onClick={save} disabled={!outline || saving}>{saving ? "保存中…" : saveLabel}</button>
+            <button class="btn primary" onClick={save} disabled={!outline || saving}>{saving ? t('保存中…') : saveLabel}</button>
           ) : (
-            <button class="btn primary" onClick={() => setStep("detail")} disabled={!outline}>次へ</button>
+            <button class="btn primary" onClick={() => setStep("detail")} disabled={!outline}>{t('次へ')}</button>
           )}
         </footer>
       ) : (
@@ -144,18 +145,18 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
             inputMode="text"
             enterKeyHint="done"
             maxLength={NAME_MAX}
-            placeholder="なまえ（例：ねむいくじら）"
+            placeholder={t('なまえ（例：ねむいくじら）')}
             value={name}
             onInput={(e) => setName((e.currentTarget as HTMLInputElement).value)}
           />
           <div class="flow-foot-row">
             <button class="btn" onClick={() => (details.length ? (setDetails((d) => d.slice(0, -1)), setDetailPens((p) => p.slice(0, -1))) : setStep('trace'))}>
-              <Undo2 size={18} strokeWidth={2.4} />{details.length ? '一つ戻す' : 'なぞり直す'}
+              <Undo2 size={18} strokeWidth={2.4} />{details.length ? t('一つ戻す') : t('なぞり直す')}
             </button>
             {decorate ? (
-              <button class="btn primary" onClick={() => setStep('decorate')}>次へ</button>
+              <button class="btn primary" onClick={() => setStep('decorate')}>{t('次へ')}</button>
             ) : (
-              <button class="btn primary" onClick={save} disabled={saving}>{saving ? '保存中…' : saveLabel}</button>
+              <button class="btn primary" onClick={save} disabled={saving}>{saving ? t('保存中…') : saveLabel}</button>
             )}
           </div>
         </footer>

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /*
  * ペン（なぞる・描き足す線の見た目）。1 本ごとに、描いたときのペンを覚えておく。
  * 色と太さは最初から使える。質感（ネオン など）は交換所で交換すると、描く画面に出てくる（仕様 5.2）。
@@ -7,25 +8,25 @@ export type PenWidth = 'S' | 'M' | 'L';
 export type PenStyle = { c: string; w: PenWidth; k?: string };
 
 export const PEN_COLORS: { id: string; name: string; hex: string }[] = [
-  { id: 'ink', name: 'くろ', hex: '#1A1A1A' },
-  { id: 'white', name: 'しろ', hex: '#FFFFFF' },
-  { id: 'pink', name: 'ピンク', hex: '#FF8FB1' },
-  { id: 'yellow', name: 'きいろ', hex: '#FFD23F' },
-  { id: 'teal', name: 'みどり', hex: '#3DCCC7' },
-  { id: 'blue', name: 'あお', hex: '#3A6FF7' },
+  { id: 'ink', name: t('くろ'), hex: '#1A1A1A' },
+  { id: 'white', name: t('しろ'), hex: '#FFFFFF' },
+  { id: 'pink', name: t('ピンク'), hex: '#FF8FB1' },
+  { id: 'yellow', name: t('きいろ'), hex: '#FFD23F' },
+  { id: 'teal', name: t('みどり'), hex: '#3DCCC7' },
+  { id: 'blue', name: t('あお'), hex: '#3A6FF7' },
 ];
 
 export const PEN_WIDTHS: { id: PenWidth; name: string; scale: number }[] = [
-  { id: 'S', name: 'ほそい', scale: 0.6 },
-  { id: 'M', name: 'ふつう', scale: 1 },
-  { id: 'L', name: 'ふとい', scale: 1.8 },
+  { id: 'S', name: t('ほそい'), scale: 0.6 },
+  { id: 'M', name: t('ふつう'), scale: 1 },
+  { id: 'L', name: t('ふとい'), scale: 1.8 },
 ];
 
 /** 質感（交換所の「ペン」。config/shop.ts と同じ id） */
 export const PEN_KINDS: { id: string; name: string }[] = [
-  { id: 'neon', name: 'ネオン' },
-  { id: 'tenten', name: 'てんてん' },
-  { id: 'kurobuchi', name: 'くろぶち' },
+  { id: 'neon', name: t('ネオン') },
+  { id: 'tenten', name: t('てんてん') },
+  { id: 'kurobuchi', name: t('くろぶち') },
 ];
 
 export const DEFAULT_PEN: PenStyle = { c: 'ink', w: 'M' };
