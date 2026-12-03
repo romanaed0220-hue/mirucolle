@@ -1,6 +1,7 @@
 // 記録の「今日のヒント」：天気や時間帯から、見つけやすそうな場所を問いかける（仕様 4.1）。答えは言わない
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, Lightbulb, MapPin, Moon, Shuffle, Sun, X } from 'lucide-preact';
+import { logEvent } from '../data/events';
 import { hintsFor, PICKABLE, WEATHER_NAMES, type WeatherKind } from '../config/hints';
 import { closeToday, fetchWeather, isClosedToday, isHintOff, loadPref, modsFor, savePref, todayStr, type Weather, type WeatherPref } from '../lib/weather';
 
@@ -21,7 +22,7 @@ export function HintCard() {
   const [turn, setTurn] = useState(0);
   const [closed, setClosed] = useState(() => isHintOff() || isClosedToday());
 
-  const choose = (p: WeatherPref | null) => { savePref(p); setPref(p); setPicking(false); setTurn(0); };
+  const choose = (p: WeatherPref | null) => { logEvent('hint_weather', p ? (p.mode === 'auto' ? 'auto' : p.kind) : 'none'); savePref(p); setPref(p); setPicking(false); setTurn(0); };
 
   useEffect(() => {
     if (pref?.mode !== 'auto' || closed) return;
@@ -53,8 +54,8 @@ export function HintCard() {
       <div class="hint-head">
         <span class="hint-icon"><Icon size={20} strokeWidth={2.4} /></span>
         <b class="small">今日のヒント</b>
-        <button class="icon-btn hint-btn" aria-label="ほかのヒント" onClick={() => setTurn((t) => t + 1)}><Shuffle size={16} strokeWidth={2.6} /></button>
-        <button class="icon-btn hint-btn" aria-label="今日はとじる" onClick={() => { closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
+        <button class="icon-btn hint-btn" aria-label="ほかのヒント" onClick={() => { logEvent('hint_shuffle'); setTurn((t) => t + 1); }}><Shuffle size={16} strokeWidth={2.6} /></button>
+        <button class="icon-btn hint-btn" aria-label="今日はとじる" onClick={() => { logEvent('hint_close'); closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
       </div>
       <p class="hint-text">{hint}</p>
 

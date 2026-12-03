@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { ChevronRight, Lock, Pencil, Sparkles } from 'lucide-preact';
 import { href } from '../router';
+import { logEvent } from '../data/events';
 import type { FeedItem, PickItem, SampleTrace } from '../config/feed';
 import type { MyTrace, Point } from '../data/storage';
 import { toSvgPath } from '../lib/path';
@@ -116,7 +117,7 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
             <h2 class="head feed-name">{first.name}</h2>
             <div class="feed-actions">
               <button class="btn" onClick={onNext}>次へ</button>
-              <button class="btn primary" onClick={() => setOpen(true)}>みんなの見え方</button>
+              <button class="btn primary" onClick={() => { logEvent('pick_open'); setOpen(true); }}>みんなの見え方</button>
             </div>
           </>
         ) : (

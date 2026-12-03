@@ -5,9 +5,11 @@
 import { APP_ENV, APP_VERSION, STORAGE_PREFIX } from '../config/env';
 import { loadPref } from '../lib/weather';
 import type { AppState } from './storage';
+import { loadEvents, summarize } from './events';
 
 export function buildUsageLog(s: AppState) {
   const pref = loadPref();
+  const events = loadEvents();
   return {
     app: 'mirucolle',
     appVersion: APP_VERSION,
@@ -33,6 +35,9 @@ export function buildUsageLog(s: AppState) {
     friends: { polished: Object.keys(s.friends.polished).length, candiesGiven: Object.values(s.friends.given).flat().length, eventsReceived: s.friends.seen.length },
     weatherHint: pref?.mode ?? null,
     onboardedAt: localStorage.getItem(`${STORAGE_PREFIX}:onboarded`),
+    // 使用ログ（いつ・何をしたか。src/data/events.ts）
+    summary: summarize(events),
+    events,
   };
 }
 

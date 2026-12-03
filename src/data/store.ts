@@ -4,6 +4,7 @@ import { newId } from '../lib/path';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { savePhoto } from './photos';
 import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
+import { logEvent } from './events';
 import { CANDY_POINTS, FRIEND_EVENTS, POLISH_POINTS, todayJarIndex } from '../config/friends';
 
 let state: AppState = recordOpen(loadState());
@@ -48,11 +49,13 @@ export function setMyTrace(postId: string, trace: MyTrace) {
 export function renameShape(shapeId: string, name: string) {
   const n = name.trim();
   if (!n) return;
+  logEvent('rename');
   update({ ...state, shapes: state.shapes.map((s) => (s.id === shapeId ? { ...s, name: n } : s)) });
 }
 
 /** 形をつながりに投稿する／取り消す */
 export function setPosted(shapeId: string, posted: boolean) {
+  logEvent(posted ? 'post' : 'unpost');
   update({
     ...state,
     shapes: state.shapes.map((s) => (s.id === shapeId ? { ...s, postedAt: posted ? new Date().toISOString() : undefined } : s)),
@@ -60,6 +63,7 @@ export function setPosted(shapeId: string, posted: boolean) {
 }
 
 export function addCollection(c: Collection) {
+  logEvent('collection_create', String(c.shapeIds.length));
   update({ ...state, collections: [...state.collections, c], publishCount: state.publishCount + 1 });
 }
 
@@ -80,6 +84,7 @@ export function updateCollection(collectionId: string, patch: CollectionPatch) {
 
 /** チャレンジに参加する：作品を残し、シールとポイントを受け取る */
 export function joinChallenge(entry: ChallengeEntry, reward: { stickerId?: string; points: number }) {
+  logEvent('challenge_join', entry.challengeId);
   update({
     ...state,
     challengeEntries: [...state.challengeEntries, entry],
@@ -126,6 +131,7 @@ export function exchange(item: { id: string; category: string; price: number }):
   if (state.points < item.price) return false;
   const isSticker = item.category === 'sticker';
   if (isSticker ? state.stickers.includes(item.id) : state.owned.includes(item.id)) return false;
+  logEvent('exchange', item.id);
   update({
     ...state,
     points: state.points - item.price,
@@ -148,6 +154,7 @@ export const polishedToday = (key: string) => state.friends.polished[key] === to
 /** ともだちの瓶をみがいた（1 日 1 回、みがいた人にポイント） */
 export function polishFriendJar(key: string): boolean {
   if (polishedToday(key)) return false;
+  logEvent('polish');
   update({
     ...state,
     points: state.points + POLISH_POINTS,
@@ -162,6 +169,7 @@ export const gaveCandyToday = (friendId: string) => state.friends.candyDay[frien
 /** ともだちの瓶にあめを入れる（ポイントはもらった人に入る：仕様 5.4）。1 人に 1 日 1 つ */
 export function giveCandy(friendId: string, key: string, type: string): boolean {
   if (gaveCandyToday(friendId)) return false;
+  logEvent('candy_give');
   const list = state.friends.given[key] ?? [];
   update({
     ...state,
@@ -207,6 +215,7 @@ export function receiveFriendEvents() {
 export function collectCandies(collectionId: string): number {
   const n = (state.myCandies[collectionId] ?? []).length;
   if (!n) return 0;
+  logEvent('candy_collect', String(n));
   update({ ...state, points: state.points + n * CANDY_POINTS, myCandies: { ...state.myCandies, [collectionId]: [] } });
   return n;
 }

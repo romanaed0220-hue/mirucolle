@@ -74,7 +74,7 @@ export function SettingsScreen() {
           <button class="set-row" onClick={exportLog}>
             <Download size={20} /><span>使用記録を書き出す</span>
           </button>
-          <p class="small muted set-note">開いた日、描いた回数、お題への参加などを JSON ファイルにします。写真やなぞった線は入りません。</p>
+          <p class="small muted set-note">開いた日時や使った時間、見たカード、描いた回数、お題への参加などを JSON ファイルにします。写真やなぞった線は入りません。</p>
           {SURVEY_URL ? (
             <a class="set-row" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">
               <ClipboardList size={20} /><span>アンケートに答える</span><ExternalLink size={16} class="go" />

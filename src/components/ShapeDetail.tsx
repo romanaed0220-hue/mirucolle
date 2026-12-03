@@ -5,6 +5,7 @@ import { MoreHorizontal, Pencil, Send, Share2, Undo2, X } from 'lucide-preact';
 import type { Shape } from '../data/storage';
 import { loadPhoto, usePhotoURL } from '../data/photos';
 import { renameShape, setPosted } from '../data/store';
+import { logEvent } from '../data/events';
 
 const NAME_MAX = 20;
 import { toSvgPath } from '../lib/path';
@@ -50,6 +51,7 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
     setMenu(false);
     try {
       const r = await shareOrDownload(shareFile, shape.name);
+      if (r !== 'cancelled') logEvent('share');
       if (r === 'downloaded') setNote('画像を保存しました。');
     } catch (e) {
       console.error(e);

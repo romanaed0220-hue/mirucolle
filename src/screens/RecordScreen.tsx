@@ -14,6 +14,7 @@ import { PastList } from '../components/PastList';
 import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
 import { addShape, joinChallenge, useAppState } from '../data/store';
+import { logEvent } from '../data/events';
 import { newId } from '../lib/path';
 import { href } from '../router';
 
@@ -74,6 +75,7 @@ export function RecordScreen() {
     try {
       const { blob, width, height } = await compressPhoto(file);
       setPhoto({ blob, width, height, url: URL.createObjectURL(blob) });
+      logEvent('record_photo', forChallenge ? 'challenge' : 'normal');
     } catch (err) {
       console.error(err);
       alert('写真を読み込めませんでした。別の写真でお試しください。');
@@ -169,7 +171,7 @@ export function RecordScreen() {
             topic={forChallenge && challenge ? `${challenge.label}「${challenge.theme}」` : undefined}
             saveLabel={forChallenge ? '参加する' : undefined}
             decorate={!forChallenge}
-            onClose={closeFlow}
+            onClose={() => { logEvent('record_cancel', forChallenge ? 'challenge' : 'normal'); closeFlow(); }}
             onSave={async ({ outline, details, name, outlinePen, detailPens, stickers, card }) => {
               const id = newId();
               await savePhoto(id, photo.blob);
@@ -179,10 +181,12 @@ export function RecordScreen() {
                   { challengeId: challenge.id, createdAt: new Date().toISOString(), name, photoId: id, aspect: photo.width / photo.height, outline, details, outlinePen, detailPens },
                   challenge.reward,
                 );
+                logEvent('record_save', 'challenge');
                 closeFlow();
                 setDoneId(challenge.id);
                 return;
               }
+              logEvent('record_save', 'normal');
               addShape({ id, createdAt: new Date().toISOString(), name, photoId: id, aspect: photo.width / photo.height, outline, details, outlinePen, detailPens, stickers, card });
               closeFlow();
               location.hash = href('collect');

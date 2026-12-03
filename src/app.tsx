@@ -5,6 +5,7 @@ import { Drawer } from './components/Drawer';
 import { Onboarding } from './components/Onboarding';
 import { TopBar } from './components/TopBar';
 import { receiveFriendEvents, useAppState } from './data/store';
+import { logEvent } from './data/events';
 import { href, useRoute, type Route } from './router';
 import { RecordScreen } from './screens/RecordScreen';
 import { CollectScreen } from './screens/CollectScreen';
@@ -26,7 +27,14 @@ export function App() {
 
   const { equipped } = useAppState();
 
-  useEffect(() => setDrawerOpen(false), [route]);
+  useEffect(() => { setDrawerOpen(false); logEvent('screen', route); }, [route]);
+  // 使用ログ：起動・アプリから離れた・戻った（利用時間の目安）
+  useEffect(() => {
+    logEvent('open');
+    const onVis = () => logEvent(document.visibilityState === 'hidden' ? 'hide' : 'show');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
   // ともだち（見本）からのあめ・みがき：開いたときに届いている分を受け取る
   useEffect(() => { receiveFriendEvents(); }, []);
   // きせかえ：<html> に付けるので、Portal で body に出す全画面レイヤーにも効く

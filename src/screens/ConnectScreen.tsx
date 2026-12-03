@@ -1,5 +1,5 @@
 // つながり：重なったカードを 1 枚ずつ払ってめくる。1 枚目は必ず今月のお題。
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { CardStack } from '../components/CardStack';
 import { FeedCard } from '../components/FeedCard';
 import { Portal } from '../components/Portal';
@@ -11,6 +11,7 @@ import { activeThemeChallenge, PHOTO_CHALLENGES, requestChallengeFocus } from '.
 import { href } from '../router';
 import type { Shape } from '../data/storage';
 import { loadMakerBook } from '../data/maker';
+import { logEvent } from '../data/events';
 import { monthStr, pickupFor } from '../config/pickup';
 import { samplePhotoURL } from '../config/samplePhotos';
 
@@ -56,6 +57,11 @@ export function ConnectScreen() {
   const [index, setIndex] = useState(savedIndex);
   const [drawing, setDrawing] = useState<FeedItem | null>(null);
   const go = (i: number) => { savedIndex = i; setIndex(i); };
+  // 使用ログ：いちばん上に出てきたカード
+  const topItem = ITEMS[index];
+  useEffect(() => { if (topItem) logEvent('card', `${topItem.kind}:${topItem.id}`); }, [topItem?.id]);
+  const startDraw = (it: FeedItem) => { logEvent('draw_start', it.kind); setDrawing(it); };
+  const cancelDraw = () => { if (drawing) logEvent('draw_cancel', drawing.kind); setDrawing(null); };
 
   return (
     <div class="screen fill connect-screen">
@@ -64,7 +70,7 @@ export function ConnectScreen() {
         index={index}
         onIndex={go}
         keyOf={(it) => it.id}
-        render={(it, next) => <FeedCard item={it} mine={myTraces[it.id]} onDraw={() => setDrawing(it)} onNext={next} />}
+        render={(it, next) => <FeedCard item={it} mine={myTraces[it.id]} onDraw={() => startDraw(it)} onNext={next} />}
         end={
           <div class="card feed-end">
             <p class="head">今日はここまで</p>
@@ -82,10 +88,11 @@ export function ConnectScreen() {
             aspect={drawing.aspect}
             topic={drawing.odaiTitle}
             saveLabel="参加する"
-            onClose={() => setDrawing(null)}
+            onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               const ch = PHOTO_CHALLENGES.find((c) => c.id === drawing.challengeId)!;
               const now = new Date().toISOString();
+              logEvent('draw_save', 'odai');
               setMyTrace(drawing.id, { createdAt: now, name, outline, details, outlinePen, detailPens });
               joinChallenge(
                 { challengeId: ch.id, createdAt: now, name, photoId: '', sampleSlug: ch.slug, aspect: drawing.aspect, outline, details, outlinePen, detailPens },
@@ -102,8 +109,9 @@ export function ConnectScreen() {
             photoURL={drawing.photo}
             aspect={drawing.aspect}
             saveLabel="描いて、見る"
-            onClose={() => setDrawing(null)}
+            onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
+              logEvent('draw_save', drawing.kind);
               setMyTrace(drawing.id, { createdAt: new Date().toISOString(), name, outline, details, outlinePen, detailPens });
               setDrawing(null);
             }}
