@@ -1,0 +1,70 @@
+/*
+ * はじめて開いたときの説明（仕様 7.3・路线图 8）。3 枚。
+ * 「先に描く、それから見る」と「データはこの端末の中だけ」をはっきり書く。マイページ → 設定 からもう一度見られる。
+ */
+import { useEffect, useState } from 'preact/hooks';
+import { Eye, PenTool, Smartphone } from 'lucide-preact';
+import { STORAGE_PREFIX } from '../config/env';
+import { Dots, Squiggle, Triangle } from './Deco';
+
+const KEY = `${STORAGE_PREFIX}:onboarded`;
+const EVENT = 'mirucolle:onboarding';
+
+export const needsOnboarding = () => { try { return !localStorage.getItem(KEY); } catch { return false; } };
+const markDone = () => { try { localStorage.setItem(KEY, new Date().toISOString()); } catch { /* noop */ } };
+/** 設定の「使い方をもう一度見る」 */
+export const openOnboarding = () => window.dispatchEvent(new Event(EVENT));
+
+const PAGES = [
+  {
+    Icon: Eye, color: 'var(--deco-2)',
+    title: '何かに見える、を\nあつめよう',
+    body: <>壁のしみ、雲、コンセント。日常の中の「顔みたい」「動物みたい」を写真に撮って、指でなぞって、名前をつけます。</>,
+  },
+  {
+    Icon: PenTool, color: 'var(--deco-1)',
+    title: '先に描く、\nそれから見る',
+    body: <><span class="mark">先に描く、それから見る。</span>ほかの人の見え方は、あなたが自分でなぞったあとにひらきます。いいねの数や順位はありません。</>,
+  },
+  {
+    Icon: Smartphone, color: 'var(--deco-3)',
+    title: 'データは\nこの端末の中だけ',
+    body: <>写真も描いた形も、このスマホのブラウザの中にだけ保存されます。どこにも送りません。ブラウザのデータを消すと、いっしょに消えます。<br />現在地は、ヒントで「現在地」を選んだときだけ、天気を調べるのにおおまかに使います。</>,
+  },
+];
+
+export function Onboarding() {
+  const [open, setOpen] = useState(needsOnboarding);
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    const on = () => { setPage(0); setOpen(true); };
+    window.addEventListener(EVENT, on);
+    return () => window.removeEventListener(EVENT, on);
+  }, []);
+  if (!open) return null;
+
+  const p = PAGES[page];
+  const last = page === PAGES.length - 1;
+  const done = () => { markDone(); setOpen(false); };
+
+  return (
+    <div class="onboard" role="dialog" aria-modal="true" aria-label="ミルコレの使い方">
+      <Squiggle x="62%" y="8%" w={90} color={1} rot={-8} />
+      <Triangle x="10%" y="14%" s={28} color={3} rot={12} />
+      <Dots x="70%" y="17%" cols={4} rows={3} />
+      <button class="onboard-skip small" onClick={done}>スキップ</button>
+      <div class="onboard-body" key={page}>
+        <span class="onboard-icon" style={{ background: p.color }}><p.Icon size={44} strokeWidth={2.2} /></span>
+        <h2 class="head onboard-title">{p.title}</h2>
+        <p class="onboard-text">{p.body}</p>
+      </div>
+      <div class="onboard-foot">
+        <div class="onboard-dots" aria-hidden="true">{PAGES.map((_, i) => <i class={i === page ? 'on' : ''} />)}</div>
+        <div class="onboard-actions">
+          {page > 0 && <button class="btn" onClick={() => setPage(page - 1)}>もどる</button>}
+          <button class="btn primary" onClick={() => (last ? done() : setPage(page + 1))}>{last ? 'はじめる' : '次へ'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

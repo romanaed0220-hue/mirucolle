@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { ArrowLeft, Users } from 'lucide-preact';
 import { BottomNav } from './components/BottomNav';
 import { Drawer } from './components/Drawer';
+import { Onboarding } from './components/Onboarding';
 import { TopBar } from './components/TopBar';
 import { receiveFriendEvents, useAppState } from './data/store';
 import { href, useRoute, type Route } from './router';
@@ -54,6 +55,7 @@ export function App() {
       {route === 'maker' && canMakeSamples && <MakerScreen />}
       <BottomNav route={route} />
       {drawerOpen && <Drawer onClose={() => setDrawerOpen(false)} />}
+      <Onboarding />
     </div>
   );
 }

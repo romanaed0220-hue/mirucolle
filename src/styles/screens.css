@@ -110,6 +110,27 @@
 .review-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .review-text .head { font-size: 17px; }
 
+/* ---------- はじめての説明 ---------- */
+.onboard {
+  position: fixed; inset: 0; z-index: 50;
+  max-width: var(--app-max); margin: 0 auto;
+  background: var(--bg); overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: calc(var(--safe-top) + 16px) 24px calc(var(--safe-bottom) + 20px);
+}
+.onboard .deco { position: absolute; z-index: 0; }
+.onboard-skip { align-self: flex-end; position: relative; z-index: 1; padding: 6px 4px; font-weight: 800; color: var(--muted); }
+.onboard-body { flex: 1; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; animation: reveal .3s ease-out both; }
+.onboard-icon { width: 92px; height: 92px; display: grid; place-items: center; border: var(--border); border-radius: 50%; box-shadow: var(--hard); color: var(--c-ink); }
+.onboard-title { font-size: 28px; line-height: 1.3; white-space: pre-line; }
+.onboard-text { font-size: 15px; line-height: 1.8; }
+.onboard-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; }
+.onboard-dots { display: flex; gap: 8px; justify-content: center; }
+.onboard-dots i { width: 10px; height: 10px; border-radius: 50%; border: var(--border); background: var(--surface); }
+.onboard-dots i.on { background: var(--ink); }
+.onboard-actions { display: flex; gap: 10px; }
+.onboard-actions .btn { flex: 1; }
+
 /* ---------- マイページ ---------- */
 .drawer-title { font-size: 20px; }
 .drawer-about { padding: 14px; }
