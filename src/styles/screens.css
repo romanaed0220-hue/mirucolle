@@ -121,6 +121,15 @@
 .review-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .review-text .head { font-size: 17px; }
 
+/* いまのお題（A）の説明 */
+.odai-info { position: relative; width: min(340px, 100%); max-height: 100%; overflow: auto; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.odai-info-x { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.odai-info-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: var(--border); border-radius: var(--r-md); }
+.odai-info-theme { font-size: 24px; }
+.odai-info-steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.odai-info-rule { line-height: 1.7; }
+.odai-info .btn { margin-top: 4px; }
+
 /* ---------- はじめての説明 ---------- */
 .onboard {
   position: fixed; inset: 0; z-index: 50;

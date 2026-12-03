@@ -1,0 +1,29 @@
+// 記録の「いまのお題」（A 官方照片型）をタップしたときの説明。参加のしかたを見せてから、つながりの 1 枚目へ
+import { Pencil, X } from 'lucide-preact';
+import type { PhotoChallenge } from '../config/challenges';
+import { samplePhotoURL } from '../config/samplePhotos';
+
+type Props = { c: PhotoChallenge; joined: boolean; onGo: () => void; onClose: () => void };
+
+export function OdaiInfo({ c, joined, onGo, onClose }: Props) {
+  return (
+    <div class="overlay" role="dialog" aria-modal="true" aria-label={`${c.label}：${c.theme}`} onClick={onClose}>
+      <div class="card odai-info" onClick={(e) => e.stopPropagation()}>
+        <button class="icon-btn odai-info-x" aria-label="閉じる" onClick={onClose}><X size={18} strokeWidth={2.6} /></button>
+        <img class="odai-info-photo" decoding="async" src={samplePhotoURL(c.slug)} alt="" />
+        <span class="chip odai-card-chip">{c.label}・開催中</span>
+        <h2 class="head odai-info-theme">{c.theme}</h2>
+        <p class="small">みんなで<b>同じ 1 枚の写真</b>に、それぞれの見え方を描くお題です。同じ写真でも、人によって見えるものはちがいます。</p>
+        <ol class="odai-info-steps small">
+          <li>つながりの 1 枚目で、この写真を指でなぞる</li>
+          <li>目や手足を描き足して、名前をつける</li>
+          <li>「参加する」で、ほかの人の見え方がひらく</li>
+        </ol>
+        <p class="small odai-info-rule"><span class="mark">先に描く、それから見る。</span>参加するとポイントがもらえます。次のお題が始まるまで参加できます。</p>
+        <button class="btn primary block" onClick={onGo}>
+          {joined ? 'みんなの見え方を見る' : <><Pencil size={16} strokeWidth={2.4} />いまから参加する</>}
+        </button>
+      </div>
+    </div>
+  );
+}

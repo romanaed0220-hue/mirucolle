@@ -9,6 +9,7 @@ import { TraceFlow } from '../components/TraceFlow';
 import { activeThemeChallenge, currentPhotoChallenge, pastChallenges, takeChallengeFocus } from '../config/challenges';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { PastChallenge } from '../components/PastChallenge';
+import { OdaiInfo } from '../components/OdaiInfo';
 import { PastCard, PastList } from '../components/PastList';
 import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
@@ -46,6 +47,7 @@ export function RecordScreen() {
   const past = pastChallenges();
   const [pastId, setPastId] = useState<string | null>(null);
   const [pastAll, setPastAll] = useState(false);
+  const [odaiInfo, setOdaiInfo] = useState(false);
   const pastOpen = past.find((c) => c.id === pastId);
 
   const challengeRef = useRef<HTMLElement>(null);
@@ -126,15 +128,22 @@ export function RecordScreen() {
           </section>
         )}
         {photoNow && (
-          <button class="card odai-card" onClick={() => { resetConnectToTop(); location.hash = href('connect'); }}>
+          <button class="card odai-card" onClick={() => setOdaiInfo(true)}>
             <img decoding="async" src={samplePhotoURL(photoNow.slug)} alt="" />
             <span class="odai-card-text">
               <span class="chip odai-card-chip">{photoNow.label}</span>
               <b class="head">{photoNow.theme}</b>
-              <span class="small muted">{photoJoined ? '参加ずみ・みんなの見え方を見る' : 'みんなで同じ写真を。つながりで参加'}</span>
+              <span class="small muted">{photoJoined ? '参加ずみ・みんなの見え方を見る' : 'みんなで同じ写真に描くお題'}</span>
             </span>
             {photoJoined ? <Check size={20} strokeWidth={2.8} /> : <ChevronRight size={20} strokeWidth={2.6} />}
           </button>
+        )}
+
+        {photoNow && odaiInfo && (
+          <Portal>
+            <OdaiInfo c={photoNow} joined={photoJoined} onClose={() => setOdaiInfo(false)}
+              onGo={() => { setOdaiInfo(false); resetConnectToTop(); location.hash = href('connect'); }} />
+          </Portal>
         )}
 
         {past.length > 0 && (
