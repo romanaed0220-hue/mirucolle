@@ -11,6 +11,8 @@ import { activeThemeChallenge, PHOTO_CHALLENGES, requestChallengeFocus } from '.
 import { href } from '../router';
 import type { Shape } from '../data/storage';
 import { loadMakerBook } from '../data/maker';
+import { monthStr, pickupFor } from '../config/pickup';
+import { samplePhotoURL } from '../config/samplePhotos';
 
 
 /** 投稿した自分の形を「見るだけ」のカードにする */
@@ -39,11 +41,18 @@ export function ConnectScreen() {
   const { myTraces, shapes, challengeEntries } = useAppState();
   const [celebrateId, setCelebrateId] = useState<string | null>(null);
   // お題は必ず先頭（buildFeed が並べる）。開発版は「サンプルを描く」で描いたものも混ぜる
-  const [FEED] = useState(() => buildFeed(loadMakerBook()));
+  const [{ FEED, PICK }] = useState(() => {
+    const book = loadMakerBook();
+    const p = pickupFor(monthStr(), book);
+    const pick: FeedItem | null = p && { id: `pick-${p.month}`, kind: 'pick', photo: samplePhotoURL(p.slug), aspect: p.aspect, month: p.month, traces: p.traces };
+    // ピックアップの写真は、ふつうのカードには出さない（同じ写真が 2 回出ないように）
+    const feed = buildFeed(book).filter((it) => !pick || it.photo !== pick.photo);
+    return { FEED: feed, PICK: pick };
+  });
   const ODAI = FEED.filter((p) => p.kind === 'odai');
   const REST = FEED.filter((p) => p.kind !== 'odai');
-  // 自分の投稿は、お題とほかの人の 2 枚のあとに混ぜる
-  const ITEMS: FeedItem[] = [...ODAI, ...REST.slice(0, 2), ...ownItems(shapes), ...REST.slice(2)];
+  // お題とほかの人の 2 枚のあとに、ピックアップを 1 枚、そのあと自分の投稿を混ぜる（専用の帯や順位は出さない）
+  const ITEMS: FeedItem[] = [...ODAI, ...REST.slice(0, 2), ...(PICK ? [PICK] : []), ...ownItems(shapes), ...REST.slice(2)];
   const [index, setIndex] = useState(savedIndex);
   const [drawing, setDrawing] = useState<FeedItem | null>(null);
   const go = (i: number) => { savedIndex = i; setIndex(i); };

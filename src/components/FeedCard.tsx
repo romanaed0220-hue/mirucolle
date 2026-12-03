@@ -5,8 +5,8 @@
  * 数字（何人が描いたか等）はどこにも出さない。
  */
 import { useState } from 'preact/hooks';
-import { Lock, Pencil } from 'lucide-preact';
-import type { FeedItem, SampleTrace } from '../config/feed';
+import { Lock, Pencil, Sparkles } from 'lucide-preact';
+import type { FeedItem, PickItem, SampleTrace } from '../config/feed';
 import type { MyTrace, Point } from '../data/storage';
 import { toSvgPath } from '../lib/path';
 import { useFit } from '../lib/useFit';
@@ -51,9 +51,78 @@ const overlay = (aspect: number, inner: preact.ComponentChildren) => (
 
 type Props = { item: FeedItem; mine: MyTrace | undefined; onDraw: () => void; onNext: () => void };
 
-export function FeedCard({ item, mine, onDraw, onNext }: Props) {
+export function FeedCard(props: Props) {
+  return props.item.kind === 'pick' ? <PickCard {...props} item={props.item} /> : <BasicCard {...props} />;
+}
+
+/**
+ * 月間ピックアップ：さいしょはその写真のさいしょの見え方だけ。ひらくと、その月にみんながなぞった見え方が全部重なる。
+ * 虹の縁とポップは、めくっていちばん上に来たときだけ（CSS：.stack-card[data-depth="0"]）。数字は出さない
+ */
+function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
+  const [open, setOpen] = useState(false);
+  const [focus, setFocus] = useState<string | null>(null);
+  const [first, ...rest] = item.traces;
+  const fade = (id: string) => focus !== null && focus !== id;
+  return (
+    <article class={`card feed-card is-pick${open ? ' is-revealed' : ''}`}>
+      <Photo item={item}>{overlay(item.aspect, open ? (
+        <>
+          {item.traces.map((t, i) => (
+            <Lines outline={t.outline} details={t.details} aspect={item.aspect} color={i === 0 ? INK : COLORS[(i - 1) % COLORS.length]} width={i === 0 ? 4 : 3} faded={fade(t.id)} />
+          ))}
+          {mine && (
+            <g opacity={fade('mine') ? 0.18 : 1}>
+              <PenPath d={toSvgPath(mine.outline, item.aspect, 1, true)} pen={mine.outlinePen} base={4} halo={4} />
+              {mine.details.map((d, i) => <PenPath d={toSvgPath(d, item.aspect, 1, false)} pen={mine.detailPens?.[i]} base={4} halo={4} />)}
+            </g>
+          )}
+        </>
+      ) : <Lines outline={first.outline} details={first.details} aspect={item.aspect} color={INK} width={4} />)}</Photo>
+      <span class="chip pick-tag"><Sparkles size={14} strokeWidth={2.6} />今月のピックアップ</span>
+      <div class="feed-body">
+        {!open ? (
+          <>
+            <p class="small muted">いろんな見え方が集まった 1 枚</p>
+            <h2 class="head feed-name">{first.name}</h2>
+            <div class="feed-actions">
+              <button class="btn" onClick={onNext}>次へ</button>
+              <button class="btn primary" onClick={() => setOpen(true)}>みんなの見え方</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 class="head feed-q small-q">みんなの見え方</h2>
+            <div class="ways">
+              <button aria-pressed={focus === first.id} class={`way${focus === first.id ? ' on' : ''}`} onClick={() => setFocus(focus === first.id ? null : first.id)}>
+                <i style={{ background: INK }} />さいしょ「{first.name}」
+              </button>
+              {mine && (
+                <button aria-pressed={focus === 'mine'} class={`way${focus === 'mine' ? ' on' : ''}`} onClick={() => setFocus(focus === 'mine' ? null : 'mine')}>
+                  <i class="way-mine" />あなた{mine.name ? `「${mine.name}」` : ''}
+                </button>
+              )}
+              {rest.map((t, i) => (
+                <button aria-pressed={focus === t.id} class={`way${focus === t.id ? ' on' : ''}`} onClick={() => setFocus(focus === t.id ? null : t.id)}>
+                  <i style={{ background: COLORS[i % COLORS.length] }} />{t.name}
+                </button>
+              ))}
+            </div>
+            <div class="feed-actions">
+              {!mine && <button class="btn" onClick={onDraw}><Pencil size={16} strokeWidth={2.4} />わたしもなぞる</button>}
+              <button class="btn primary" onClick={onNext}>次へ</button>
+            </div>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function BasicCard({ item, mine, onDraw, onNext }: Props) {
   const equippedCard = useAppState().equipped.card;
   const [focus, setFocus] = useState<string | null>(null); // 強調表示する見え方（null = 全部）
+  if (item.kind === 'pick') return null;
 
   // だれかの形をそのまま見るカード
   if (item.kind === 'view') {

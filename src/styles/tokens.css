@@ -40,6 +40,14 @@
   --challenge: #FF6B5B;
   --challenge-sub: var(--c-yellow);
 
+  /* 月間ピックアップの虹の縁（グラデーションにせず、色の帯をくっきり並べる） */
+  --rainbow-1: #FF6B5B;
+  --rainbow-2: var(--c-yellow);
+  --rainbow-3: var(--c-teal);
+  --rainbow-4: var(--c-blue);
+  --rainbow-5: var(--c-lilac);
+  --rainbow-6: var(--c-pink);
+
   /* shape */
   --border-w: 2px;
   --border: var(--border-w) solid var(--line);

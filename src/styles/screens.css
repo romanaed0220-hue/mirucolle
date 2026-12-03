@@ -82,6 +82,25 @@
 @keyframes reveal { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 
+/* 月間ピックアップ：下に重なっているあいだはふつうのカード。いちばん上に来たら、ポンと出て虹の縁がまわる */
+@property --pick-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.pick-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 4px; background: var(--surface); }
+.way-mine { background: var(--accent); }
+.stack-card[data-depth="0"] .is-pick {
+  border-width: 0; padding: 7px;
+  background: conic-gradient(from var(--pick-turn),
+    var(--rainbow-1) 0 60deg, var(--rainbow-2) 60deg 120deg, var(--rainbow-3) 120deg 180deg,
+    var(--rainbow-4) 180deg 240deg, var(--rainbow-5) 240deg 300deg, var(--rainbow-6) 300deg 360deg);
+  outline: var(--border); outline-offset: 0;
+  animation: pick-pop .55s cubic-bezier(.3, 1.5, .5, 1) both, pick-spin 6s linear infinite;
+}
+.stack-card[data-depth="0"] .is-pick > .feed-stage { border: var(--border); border-radius: 10px 10px 0 0; }
+.stack-card[data-depth="0"] .is-pick > .feed-body { background: var(--surface); border: var(--border); border-top: 0; border-radius: 0 0 10px 10px; }
+.stack-card[data-depth="0"] .is-pick > .pick-tag { display: inline-flex; top: 18px; left: 18px; animation: pop-in .4s .25s both; }
+@keyframes pick-pop { 0% { transform: scale(.86) rotate(-3deg); } 60% { transform: scale(1.04) rotate(1deg); } 100% { transform: none; } }
+@keyframes pick-spin { to { --pick-turn: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .stack-card[data-depth="0"] .is-pick { animation: none; } }
+
 /* ---------- マイページ ---------- */
 .drawer-title { font-size: 20px; }
 .drawer-about { padding: 14px; }

@@ -8,6 +8,7 @@
  * - view：だれかが描いた形をそのまま見る（大部分はこれ）
  * - ask ：「先に描く、それから見る」。描くまでは写真と問いかけだけ（ときどき混ざる）
  * - odai：今月のお題。いつも 1 枚目。ask と同じく、描くとほかの人の見え方がひらく
+ * - pick：月間ピックアップ。ふつうのカードにまぎれて 1 枚（めくって出てきたときだけ虹の縁）
  */
 import type { PlacedSticker, Point } from '../data/storage';
 import type { PenStyle } from '../lib/pen';
@@ -26,7 +27,9 @@ export type ViewItem = Base & {
 };
 export type AskItem = Base & { kind: 'ask'; traces: SampleTrace[] };
 export type OdaiItem = Base & { kind: 'odai'; odaiTitle: string; traces: SampleTrace[]; challengeId: string };
-export type FeedItem = ViewItem | AskItem | OdaiItem;
+/** 月間ピックアップ（config/pickup.ts）。traces[0] がさいしょの見え方 */
+export type PickItem = Base & { kind: 'pick'; month: string; traces: SampleTrace[] };
+export type FeedItem = ViewItem | AskItem | OdaiItem | PickItem;
 
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import { currentPhotoChallenge } from './challenges';
