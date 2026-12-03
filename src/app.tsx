@@ -16,8 +16,9 @@ import { MakerScreen } from './screens/MakerScreen';
 import { canMakeSamples } from './data/maker';
 import { ShopScreen } from './screens/ShopScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 
-const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く', friends: 'ともだち', review: '月のふりかえり' };
+const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く', friends: 'ともだち', review: '月のふりかえり', settings: '設定' };
 
 export function App() {
   const route = useRoute();
@@ -35,7 +36,7 @@ export function App() {
   }, [equipped.theme]);
 
   // 交換所・もちものはマイページから入る下層の画面なので、戻るボタンを出す
-  const sub = route === 'shop' || route === 'items' || route === 'about' || route === 'maker' || route === 'friends' || route === 'review';
+  const sub = route === 'shop' || route === 'items' || route === 'about' || route === 'maker' || route === 'friends' || route === 'review' || route === 'settings';
   const back = () => (history.length > 1 ? history.back() : (location.hash = href('record')));
 
   return (
@@ -52,6 +53,7 @@ export function App() {
       {route === 'about' && <AboutScreen />}
       {route === 'friends' && <FriendsScreen />}
       {route === 'review' && <ReviewScreen />}
+      {route === 'settings' && <SettingsScreen />}
       {route === 'maker' && canMakeSamples && <MakerScreen />}
       <BottomNav route={route} />
       {drawerOpen && <Drawer onClose={() => setDrawerOpen(false)} />}

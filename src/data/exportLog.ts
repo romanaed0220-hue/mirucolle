@@ -1,0 +1,42 @@
+/*
+ * 「使用記録を書き出す」（仕様 7.3・テスト用）。写真と、なぞった線の座標は入れない。
+ * テストのあと、テスターに JSON ファイルを送ってもらう。
+ */
+import { APP_ENV, APP_VERSION, STORAGE_PREFIX } from '../config/env';
+import { loadPref } from '../lib/weather';
+import type { AppState } from './storage';
+
+export function buildUsageLog(s: AppState) {
+  const pref = loadPref();
+  return {
+    app: 'mirucolle',
+    appVersion: APP_VERSION,
+    env: APP_ENV,
+    schema: s.version,
+    exportedAt: new Date().toISOString(),
+    firstOpenedAt: s.firstOpenedAt,
+    openedDays: s.openedDays,
+    // 記録でなぞって保存した形（名前と日時だけ）
+    shapes: s.shapes.map((x) => ({
+      createdAt: x.createdAt, name: x.name, details: x.details.length,
+      stickers: x.stickers?.length ?? 0, postedAt: x.postedAt ?? null,
+    })),
+    // つながりで、先になぞった写真
+    traced: Object.entries(s.myTraces).map(([post, t]) => ({ post, createdAt: t.createdAt, name: t.name })),
+    challenges: s.challengeEntries.map((e) => ({ challengeId: e.challengeId, createdAt: e.createdAt, name: e.name, savedToCollection: !!e.shapeId })),
+    collections: s.collections.map((c) => ({ createdAt: c.createdAt, theme: c.theme, shapes: c.shapeIds.length, jar: `${c.jarShape}/${c.bottleId}` })),
+    publishCount: s.publishCount,
+    points: s.points,
+    stickers: s.stickers,
+    owned: s.owned,
+    equipped: s.equipped,
+    friends: { polished: Object.keys(s.friends.polished).length, candiesGiven: Object.values(s.friends.given).flat().length, eventsReceived: s.friends.seen.length },
+    weatherHint: pref?.mode ?? null,
+    onboardedAt: localStorage.getItem(`${STORAGE_PREFIX}:onboarded`),
+  };
+}
+
+export function usageLogFile(s: AppState): File {
+  const day = new Date().toLocaleDateString('sv-SE');
+  return new File([JSON.stringify(buildUsageLog(s), null, 2)], `mirucolle-log-${day}.json`, { type: 'application/json' });
+}

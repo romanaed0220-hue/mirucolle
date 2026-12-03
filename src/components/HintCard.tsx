@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, Lightbulb, MapPin, Moon, Shuffle, Sun, X } from 'lucide-preact';
 import { hintsFor, PICKABLE, WEATHER_NAMES, type WeatherKind } from '../config/hints';
-import { closeToday, fetchWeather, isClosedToday, loadPref, modsFor, savePref, todayStr, type Weather, type WeatherPref } from '../lib/weather';
+import { closeToday, fetchWeather, isClosedToday, isHintOff, loadPref, modsFor, savePref, todayStr, type Weather, type WeatherPref } from '../lib/weather';
 
 const ICONS = { clear: Sun, cloudy: Cloud, rain: CloudRain, snow: CloudSnow, fog: CloudFog, storm: CloudLightning };
 
@@ -19,7 +19,7 @@ export function HintCard() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [picking, setPicking] = useState(false);
   const [turn, setTurn] = useState(0);
-  const [closed, setClosed] = useState(isClosedToday);
+  const [closed, setClosed] = useState(() => isHintOff() || isClosedToday());
 
   const choose = (p: WeatherPref | null) => { savePref(p); setPref(p); setPicking(false); setTurn(0); };
 

@@ -33,7 +33,7 @@ export function Drawer({ onClose }: { onClose: () => void }) {
         <ul class="drawer-list">
           <li><a href={href('items')}><Backpack size={20} />もちもの<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
           <li><a href={href('review')}><CalendarHeart size={20} />月のふりかえり<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
-          <li><Settings size={20} />設定<span class="chip soon">準備中</span></li>
+          <li><a href={href('settings')}><Settings size={20} />設定<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
           <li><a href={href('about')}><Info size={20} />このアプリについて<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
         </ul>
 

@@ -14,6 +14,7 @@ export type WeatherPref = { mode: 'auto' } | { mode: 'manual'; kind: WeatherKind
 const PREF_KEY = `${STORAGE_PREFIX}:weather-pref`;
 const CACHE_KEY = `${STORAGE_PREFIX}:weather-cache`;
 const CLOSED_KEY = `${STORAGE_PREFIX}:hint-closed`;
+const OFF_KEY = `${STORAGE_PREFIX}:hint-off`;
 const CACHE_MS = 60 * 60 * 1000;
 
 export const todayStr = () => new Date().toLocaleDateString('sv-SE');
@@ -37,6 +38,12 @@ export function savePref(p: WeatherPref | null) { write(PREF_KEY, p); }
 /** 「今日はとじる」（次の日にはまた出る。現在地を使う設定はそのまま） */
 export const isClosedToday = () => read<string>(CLOSED_KEY) === todayStr();
 export const closeToday = () => write(CLOSED_KEY, todayStr());
+
+/** 設定で「今日のヒント」を出さないことにした */
+export const isHintOff = () => read<boolean>(OFF_KEY) === true;
+export const setHintOff = (off: boolean) => write(OFF_KEY, off ? true : null);
+/** 設定の「現在地を使うのをやめる」：設定と天気のキャッシュを消す */
+export function stopUsingLocation() { if (loadPref()?.mode === 'auto') write(PREF_KEY, null); write(CACHE_KEY, null); }
 
 export function cachedWeather(): Weather | null {
   const w = read<Weather>(CACHE_KEY);
