@@ -27,7 +27,7 @@ export type Pickup = { month: string; slug: string; aspect: number; traces: Samp
 export const monthStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 /** 「2026年12月」 */
-export const monthLabel = (m: string) => `${Number(m.slice(0, 4))}年${Number(m.slice(5))}月`;
+export const monthLabel = (m: string) => `${Number(m.slice(0, 4))}年${Number(m.slice(5))}月`; // 中国語でも同じ書き方
 
 function tracesOf(slug: string, extra: TraceBook): SampleTrace[] {
   const list = [...(BUNDLED_TRACES[slug] ?? []), ...(extra[slug] ?? [])];

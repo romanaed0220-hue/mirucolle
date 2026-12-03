@@ -14,6 +14,7 @@ import { loadMakerBook } from '../data/maker';
 import { logEvent } from '../data/events';
 import { monthStr, pickupFor } from '../config/pickup';
 import { samplePhotoURL } from '../config/samplePhotos';
+import { t } from '../i18n';
 
 
 /** 投稿した自分の形を「見るだけ」のカードにする */
@@ -73,9 +74,9 @@ export function ConnectScreen() {
         render={(it, next) => <FeedCard item={it} mine={myTraces[it.id]} onDraw={() => startDraw(it)} onNext={next} />}
         end={
           <div class="card feed-end">
-            <p class="head">今日はここまで</p>
-            <p class="small muted">外に出て、何かに見えるものを探してみませんか。</p>
-            <button class="btn" onClick={() => go(0)}>はじめから見る</button>
+            <p class="head">{t('今日はここまで')}</p>
+            <p class="small muted">{t('外に出て、何かに見えるものを探してみませんか。')}</p>
+            <button class="btn" onClick={() => go(0)}>{t('はじめから見る')}</button>
           </div>
         }
       />
@@ -87,7 +88,7 @@ export function ConnectScreen() {
             photoURL={drawing.photo}
             aspect={drawing.aspect}
             topic={drawing.odaiTitle}
-            saveLabel="参加する"
+            saveLabel={t('参加する')}
             onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               const ch = PHOTO_CHALLENGES.find((c) => c.id === drawing.challengeId)!;
@@ -108,7 +109,7 @@ export function ConnectScreen() {
           <TraceFlow
             photoURL={drawing.photo}
             aspect={drawing.aspect}
-            saveLabel="描いて、見る"
+            saveLabel={t('描いて、見る')}
             onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               logEvent('draw_save', drawing.kind);

@@ -34,11 +34,15 @@ export type FeedItem = ViewItem | AskItem | OdaiItem | PickItem;
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import { currentPhotoChallenge } from './challenges';
 import bundled from './sampleTraces.json';
+import { t } from '../i18n';
 
 /** 写真の slug → 見え方。sampleTraces.json（書き出したものを入れる）＋ 開発版でその場で描いたもの */
 export type TraceBook = Record<string, SampleTrace[]>;
 
-export const BUNDLED_TRACES = bundled as unknown as TraceBook; // JSON は [x, y] を Point と推論できないので unknown 経由
+// JSON は [x, y] を Point と推論できないので unknown 経由。見え方の名前は表示言語に（i18n の辞書）
+export const BUNDLED_TRACES: TraceBook = Object.fromEntries(
+  Object.entries(bundled as unknown as TraceBook).map(([slug, list]) => [slug, list.map((tr) => ({ ...tr, name: t(tr.name) }))]),
+);
 
 /** 先に描くカードを何枚おきに混ぜるか（ほとんどは見るだけ：仕様 2） */
 const ASK_EVERY = 4;

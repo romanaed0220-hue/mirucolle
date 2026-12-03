@@ -33,7 +33,7 @@ export function AboutScreen() {
         <ul class="credits">
           {SAMPLE_PHOTOS.map((p) => (
             <li>
-              <b>{t(p.what)}</b>
+              <b>{p.what}</b>
               <span class="small">
                 {p.credit.author}／{licenseURL(p.credit.license)
                   ? <a href={licenseURL(p.credit.license)!} target="_blank" rel="noopener noreferrer">{p.credit.license}</a>

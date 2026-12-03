@@ -8,8 +8,9 @@ import { BUNDLED_TRACES, type TraceBook } from '../config/feed';
 import { addMakerTrace, loadMakerBook, makerExportFile, removeMakerTrace } from '../data/maker';
 import { newId } from '../lib/path';
 import { shareOrDownload } from '../lib/shareImage';
+import { t } from '../i18n';
 
-const KIND_LABEL = { view: '見るだけ', ask: '先に描く', odai: 'お題' } as const;
+const KIND_LABEL = { view: t('見るだけ'), ask: t('先に描く'), odai: t('お題') } as const;
 
 export function MakerScreen() {
   const [book, setBook] = useState<TraceBook>(loadMakerBook);
@@ -20,19 +21,19 @@ export function MakerScreen() {
 
   const exportFile = async () => {
     try {
-      const r = await shareOrDownload(makerExportFile(book), 'ミルコレ サンプル');
-      if (r !== 'cancelled') setNote('書き出しました。このファイルを送ってください。');
+      const r = await shareOrDownload(makerExportFile(book), t('ミルコレ サンプル'));
+      if (r !== 'cancelled') setNote(t('書き出しました。このファイルを送ってください。'));
     } catch (e) {
       console.error(e);
-      setNote('書き出せませんでした。「コピー」を試してください。');
+      setNote(t('書き出せませんでした。「コピー」を試してください。'));
     }
   };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(book));
-      setNote('コピーしました。メッセージに貼り付けて送ってください。');
+      setNote(t('コピーしました。メッセージに貼り付けて送ってください。'));
     } catch {
-      setNote('コピーできませんでした。');
+      setNote(t('コピーできませんでした。'));
     }
   };
 
@@ -45,12 +46,12 @@ export function MakerScreen() {
             写真をえらんで、見えた形をなぞり、名前をつけてください。1 枚に何個描いても大丈夫です。
             友だちに描いてもらうのもおすすめです。
           </p>
-          <p class="small muted">描いたものは、この開発版のつながりにすぐ混ざります。最後に「書き出す」でファイルを送ってください。</p>
+          <p class="small muted">{t('描いたものは、この開発版のつながりにすぐ混ざります。最後に「書き出す」でファイルを送ってください。')}</p>
         </div>
 
         <div class="maker-actions">
-          <button class="btn primary" onClick={exportFile} disabled={!total}><Download size={18} strokeWidth={2.4} />書き出す（{total}）</button>
-          <button class="btn" onClick={copy} disabled={!total}><Copy size={16} strokeWidth={2.4} />コピー</button>
+          <button class="btn primary" onClick={exportFile} disabled={!total}><Download size={18} strokeWidth={2.4} />{t('書き出す（{n}）', { n: total })}</button>
+          <button class="btn" onClick={copy} disabled={!total}><Copy size={16} strokeWidth={2.4} />{t('コピー')}</button>
         </div>
         {note && <p class="small maker-note">{note}</p>}
 
@@ -60,18 +61,18 @@ export function MakerScreen() {
             const already = (shipped[p.slug] ?? []).length;
             return (
               <li class="card maker-item">
-                <button class="maker-photo" onClick={() => setDrawing(p)} aria-label={`${p.what}をなぞる`}>
+                <button class="maker-photo" onClick={() => setDrawing(p)} aria-label={t('{name}をなぞる', { name: p.what })}>
                   <img src={samplePhotoURL(p.slug)} alt="" loading="lazy" />
                   <span class="chip maker-kind">{KIND_LABEL[p.kind]}</span>
                   <span class="maker-pen"><Pencil size={16} strokeWidth={2.6} /></span>
                 </button>
-                <p class="maker-what">{p.what}{already ? <span class="small muted">（入っている {already}）</span> : null}</p>
+                <p class="maker-what">{p.what}{already ? <span class="small muted">{t('（入っている {n}）', { n: already })}</span> : null}</p>
                 {mine.length > 0 && (
                   <ul class="maker-traces">
-                    {mine.map((t) => (
+                    {mine.map((tr) => (
                       <li>
-                        <span>{t.name}</span>
-                        <button aria-label={`${t.name}を消す`} onClick={() => { if (confirm(`「${t.name}」を消しますか？`)) setBook(removeMakerTrace(book, p.slug, t.id)); }}>
+                        <span>{tr.name}</span>
+                        <button aria-label={t('{name}を消す', { name: tr.name })} onClick={() => { if (confirm(t('「{name}」を消しますか？', { name: tr.name }))) setBook(removeMakerTrace(book, p.slug, tr.id)); }}>
                           <X size={14} strokeWidth={2.6} />
                         </button>
                       </li>
@@ -89,11 +90,11 @@ export function MakerScreen() {
           <TraceFlow
             photoURL={samplePhotoURL(drawing.slug)}
             aspect={drawing.aspect}
-            saveLabel="追加する"
+            saveLabel={t('追加する')}
             onClose={() => setDrawing(null)}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               setBook(addMakerTrace(book, drawing.slug, { id: newId(), name, outline, details, outlinePen, detailPens }));
-              setNote(`「${name}」を追加しました。`);
+              setNote(t('「{name}」を追加しました。', { name }));
               setDrawing(null);
             }}
           />
