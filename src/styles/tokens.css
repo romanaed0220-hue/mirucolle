@@ -65,12 +65,13 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-/* 中国語：M PLUS Rounded／Dela Gothic One には簡体字がない（混ぜると日本の字形や欠けた字が出る）ので、見出しも本文も端末の中国語フォントだけを使う */
+/* 中国語：M PLUS Rounded／Dela Gothic One には簡体字がない（混ぜると日本の字形や欠けた字が出る）。
+   見出しは Noto Sans SC の Black（900。Dela Gothic One の太さに近づける。i18n で Google Fonts から読みこむ）、本文は端末の中国語フォント。
+   どちらも、ない字は中国語フォントにだけ落ちる */
 :root:lang(zh-Hans) {
-  --font-head: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-head: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
 }
-:root:lang(zh-Hans) .head, :root:lang(zh-Hans) h1, :root:lang(zh-Hans) h2 { font-weight: 800; }
 
 
 /*
@@ -136,3 +137,5 @@
   --deco-4: #B79CFF;
   --deco-5: #6FA0FF;
 }
+/* 見出し（Dela Gothic One を使うところ）は中国語ではいちばん太く */
+:root:lang(zh-Hans) .head, :root:lang(zh-Hans) .topbar h1, :root:lang(zh-Hans) .avatar { font-weight: 900; letter-spacing: 0.02em; }

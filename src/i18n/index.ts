@@ -54,7 +54,12 @@ export function t(ja: string, vars?: Record<string, string | number>): string {
 
 export const L = <T,>(o: { ja: T; zh: T }): T => (isZh ? o.zh : o.ja);
 
-/** <html lang>。中国語のフォントは tokens.css（端末の中国語フォント） */
+/** <html lang> と、中国語の見出し用フォント（tokens.css） */
 export function applyLang() {
   document.documentElement.lang = isZh ? 'zh-Hans' : 'ja';
+  if (!isZh) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=swap';
+  document.head.appendChild(link);
 }
