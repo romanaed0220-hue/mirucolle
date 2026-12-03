@@ -19,7 +19,7 @@ export function Drawer({ onClose }: { onClose: () => void }) {
         <div class="card drawer-about">
           <p class="small">
             ミルコレは<span class="mark">先に描く、それから見る</span>アプリです。
-            ほかの人の見え方は、自分で描いたあとにひらきます。
+            ときどき出てくる「あなたには何に見えますか？」の写真は、なぞるとみんなの見え方がひらきます。
           </p>
           <p class="small muted">データはこの端末の中だけに保存されます。</p>
         </div>
