@@ -84,7 +84,7 @@
 
 /* 月間ピックアップ：下に重なっているあいだはふつうのカード。いちばん上に来たら、ポンと出て虹の縁がまわる */
 @property --pick-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.pick-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 4px; background: var(--surface); }
+.pick-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 4px; background: var(--surface); color: var(--ink); text-decoration: none; padding: 5px 8px 5px 10px; z-index: 2; }
 .way-mine { background: var(--accent); }
 .stack-card[data-depth="0"] .is-pick {
   border-width: 0; padding: 11px;
@@ -112,7 +112,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .stack-card[data-depth="0"] .is-pick { animation: none; } .pick-burst { display: none; } }
 
-/* 月のふりかえり */
+/* これまでのピックアップ */
+.review-lead { line-height: 1.8; }
 .review-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
 .review-item { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px; text-align: left; }
 .review-thumb { position: relative; flex: 0 0 auto; width: 84px; height: 84px; border: var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--page-outside); }

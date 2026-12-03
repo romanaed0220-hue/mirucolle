@@ -1,4 +1,4 @@
-import { Backpack, CalendarHeart, ChevronRight, Coins, Info, PenTool, Settings, X } from 'lucide-preact';
+import { Backpack, ChevronRight, Coins, Info, PenTool, Settings, X } from 'lucide-preact';
 import { canMakeSamples } from '../data/maker';
 import { canForceChallenge, isChallengeForced, setChallengeForced, THEME_CHALLENGES } from '../config/challenges';
 import { APP_ENV, APP_VERSION } from '../config/env';
@@ -32,7 +32,6 @@ export function Drawer({ onClose }: { onClose: () => void }) {
 
         <ul class="drawer-list">
           <li><a href={href('items')}><Backpack size={20} />もちもの<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
-          <li><a href={href('review')}><CalendarHeart size={20} />月のふりかえり<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
           <li><a href={href('settings')}><Settings size={20} />設定<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
           <li><a href={href('about')}><Info size={20} />このアプリについて<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
         </ul>

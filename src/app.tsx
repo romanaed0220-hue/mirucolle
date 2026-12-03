@@ -18,7 +18,7 @@ import { ShopScreen } from './screens/ShopScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 
-const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く', friends: 'ともだち', review: '月のふりかえり', settings: '設定' };
+const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く', friends: 'ともだち', review: 'これまでのピックアップ', settings: '設定' };
 
 export function App() {
   const route = useRoute();

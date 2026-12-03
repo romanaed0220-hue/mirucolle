@@ -1,4 +1,4 @@
-// 月のふりかえり：これまでの月間ピックアップを、月ごとに見返す（仕様 4.4）。目立たせない。数字は出さない
+// これまでのピックアップ：月間ピックアップを月ごとに見返す（仕様 4.4）。つながりのピックアップの札から入る。数字は出さない
 import { useMemo, useState } from 'preact/hooks';
 import { X } from 'lucide-preact';
 import { allPickups, monthLabel, monthStr, type Pickup } from '../config/pickup';
@@ -33,7 +33,7 @@ export function ReviewScreen() {
   return (
     <div class="screen">
       <div class="screen-inner review">
-        <p class="small muted">毎月、いちばんいろんな見え方が集まった 1 枚です。</p>
+        <p class="small review-lead">月間ピックアップは、その月にみんなの投稿の中から選ばれる、<b>いちばんいろんな見え方が集まった 1 枚</b>です。うまさではなく、どれだけ多くの見え方を引き出したかで選ばれます。つながりにときどき、虹色のふちで出てきます。</p>
         {list.length === 0 && <p class="small muted">まだありません。</p>}
         <ul class="review-list">
           {list.map((p) => {

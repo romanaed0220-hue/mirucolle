@@ -5,7 +5,8 @@
  * 数字（何人が描いたか等）はどこにも出さない。
  */
 import { useMemo, useState } from 'preact/hooks';
-import { Lock, Pencil, Sparkles } from 'lucide-preact';
+import { ChevronRight, Lock, Pencil, Sparkles } from 'lucide-preact';
+import { href } from '../router';
 import type { FeedItem, PickItem, SampleTrace } from '../config/feed';
 import type { MyTrace, Point } from '../data/storage';
 import { toSvgPath } from '../lib/path';
@@ -105,7 +106,9 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
           )}
         </>
       ) : <Lines outline={first.outline} details={first.details} aspect={item.aspect} color={INK} width={4} />)}</Photo>
-      <span class="chip pick-tag"><Sparkles size={14} strokeWidth={2.6} />今月のピックアップ</span>
+      <a class="chip pick-tag" href={href('review')} aria-label="今月のピックアップ。これまでのピックアップを見る">
+        <Sparkles size={14} strokeWidth={2.6} />今月のピックアップ<ChevronRight size={14} strokeWidth={2.8} />
+      </a>
       <div class="feed-body">
         {!open ? (
           <>
