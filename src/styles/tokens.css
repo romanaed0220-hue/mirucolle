@@ -65,6 +65,11 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* 中国語：M PLUS Rounded／Dela Gothic には簡体字がないので、見出しは ZCOOL KuaiLe（i18n で読みこむ）、本文は端末の中国語フォント */
+:root:lang(zh-Hans) {
+  --font-head: "ZCOOL KuaiLe", "Dela Gothic One", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
 
 
 /*

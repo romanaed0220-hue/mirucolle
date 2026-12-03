@@ -15,11 +15,12 @@ import { ItemsScreen } from './screens/ItemsScreen';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { MakerScreen } from './screens/MakerScreen';
 import { canMakeSamples } from './data/maker';
+import { LANG, t } from './i18n';
 import { ShopScreen } from './screens/ShopScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 
-const TITLES: Record<Route, string> = { record: '記録', collect: '収集', connect: 'つながり', shop: '交換所', items: 'もちもの', about: 'このアプリについて', maker: 'サンプルを描く', friends: 'ともだち', review: 'これまでのピックアップ', settings: '設定' };
+const TITLES: Record<Route, string> = { record: t('記録'), collect: t('収集'), connect: t('つながり'), shop: t('交換所'), items: t('もちもの'), about: t('このアプリについて'), maker: t('サンプルを描く'), friends: t('ともだち'), review: t('これまでのピックアップ'), settings: t('設定') };
 
 export function App() {
   const route = useRoute();
@@ -30,7 +31,7 @@ export function App() {
   useEffect(() => { setDrawerOpen(false); logEvent('screen', route); }, [route]);
   // 使用ログ：起動・アプリから離れた・戻った（利用時間の目安）
   useEffect(() => {
-    logEvent('open');
+    logEvent('open', LANG);
     const onVis = () => logEvent(document.visibilityState === 'hidden' ? 'hide' : 'show');
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -50,8 +51,8 @@ export function App() {
   return (
     <div class="app">
       <TopBar title={TITLES[route]} onMenu={() => setDrawerOpen(true)}
-        right={sub ? <button class="icon-btn" aria-label="もどる" onClick={back}><ArrowLeft size={18} strokeWidth={2.4} /></button>
-          : route === 'connect' ? <a class="icon-btn friends-btn" href={href('friends')} aria-label="ともだち"><Users size={18} strokeWidth={2.4} /></a>
+        right={sub ? <button class="icon-btn" aria-label={t('もどる')} onClick={back}><ArrowLeft size={18} strokeWidth={2.4} /></button>
+          : route === 'connect' ? <a class="icon-btn friends-btn" href={href('friends')} aria-label={t('ともだち')}><Users size={18} strokeWidth={2.4} /></a>
           : null} />
       {route === 'record' && <RecordScreen />}
       {route === 'collect' && <CollectScreen />}

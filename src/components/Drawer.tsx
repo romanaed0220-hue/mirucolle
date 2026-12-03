@@ -4,40 +4,45 @@ import { canForceChallenge, isChallengeForced, setChallengeForced, THEME_CHALLEN
 import { APP_ENV, APP_VERSION } from '../config/env';
 import { resetChallengeEntry, useAppState } from '../data/store';
 import { href } from '../router';
+import { L, t } from '../i18n';
 
 export function Drawer({ onClose }: { onClose: () => void }) {
   const { points } = useAppState();
   return (
     <>
       <div class="scrim" onClick={onClose} />
-      <div class="drawer" role="dialog" aria-modal="true" aria-label="マイページ">
+      <div class="drawer" role="dialog" aria-modal="true" aria-label={t('マイページ')}>
         <div class="drawer-head">
-          <h2 class="head drawer-title">マイページ</h2>
-          <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+          <h2 class="head drawer-title">{t('マイページ')}</h2>
+          <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
         </div>
 
         <div class="card drawer-about">
           <p class="small">
-            ミルコレは<span class="mark">先に描く、それから見る</span>アプリです。
-            ときどき出てくる「あなたには何に見えますか？」の写真は、なぞるとみんなの見え方がひらきます。
+            {L({
+              ja: <>ミルコレは<span class="mark">先に描く、それから見る</span>アプリです。
+                ときどき出てくる「あなたには何に見えますか？」の写真は、なぞるとみんなの見え方がひらきます。</>,
+              zh: <>ミルコレ是一个<span class="mark">先画，再看</span>的 App。
+                偶尔出现的「你觉得它像什么？」的照片，描过之后就能看到大家的看法。</>,
+            })}
           </p>
-          <p class="small muted">データはこの端末の中だけに保存されます。</p>
+          <p class="small muted">{t('データはこの端末の中だけに保存されます。')}</p>
         </div>
 
-        <a class="card drawer-mine" href={href('shop')} aria-label={`ポイント ${points}。交換所をひらく`}>
+        <a class="card drawer-mine" href={href('shop')} aria-label={t('ポイント {n}。交換所をひらく', { n: points })}>
           <Coins size={20} />
-          <span class="small">ポイント <b>{points}</b></span>
-          <span class="mine-go small">交換所<ChevronRight size={16} strokeWidth={2.6} /></span>
+          <span class="small">{t('ポイント')} <b>{points}</b></span>
+          <span class="mine-go small">{t('交換所')}<ChevronRight size={16} strokeWidth={2.6} /></span>
         </a>
 
         <ul class="drawer-list">
-          <li><a href={href('items')}><Backpack size={20} />もちもの<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
-          <li><a href={href('settings')}><Settings size={20} />設定<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
-          <li><a href={href('about')}><Info size={20} />このアプリについて<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
+          <li><a href={href('items')}><Backpack size={20} />{t('もちもの')}<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
+          <li><a href={href('settings')}><Settings size={20} />{t('設定')}<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
+          <li><a href={href('about')}><Info size={20} />{t('このアプリについて')}<ChevronRight class="go" size={18} strokeWidth={2.6} /></a></li>
         </ul>
 
         {canMakeSamples && (
-          <a class="dev-link small" href={href('maker')}><PenTool size={16} />開発用：サンプルを描く<ChevronRight size={16} strokeWidth={2.6} /></a>
+          <a class="dev-link small" href={href('maker')}><PenTool size={16} />{t('開発用：サンプルを描く')}<ChevronRight size={16} strokeWidth={2.6} /></a>
         )}
         {canForceChallenge && (
           <label class="dev-toggle muted">
@@ -49,7 +54,7 @@ export function Drawer({ onClose }: { onClose: () => void }) {
                 setChallengeForced(on);
                 location.reload();
               }} />
-            開発用：お題を開催中にする
+            {t('開発用：お題を開催中にする')}
           </label>
         )}
         <p class="drawer-foot small muted">v{APP_VERSION}{APP_ENV !== 'prod' ? ` · ${APP_ENV}` : ''}</p>

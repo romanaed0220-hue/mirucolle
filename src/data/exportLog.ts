@@ -6,6 +6,7 @@ import { APP_ENV, APP_VERSION, STORAGE_PREFIX } from '../config/env';
 import { loadPref } from '../lib/weather';
 import type { AppState } from './storage';
 import { loadEvents, summarize } from './events';
+import { LANG, loadLangPref } from '../i18n';
 
 export function buildUsageLog(s: AppState) {
   const pref = loadPref();
@@ -14,6 +15,8 @@ export function buildUsageLog(s: AppState) {
     app: 'mirucolle',
     appVersion: APP_VERSION,
     env: APP_ENV,
+    lang: LANG,
+    langPref: loadLangPref(),
     schema: s.version,
     exportedAt: new Date().toISOString(),
     firstOpenedAt: s.firstOpenedAt,

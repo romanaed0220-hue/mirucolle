@@ -5,7 +5,9 @@ import './styles/base.css';
 import './styles/screens.css';
 import './data/store'; // 起動時に「開いた日」を記録
 import { trackViewportHeight } from './lib/viewportHeight';
+import { applyLang } from './i18n';
 
+applyLang();
 trackViewportHeight();
 
 render(<App />, document.getElementById('root')!);
