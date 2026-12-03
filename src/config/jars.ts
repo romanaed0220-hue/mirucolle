@@ -12,6 +12,7 @@ import tube from './jars/tube.json';
 import flask from './jars/flask.json';
 import star from './jars/star.json';
 import heart from './jars/heart.json';
+import { t } from '../i18n';
 
 export type JarGeom = {
   viewBox: number[];
@@ -28,15 +29,15 @@ export type JarGeom = {
 export type JarShape = { id: string; name: string; geom: JarGeom };
 
 export const JAR_SHAPES: JarShape[] = [
-  { id: 'pot', name: 'つぼ', geom: pot },
-  { id: 'maru', name: 'まる', geom: maru },
-  { id: 'vase', name: 'かびん', geom: vase },
-  { id: 'beaker', name: 'ビーカー', geom: beaker },
-  { id: 'glass', name: 'グラス', geom: glass },
-  { id: 'tube', name: 'しけんかん', geom: tube },
-  { id: 'flask', name: 'フラスコ', geom: flask },
-  { id: 'star', name: 'ほし', geom: star },
-  { id: 'heart', name: 'ハート', geom: heart },
+  { id: 'pot', name: t('つぼ'), geom: pot },
+  { id: 'maru', name: t('まる'), geom: maru },
+  { id: 'vase', name: t('かびん'), geom: vase },
+  { id: 'beaker', name: t('ビーカー'), geom: beaker },
+  { id: 'glass', name: t('グラス'), geom: glass },
+  { id: 'tube', name: t('しけんかん'), geom: tube },
+  { id: 'flask', name: t('フラスコ'), geom: flask },
+  { id: 'star', name: t('ほし'), geom: star },
+  { id: 'heart', name: t('ハート'), geom: heart },
 ];
 
 export const DEFAULT_JAR = 'pot';

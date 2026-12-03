@@ -2,6 +2,7 @@
 // 瓶の形（config/jars の silhouette）の中だけをくもらせる
 import { useEffect, useRef } from 'preact/hooks';
 import { jarShapeById } from '../config/jars';
+import { t } from '../i18n';
 
 const BRUSH = 26; // こする太さ（px）
 const CLEAN_AT = 0.35; // 残りがこの割合を下回ったらきれい
@@ -75,7 +76,7 @@ export function JarFog({ w, h, shape, onClean }: { w: number; h: number; shape?:
     };
   }, [w, h, g]);
 
-  return <canvas ref={ref} class="jar-fog" style={{ width: `${w}px`, height: `${h}px` }} aria-label="くもった瓶。指でこすってみがく" />;
+  return <canvas ref={ref} class="jar-fog" style={{ width: `${w}px`, height: `${h}px` }} aria-label={t('くもった瓶。指でこすってみがく')} />;
 }
 
 function alphaSum(ctx: CanvasRenderingContext2D, w: number, h: number) {

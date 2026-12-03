@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /*
  * 瓶のスタイル（仮）。コレクションを 1 回発表するごとに、次のスタイルが 1 つ解ける。
  * 【未定】解放の条件とスタイルの数（docs/04 #5）。ここを変えるだけで調整できる。
@@ -12,11 +13,11 @@ export type BottleStyle = {
 };
 
 export const BOTTLES: BottleStyle[] = [
-  { id: 'soda', name: 'ソーダ', glass: '#BFEDEB', cap: '#3DCCC7' },
-  { id: 'peach', name: 'もも', glass: '#FFD6E2', cap: '#FF8FB1' },
-  { id: 'lemon', name: 'レモン', glass: '#FFF1B8', cap: '#FFD23F' },
-  { id: 'lilac', name: 'ライラック', glass: '#E6DCFF', cap: '#B79CFF' },
-  { id: 'night', name: 'よぞら', glass: '#C9D6FF', cap: '#3A6FF7' },
+  { id: 'soda', name: t('ソーダ'), glass: '#BFEDEB', cap: '#3DCCC7' },
+  { id: 'peach', name: t('もも'), glass: '#FFD6E2', cap: '#FF8FB1' },
+  { id: 'lemon', name: t('レモン'), glass: '#FFF1B8', cap: '#FFD23F' },
+  { id: 'lilac', name: t('ライラック'), glass: '#E6DCFF', cap: '#B79CFF' },
+  { id: 'night', name: t('よぞら'), glass: '#C9D6FF', cap: '#3A6FF7' },
 ];
 
 /** 最初から使えるスタイルの数 */

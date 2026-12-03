@@ -22,6 +22,7 @@ import { useFit } from '../lib/useFit';
 import { JarPicker } from './JarPicker';
 import { ShapePickGrid } from './ShapePickGrid';
 import { ShapeSticker, stickerBox } from './ShapeSticker';
+import { t } from '../i18n';
 
 const { Engine, Bodies, Body, Composite, Constraint, Query } = Matter;
 
@@ -120,7 +121,7 @@ export function BottleView(p: Props) {
   return <BottleViewInner key={`${p.collection.jarShape ?? ''}-${p.collection.bottleId}`} {...p} />;
 }
 
-function BottleViewInner({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = 'コレクション', srcOf, actions, hint, overlay, onCollect, blingKey = 0 }: Props) {
+function BottleViewInner({ collection, shapes, candies = [], allShapes, onSave, onDelete, onClose, label = t('コレクション'), srcOf, actions, hint, overlay, onCollect, blingKey = 0 }: Props) {
   const style = collection.bottleId;
   const shapeId = collection.jarShape;
   const [G] = useState(() => makeGeom(shapeId));
@@ -282,7 +283,7 @@ function BottleViewInner({ collection, shapes, candies = [], allShapes, onSave, 
       window.setTimeout(() => {
         const n = collectRef.current?.() ?? 0;
         collecting.current = false;
-        if (n) { setOwnBling((k) => k + 1); setGot(`あめを ${n} こ受け取りました（+${n * CANDY_POINTS}pt）`); }
+        if (n) { setOwnBling((k) => k + 1); setGot(t('あめを {n} こ受け取りました（+{p}pt）', { n, p: n * CANDY_POINTS })); }
       }, 650);
     }
   };
@@ -364,7 +365,7 @@ function BottleViewInner({ collection, shapes, candies = [], allShapes, onSave, 
   return (
     <div class="bottle-view" role="dialog" aria-modal="true" aria-label={collection.theme}>
       <header class="flow-head bottle-head">
-        <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+        <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
         <div>
           <p class="small muted">{label}</p>
           <h2 class="head bottle-theme">{collection.theme}</h2>
@@ -402,13 +403,13 @@ function BottleViewInner({ collection, shapes, candies = [], allShapes, onSave, 
 
       <footer class="bottle-foot">
         <p class="small muted bottle-hint">
-          {got ?? hint ?? (candies.length && onCollect ? `ともだちからあめが ${candies.length} こ届いています。瓶をふって（タップして）受け取りましょう。` : null) ?? (tilting ? '傾けると転がります。瓶をタップすると、ゆれます。' : '指でつまんで動かせます。瓶をタップすると、ゆれます。')}
+          {got ?? hint ?? (candies.length && onCollect ? t('ともだちからあめが {n} こ届いています。瓶をふって（タップして）受け取りましょう。', { n: candies.length }) : null) ?? (tilting ? t('傾けると転がります。瓶をタップすると、ゆれます。') : t('指でつまんで動かせます。瓶をタップすると、ゆれます。'))}
         </p>
         <div class="flow-foot">
           {actions}
           {onSave && (
             <button class="btn" onClick={() => setEditing(true)}>
-              <Pencil size={18} strokeWidth={2.4} />編集
+              <Pencil size={18} strokeWidth={2.4} />{t('編集')}
             </button>
           )}
         </div>
@@ -451,36 +452,36 @@ function EditCollection({ collection, allShapes, onSave, onDelete, onClose }: {
   const shapesInOrder = order.map((id) => allShapes.find((s) => s.id === id)!).filter(Boolean);
 
   const remove = () => {
-    if (!confirm(`コレクション「${collection.theme}」を消しますか？\n中の形は収集に残ります。`)) return;
+    if (!confirm(t('コレクション「{name}」を消しますか？\n中の形は収集に残ります。', { name: collection.theme }))) return;
     onDelete();
   };
 
   return (
     <div class="flow edit-collection">
       <header class="flow-head">
-        <button class="icon-btn" aria-label="やめる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
-        <h2 class="head add-title">コレクションを編集</h2>
+        <button class="icon-btn" aria-label={t('やめる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+        <h2 class="head add-title">{t('コレクションを編集')}</h2>
       </header>
       <input
         class="name-input"
         type="text"
         enterKeyHint="done"
         maxLength={THEME_MAX}
-        placeholder="テーマ"
+        placeholder={t('テーマ')}
         value={theme}
         onInput={(e) => setTheme((e.currentTarget as HTMLInputElement).value)}
       />
       <p class="flow-hint small">
-        選んだ形が瓶に入ります。外すと取り出します。{full ? '（この瓶はいっぱいです）' : ''}
+        {t('選んだ形が瓶に入ります。外すと取り出します。')}{full ? t('（この瓶はいっぱいです）') : ''}
       </p>
       <ShapePickGrid shapes={shapesInOrder} picked={picked} onToggle={toggle} />
       <JarPicker shape={jarShape} color={bottleId} onShape={setJarShape} onColor={setBottleId} />
       <footer class="flow-foot edit-foot">
-        <button class="btn danger" onClick={remove}><Trash2 size={18} strokeWidth={2.4} />瓶を消す</button>
+        <button class="btn danger" onClick={remove}><Trash2 size={18} strokeWidth={2.4} />{t('瓶を消す')}</button>
         <button class="btn primary" onClick={() => onSave({ theme: theme.trim() || collection.theme, shapeIds: picked, bottleId, jarShape })}
-          disabled={picked.length === 0}>保存する</button>
+          disabled={picked.length === 0}>{t('保存する')}</button>
       </footer>
-      {picked.length === 0 && <p class="small muted">形を 1 つ以上選んでください。</p>}
+      {picked.length === 0 && <p class="small muted">{t('形を 1 つ以上選んでください。')}</p>}
     </div>
   );
 }

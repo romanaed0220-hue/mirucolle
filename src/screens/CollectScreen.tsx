@@ -12,6 +12,7 @@ import { addCollection, collectCandies, deleteCollection, takeLastAddedId, takeO
 import type { Shape } from '../data/storage';
 import { requestOrientationPermission } from '../lib/orientation';
 import { href } from '../router';
+import { L, t } from '../i18n';
 
 // 形をばらばらに散らす配置（id から決まるので毎回同じ位置）
 const ROW = 118;
@@ -49,10 +50,12 @@ export function CollectScreen() {
       {shapes.length === 0 ? (
         <div class="screen-inner center">
           <div>
-            <p class="head empty-title">まだ形がありません</p>
+            <p class="head empty-title">{t('まだ形がありません')}</p>
             <p class="small muted empty-text">
-              ここには、あなたが描いた形だけが浮かびます。<br />
-              <a href={href('record')}>記録</a>から最初のひとつを。
+              {L({
+                ja: <>ここには、あなたが描いた形だけが浮かびます。<br /><a href={href('record')}>記録</a>から最初のひとつを。</>,
+                zh: <>这里只会浮现你自己描的形状。<br />去<a href={href('record')}>记录</a>描第一个吧。</>,
+              })}
             </p>
           </div>
         </div>
@@ -65,7 +68,7 @@ export function CollectScreen() {
                 class={`floater${s.id === newId ? ' is-new' : ''}`}
                 style={{ left: `${p.left}%`, top: `${p.top}px`, '--r0': `${p.r0}deg`, '--r1': `${p.r1}deg`, animationDelay: `-${p.delay}s` }}
                 onClick={() => setOpenId(s.id)}
-                aria-label={`${s.name}をひらく`}
+                aria-label={t('{name}をひらく', { name: s.name })}
               >
                 <ShapeSticker shape={s} maxSide={p.size} uid={`c-${s.id}`} />
               </button>
@@ -75,24 +78,24 @@ export function CollectScreen() {
       )}
 
       <div class="shelf">
-        <span class="chip shelf-cap">コレクション</span>
+        <span class="chip shelf-cap">{t('コレクション')}</span>
         <div class="shelf-row">
           {collections.map((c) => (
-            <button class="shelf-bottle" onClick={() => { requestOrientationPermission(); setBottleOpenId(c.id); }} aria-label={`コレクション「${c.theme}」をひらく`}>
+            <button class="shelf-bottle" onClick={() => { requestOrientationPermission(); setBottleOpenId(c.id); }} aria-label={t('コレクション「{name}」をひらく', { name: c.theme })}>
               <BottleIcon style={bottleById(c.bottleId)} shape={c.jarShape} />
               <span class="shelf-label">{c.theme}</span>
             </button>
           ))}
           <button class="shelf-bottle make" onClick={() => setCreating(true)} disabled={shapes.length === 0}
-            aria-label="コレクションをつくる">
+            aria-label={t('コレクションをつくる')}>
             <span class="shelf-plus"><BottleIcon empty /><Plus size={18} strokeWidth={3} /></span>
-            <span class="shelf-label">つくる</span>
+            <span class="shelf-label">{t('つくる')}</span>
           </button>
           {Array.from({ length: lockedCount }, () => (
             <span class="shelf-bottle" aria-hidden="true"><BottleIcon locked /><span class="shelf-label">&nbsp;</span></span>
           ))}
         </div>
-        {shapes.length === 0 && <p class="small muted shelf-note">形を記録すると、コレクションをつくれます。</p>}
+        {shapes.length === 0 && <p class="small muted shelf-note">{t('形を記録すると、コレクションをつくれます。')}</p>}
       </div>
 
       {open && <Portal><ShapeDetail shape={open} onClose={() => setOpenId(null)} /></Portal>}

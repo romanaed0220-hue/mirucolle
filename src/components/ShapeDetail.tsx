@@ -1,6 +1,7 @@
 // 形をタップしたときの詳細：元の写真の全体と、そのときなぞった輪郭・描き足した線。
 // 右上の「⋯」から、名前を変える・つながりへの投稿・外部への共有ができる（線は変えられない）。
 import { useEffect, useState } from 'preact/hooks';
+import { isZh, t } from '../i18n';
 import { MoreHorizontal, Pencil, Send, Share2, Undo2, X } from 'lucide-preact';
 import type { Shape } from '../data/storage';
 import { loadPhoto, usePhotoURL } from '../data/photos';
@@ -19,7 +20,7 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
   const [note, setNote] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const [editing, setEditing] = useState<string | null>(null); // 名前を変えているあいだの入力
-  const date = new Date(shape.createdAt).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+  const date = new Date(shape.createdAt).toLocaleDateString(isZh ? 'zh-CN' : 'ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
 
   // 共有画像はメニューを開いた時点で作っておく（iOS ではタップ直後でないと共有シートが開かないため）
   useEffect(() => {
@@ -36,14 +37,14 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
     const posting = !shape.postedAt;
     setPosted(shape.id, posting);
     setMenu(false);
-    setNote(posting ? 'つながりに投稿しました。' : '投稿を取り消しました。');
+    setNote(posting ? t('つながりに投稿しました。') : t('投稿を取り消しました。'));
   };
 
   const saveName = () => {
     if (editing === null || !editing.trim()) return;
     renameShape(shape.id, editing);
     setEditing(null);
-    setNote('名前を変えました。');
+    setNote(t('名前を変えました。'));
   };
 
   const share = async () => {
@@ -52,10 +53,10 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
     try {
       const r = await shareOrDownload(shareFile, shape.name);
       if (r !== 'cancelled') logEvent('share');
-      if (r === 'downloaded') setNote('画像を保存しました。');
+      if (r === 'downloaded') setNote(t('画像を保存しました。'));
     } catch (e) {
       console.error(e);
-      setNote('共有できませんでした。');
+      setNote(t('共有できませんでした。'));
     }
   };
 
@@ -65,34 +66,34 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
         <header class="detail-head">
           {editing !== null ? (
             <form class="detail-rename" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
-              <input class="name-input" type="text" enterKeyHint="done" maxLength={NAME_MAX} aria-label="新しい名前" autoFocus
+              <input class="name-input" type="text" enterKeyHint="done" maxLength={NAME_MAX} aria-label={t('新しい名前')} autoFocus
                 value={editing} onInput={(e) => setEditing((e.currentTarget as HTMLInputElement).value)} />
               <div class="detail-rename-row">
-                <button type="button" class="btn" onClick={() => setEditing(null)}>やめる</button>
-                <button type="submit" class="btn primary" disabled={!editing.trim()}>保存する</button>
+                <button type="button" class="btn" onClick={() => setEditing(null)}>{t('やめる')}</button>
+                <button type="submit" class="btn primary" disabled={!editing.trim()}>{t('保存する')}</button>
               </div>
             </form>
           ) : (
             <div>
               <h2 class="head detail-name">{shape.name}</h2>
-              <p class="small muted">{date}{shape.postedAt ? '・つながりに投稿中' : ''}</p>
+              <p class="small muted">{date}{shape.postedAt ? t('・つながりに投稿中') : ''}</p>
             </div>
           )}
           {editing === null && <div class="detail-tools">
-            <button class="icon-btn" aria-label="メニュー" aria-expanded={menu} onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}>
+            <button class="icon-btn" aria-label={t('メニュー')} aria-expanded={menu} onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}>
               <MoreHorizontal size={20} strokeWidth={2.4} />
             </button>
-            <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+            <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
             {menu && (
               <ul class="menu card" role="menu" onClick={(e) => e.stopPropagation()}>
                 <li><button role="menuitem" onClick={() => { setMenu(false); setNote(null); setEditing(shape.name); }}>
-                  <Pencil size={18} />名前を変える
+                  <Pencil size={18} />{t('名前を変える')}
                 </button></li>
                 <li><button role="menuitem" onClick={togglePost}>
-                  {shape.postedAt ? <><Undo2 size={18} />投稿を取り消す</> : <><Send size={18} />つながりに投稿</>}
+                  {shape.postedAt ? <><Undo2 size={18} />{t('投稿を取り消す')}</> : <><Send size={18} />{t('つながりに投稿')}</>}
                 </button></li>
                 <li><button role="menuitem" onClick={share} disabled={!shareFile}>
-                  <Share2 size={18} />{shareFile ? '外部に共有' : '画像を準備中…'}
+                  <Share2 size={18} />{shareFile ? t('外部に共有') : t('画像を準備中…')}
                 </button></li>
               </ul>
             )}

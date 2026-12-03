@@ -5,6 +5,7 @@ import { BOTTLES, bottleById, unlockedBottles } from '../config/bottles';
 import { JAR_SHAPES, isJarOpen } from '../config/jars';
 import { useAppState } from '../data/store';
 import { BottleIcon } from './BottleIcon';
+import { t } from '../i18n';
 
 type Props = { shape: string; color: string; onShape: (id: string) => void; onColor: (id: string) => void };
 
@@ -22,35 +23,35 @@ export function JarPicker({ shape, color, onShape, onColor }: Props) {
   }, []);
   return (
     <div class="jar-pick" ref={ref}>
-      <p class="jar-pick-label">瓶の形</p>
-      <div class="bottle-pick jar-pick-row" role="radiogroup" aria-label="瓶の形">
+      <p class="jar-pick-label">{t('瓶の形')}</p>
+      <div class="bottle-pick jar-pick-row" role="radiogroup" aria-label={t('瓶の形')}>
         {JAR_SHAPES.map((j) => {
           const open = isJarOpen(j.id, owned);
           return (
             <button role="radio" aria-checked={shape === j.id} class={`bottle-choice${shape === j.id ? ' on' : ''}`}
-              disabled={!open} onClick={() => onShape(j.id)} aria-label={open ? j.name : `${j.name}（交換所で交換すると使えます）`}>
+              disabled={!open} onClick={() => onShape(j.id)} aria-label={open ? j.name : t('{name}（交換所で交換すると使えます）', { name: j.name })}>
               <BottleIcon style={bottleById(color)} shape={j.id} />
               <span class="small">{open ? j.name : <Lock size={12} strokeWidth={2.6} />}</span>
             </button>
           );
         })}
       </div>
-      {locked && <p class="small muted">ほかの形は、マイページの交換所で交換すると使えます。</p>}
+      {locked && <p class="small muted">{t('ほかの形は、マイページの交換所で交換すると使えます。')}</p>}
 
-      <p class="jar-pick-label">瓶の色</p>
-      <div class="bottle-pick jar-pick-row" role="radiogroup" aria-label="瓶の色">
+      <p class="jar-pick-label">{t('瓶の色')}</p>
+      <div class="bottle-pick jar-pick-row" role="radiogroup" aria-label={t('瓶の色')}>
         {BOTTLES.map((b) => {
           const open = unlocked.some((u) => u.id === b.id);
           return (
             <button role="radio" aria-checked={color === b.id} class={`bottle-choice${color === b.id ? ' on' : ''}`}
-              disabled={!open} onClick={() => onColor(b.id)} aria-label={open ? b.name : 'まだ解けていない色'}>
+              disabled={!open} onClick={() => onColor(b.id)} aria-label={open ? b.name : t('まだ解けていない色')}>
               <BottleIcon style={b} shape={shape} locked={!open} />
               <span class="small">{open ? b.name : <Lock size={12} strokeWidth={2.6} />}</span>
             </button>
           );
         })}
       </div>
-      <p class="small muted">コレクションを発表するたびに、新しい色がひとつ解けます。</p>
+      <p class="small muted">{t('コレクションを発表するたびに、新しい色がひとつ解けます。')}</p>
     </div>
   );
 }
