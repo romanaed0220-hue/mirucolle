@@ -1,4 +1,5 @@
 // 外部共有用の画像：写真の上に輪郭と描き足した線、下の帯に名前。
+import { isZh, t } from '../i18n';
 import type { Shape } from '../data/storage';
 import { tracePath } from './path';
 import { strokeWithPen, type PenStyle } from './pen';
@@ -62,13 +63,14 @@ export async function makeShareImage(shape: Shape, photo: Blob): Promise<File> {
   ctx.fillRect(0, ph, WIDTH, BAND);
   ctx.fillStyle = '#1A1A1A';
   ctx.fillRect(0, ph, WIDTH, 5);
-  try { await document.fonts.load('56px "Dela Gothic One"'); } catch { /* 読めなければ代替フォント */ }
+  // 中国語のときは端末の中国語フォントだけ（日本語フォントには簡体字がない）
+  if (!isZh) { try { await document.fonts.load('56px "Dela Gothic One"'); } catch { /* 読めなければ代替フォント */ } }
   ctx.textBaseline = 'middle';
-  ctx.font = '56px "Dela Gothic One", "Hiragino Sans", sans-serif';
+  ctx.font = isZh ? '800 56px "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif' : '56px "Dela Gothic One", "Hiragino Sans", sans-serif';
   ctx.fillText(shape.name, 48, ph + BAND * 0.42, WIDTH - 96);
-  ctx.font = '700 28px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif';
+  ctx.font = isZh ? '700 28px "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif' : '700 28px "M PLUS Rounded 1c", "Hiragino Sans", sans-serif';
   ctx.fillStyle = '#6B6B6B';
-  ctx.fillText('ミルコレ ─ 先に描く、それから見る', 48, ph + BAND * 0.78, WIDTH - 96);
+  ctx.fillText(t('ミルコレ ─ 先に描く、それから見る'), 48, ph + BAND * 0.78, WIDTH - 96);
 
   const blob = await new Promise<Blob>((resolve, reject) =>
     c.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'),

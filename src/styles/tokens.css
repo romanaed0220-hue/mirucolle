@@ -65,11 +65,12 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-/* 中国語：M PLUS Rounded／Dela Gothic には簡体字がないので、見出しは ZCOOL KuaiLe（i18n で読みこむ）、本文は端末の中国語フォント */
+/* 中国語：M PLUS Rounded／Dela Gothic One には簡体字がない（混ぜると日本の字形や欠けた字が出る）ので、見出しも本文も端末の中国語フォントだけを使う */
 :root:lang(zh-Hans) {
-  --font-head: "ZCOOL KuaiLe", "Dela Gothic One", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
-  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-head: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
 }
+:root:lang(zh-Hans) .head, :root:lang(zh-Hans) h1, :root:lang(zh-Hans) h2 { font-weight: 800; }
 
 
 /*
