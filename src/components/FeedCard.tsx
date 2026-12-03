@@ -114,7 +114,7 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
       <div class="feed-body">
         {!open ? (
           <>
-            <p class="small muted">{t('いろんな見え方が集まった 1 枚')}</p>
+            <p class="small muted">{t('今月、いちばん多くの人がなぞった写真')}</p>
             <h2 class="head feed-name">{first.name}</h2>
             <div class="feed-actions">
               <button class="btn" onClick={onNext}>{t('次へ')}</button>
@@ -192,7 +192,7 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
           <h2 class="head feed-q">{L({ ja: <>あなたには<br />何に見えますか？</>, zh: <>你觉得<br />它像什么？</> })}</h2>
           <p class="small feed-rule">
             <Lock size={14} strokeWidth={2.4} />
-            <span><span class="mark">{t('先に描く、それから見る。')}</span>{t('なぞると、ほかの人の見え方がひらきます。')}</span>
+            <span><span class="mark">{t('先に描く、それから見る。')}</span>{t('ほかの人の形はかくれています。この写真に見えた形をなぞると、出てきます。')}</span>
           </p>
           {others.length === 0 && <p class="small muted feed-first">{t('まだだれも描いていない写真です。')}</p>}
           <div class="feed-actions">

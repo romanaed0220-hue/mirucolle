@@ -109,7 +109,7 @@ export function RecordScreen() {
             <ImageIcon size={18} strokeWidth={2.4} />{t('アルバム')}
           </button>
         </div>
-        <p class="small muted record-note">{t('保存されるのは、あなたが描いた「形」です。')}</p>
+        <p class="small muted record-note">{t('なぞった線の内側が切り抜かれて、収集に入ります。')}</p>
         {!hintBelow && <HintCard />}
 
         {(challenge && !joined) || photoNow ? <h3 class="head record-h">{t('いまのお題')}</h3> : null}

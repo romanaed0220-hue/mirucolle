@@ -27,7 +27,7 @@ export function ShopScreen() {
           <span class="small">{t('もっているポイント')}</span>
           <span class="head points-num">{points}</span>
         </div>
-        <p class="small muted">{t('ポイントは、お題に参加するともらえます。')}</p>
+        <p class="small muted">{t('ポイントは、お題に参加する・ともだちの瓶をみがく・ともだちからあめをもらうと増えます。')}</p>
 
         <CategoryTabs value={cat} onChange={setCat} />
         <p class="small muted">{CATEGORIES.find((c) => c.id === cat)?.hint}</p>

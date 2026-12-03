@@ -53,8 +53,8 @@ export function CollectScreen() {
             <p class="head empty-title">{t('まだ形がありません')}</p>
             <p class="small muted empty-text">
               {L({
-                ja: <>ここには、あなたが描いた形だけが浮かびます。<br /><a href={href('record')}>記録</a>から最初のひとつを。</>,
-                zh: <>这里只会浮现你自己描的形状。<br />去<a href={href('record')}>记录</a>描第一个吧。</>,
+                ja: <><a href={href('record')}>記録</a>で写真をなぞると、なぞった形だけが切り抜かれて、ここに並びます。</>,
+                zh: <>在<a href={href('record')}>记录</a>里描好照片后，描出的形状会被剪下来，排在这里。</>,
               })}
             </p>
           </div>
@@ -95,7 +95,7 @@ export function CollectScreen() {
             <span class="shelf-bottle" aria-hidden="true"><BottleIcon locked /><span class="shelf-label">&nbsp;</span></span>
           ))}
         </div>
-        {shapes.length === 0 && <p class="small muted shelf-note">{t('形を記録すると、コレクションをつくれます。')}</p>}
+        {shapes.length === 0 && <p class="small muted shelf-note">{t('コレクション：形をいくつか選んで、テーマをつけて瓶にまとめます。形を記録するとつくれます。')}</p>}
       </div>
 
       {open && <Portal><ShapeDetail shape={open} onClose={() => setOpenId(null)} /></Portal>}

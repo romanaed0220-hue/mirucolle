@@ -57,7 +57,7 @@ export function FriendsScreen() {
     <div class="screen">
       <div class="screen-inner friends">
         <div class="card friends-intro">
-          <p class="small">{L({ ja: <>ともだちの瓶を<b>みがいたり</b>、<b>あめ</b>を入れたりできます。くらべっこはありません。</>, zh: <>可以帮朋友<b>擦亮</b>瓶子，或往里面放<b>糖果</b>。这里没有比较。</> })}</p>
+          <p class="small">{L({ ja: <><b>みがく</b>：くもっている瓶を指でこすると、あなたにポイントが入ります。<br /><b>あめ</b>：ともだちの瓶にあめを入れると、ともだちにポイントが入ります（1 人に 1 日 1 つ）。</>, zh: <><b>擦亮</b>：用手指擦起雾的瓶子，你会得到积分。<br /><b>糖果</b>：往朋友的瓶子里放糖果，朋友会得到积分（每人每天 1 颗）。</> })}</p>
           <p class="small muted">{t('テスト版では、見本のともだちが 3 人います。')}</p>
         </div>
 
