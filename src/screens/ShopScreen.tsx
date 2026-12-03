@@ -8,6 +8,7 @@ import { StickerArt } from '../components/StickerArt';
 import { BOTTLES } from '../config/bottles';
 import { CATEGORIES, SHOP_ITEMS, type ShopCategory, type ShopItem } from '../config/shop';
 import { exchange, useAppState } from '../data/store';
+import { t } from '../i18n';
 
 export function ShopScreen() {
   const { points, stickers, owned } = useAppState();
@@ -15,7 +16,7 @@ export function ShopScreen() {
   const has = (i: ShopItem) => (i.category === 'sticker' ? stickers : owned).includes(i.id);
 
   const onExchange = (i: ShopItem) => {
-    if (!confirm(`「${i.name}」を ${i.price} ポイントと交換しますか？`)) return;
+    if (!confirm(t('「{name}」を {n} ポイントと交換しますか？', { name: i.name, n: i.price }))) return;
     exchange(i);
   };
 
@@ -23,10 +24,10 @@ export function ShopScreen() {
     <div class="screen">
       <div class="screen-inner items-screen">
         <div class="card points-card">
-          <span class="small">もっているポイント</span>
+          <span class="small">{t('もっているポイント')}</span>
           <span class="head points-num">{points}</span>
         </div>
-        <p class="small muted">ポイントは、お題に参加するともらえます。</p>
+        <p class="small muted">{t('ポイントは、お題に参加するともらえます。')}</p>
 
         <CategoryTabs value={cat} onChange={setCat} />
         <p class="small muted">{CATEGORIES.find((c) => c.id === cat)?.hint}</p>
@@ -45,7 +46,7 @@ export function ShopScreen() {
                 </div>
                 <p class="item-name">{i.name}</p>
                 {got ? (
-                  <span class="item-state"><Check size={14} strokeWidth={2.8} />交換ずみ</span>
+                  <span class="item-state"><Check size={14} strokeWidth={2.8} />{t('交換ずみ')}</span>
                 ) : (
                   <button class="btn item-btn" disabled={points < i.price} onClick={() => onExchange(i)}>
                     {i.price} pt

@@ -1,8 +1,9 @@
+import { t } from '../i18n';
 // あめ（ともだちの瓶に入れる／もらう）。メンフィス：黒い輪郭＋はっきりした色
 export const CANDIES: { id: string; name: string }[] = [
-  { id: 'pink', name: 'いちごあめ' },
-  { id: 'star', name: 'こんぺいとう' },
-  { id: 'pop', name: 'ぐるぐるあめ' },
+  { id: 'pink', name: t('いちごあめ') },
+  { id: 'star', name: t('こんぺいとう') },
+  { id: 'pop', name: t('ぐるぐるあめ') },
 ];
 
 export function CandyArt({ type }: { type: string }) {

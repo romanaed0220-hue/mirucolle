@@ -8,6 +8,7 @@ import { copyEntryToCollect } from '../data/store';
 import { ShapeSticker } from './ShapeSticker';
 import { StickerArt } from './StickerArt';
 import { Dots, Ring, Triangle } from './Deco';
+import { t } from '../i18n';
 
 type Props = { challenge: ThemeChallenge; entry: ChallengeEntry; onClose: () => void };
 
@@ -24,7 +25,7 @@ export function ChallengeDone({ challenge, entry, onClose }: Props) {
 
       <div class="cd-body">
         <span class="chip challenge-chip">{challenge.label}「{challenge.theme}」</span>
-        <h2 class="head cd-title">参加しました</h2>
+        <h2 class="head cd-title">{t('参加しました')}</h2>
 
         <div class="cd-work">
           <ShapeSticker shape={asShape} maxSide={150} uid="challenge-done" />
@@ -34,17 +35,17 @@ export function ChallengeDone({ challenge, entry, onClose }: Props) {
         <div class="card cd-reward">
           <div class="cd-sticker"><StickerArt id={challenge.reward.stickerId} /></div>
           <div>
-            <p class="cd-reward-title">{sticker?.name}のシールをもらいました</p>
-            <p class="small muted">ポイント +{challenge.reward.points}</p>
+            <p class="cd-reward-title">{t('{name}のシールをもらいました', { name: sticker?.name ?? '' })}</p>
+            <p class="small muted">{t('ポイント')} +{challenge.reward.points}</p>
           </div>
         </div>
       </div>
 
       <footer class="cd-foot">
         <button class="btn block" onClick={async () => { setCopied(true); await copyEntryToCollect(entry.challengeId); }} disabled={copied}>
-          {copied ? <><Check size={18} strokeWidth={2.6} />収集にも入れました</> : <><FlaskConical size={18} strokeWidth={2.4} />収集にも入れる</>}
+          {copied ? <><Check size={18} strokeWidth={2.6} />{t('収集にも入れました')}</> : <><FlaskConical size={18} strokeWidth={2.4} />{t('収集にも入れる')}</>}
         </button>
-        <button class="btn primary block" onClick={onClose}>とじる</button>
+        <button class="btn primary block" onClick={onClose}>{t('とじる')}</button>
       </footer>
     </div>
   );

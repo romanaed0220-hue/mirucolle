@@ -8,6 +8,7 @@ import { DEFAULT_NAMES, ITEM_CATEGORIES, SHOP_ITEMS, type ShopCategory } from '.
 import { stickerById } from '../config/stickers';
 import { equip, useAppState } from '../data/store';
 import { href } from '../router';
+import { t } from '../i18n';
 
 export function ItemsScreen() {
   const { stickers, owned, equipped } = useAppState();
@@ -41,18 +42,18 @@ export function ItemsScreen() {
                 <li class={`card item${using ? ' using' : ''}`}>
                   <div class="item-pic">{slot === 'theme' ? <ThemeSample id={id} /> : <CardSample id={id} />}</div>
                   <p class="item-name">{id ? SHOP_ITEMS.find((i) => i.id === id)?.name : DEFAULT_NAMES[slot]}</p>
-                  {using ? <span class="item-state on">使用中</span> : <button class="btn item-btn" onClick={() => equip(slot, id)}>使う</button>}
+                  {using ? <span class="item-state on">{t('使用中')}</span> : <button class="btn item-btn" onClick={() => equip(slot, id)}>{t('使う')}</button>}
                 </li>
               );
             })}
           </ul>
         )}
-        <a class="btn block items-shop" href={href('shop')}>交換所へ</a>
+        <a class="btn block items-shop" href={href('shop')}>{t('交換所へ')}</a>
       </div>
     </div>
   );
 }
 
 function Empty() {
-  return <p class="small muted items-empty">まだありません。お題に参加したり、交換所でポイントと交換したりすると、ここに入ります。</p>;
+  return <p class="small muted items-empty">{t('まだありません。お題に参加したり、交換所でポイントと交換したりすると、ここに入ります。')}</p>;
 }

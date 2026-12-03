@@ -6,7 +6,7 @@
  * 日付は端末のローカル日付で比べる（YYYY-MM-DD、両端を含む）。
  */
 import { APP_ENV, STORAGE_PREFIX } from './env';
-import { t } from '../i18n';
+import { L, t } from '../i18n';
 
 export type ThemeChallenge = {
   id: string;
@@ -53,7 +53,7 @@ export type PhotoChallenge = {
 export const PHOTO_CHALLENGES: PhotoChallenge[] = [
   { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のお題'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: 5 } },
   { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のお題'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: 5 } },
-  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: t('木のこぶ'), slug: 'kobu', start: '2026-11-01', reward: { points: 5 } },
+  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: L({ ja: '木のこぶ', zh: '脸' }), slug: 'kobu', start: '2026-11-01', reward: { points: 5 } },
 ];
 
 const today = (now = new Date()) => now.toLocaleDateString('sv-SE');

@@ -6,6 +6,7 @@
 import { BUNDLED_TRACES } from './feed';
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import type { Collection, Shape } from '../data/storage';
+import { t } from '../i18n';
 
 export const POLISH_POINTS = 2; // ともだちの瓶をみがくと（みがいた人が）もらえる
 export const CANDY_POINTS = 2; // あめをもらうと（もらった人が）もらえる
@@ -14,15 +15,15 @@ export type FriendJar = { theme: string; bottleId: string; jarShape: string; sha
 export type Friend = { id: string; name: string; color: string; jars: FriendJar[] };
 
 export const FRIENDS: Friend[] = [
-  { id: 'mio', name: 'みお', color: '#FF8FB1', jars: [
-    { theme: 'まいにちの顔', bottleId: 'soda', jarShape: 'pot', shapes: ['faucet', 'socket', 'egg', 'hanger'] },
-    { theme: 'そらのいきもの', bottleId: 'lilac', jarShape: 'maru', shapes: ['cloud-dolphin', 'cloud-shark', 'cirrus'] },
+  { id: 'mio', name: t('みお'), color: '#FF8FB1', jars: [
+    { theme: t('まいにちの顔'), bottleId: 'soda', jarShape: 'pot', shapes: ['faucet', 'socket', 'egg', 'hanger'] },
+    { theme: t('そらのいきもの'), bottleId: 'lilac', jarShape: 'maru', shapes: ['cloud-dolphin', 'cloud-shark', 'cirrus'] },
   ] },
-  { id: 'yu', name: 'ゆう', color: '#3DCCC7', jars: [
-    { theme: '木のなかま', bottleId: 'lemon', jarShape: 'flask', shapes: ['rings', 'bark-eye', 'rock-bear'] },
+  { id: 'yu', name: t('ゆう'), color: '#3DCCC7', jars: [
+    { theme: t('木のなかま'), bottleId: 'lemon', jarShape: 'flask', shapes: ['rings', 'bark-eye', 'rock-bear'] },
   ] },
-  { id: 'sora', name: 'そら', color: '#B79CFF', jars: [
-    { theme: 'ふしぎなもの', bottleId: 'peach', jarShape: 'vase', shapes: ['lorry', 'cloud-heart', 'foxglove'] },
+  { id: 'sora', name: t('そら'), color: '#B79CFF', jars: [
+    { theme: t('ふしぎなもの'), bottleId: 'peach', jarShape: 'vase', shapes: ['lorry', 'cloud-heart', 'foxglove'] },
   ] },
 ];
 
@@ -47,12 +48,12 @@ export function friendJar(f: Friend, i: number): { collection: Collection; shape
   const src: Record<string, string> = {};
   const shapes: Shape[] = [];
   for (const slug of jar.shapes) {
-    const t = BUNDLED_TRACES[slug]?.[0];
+    const tr = BUNDLED_TRACES[slug]?.[0];
     const p = SAMPLE_PHOTOS.find((x) => x.slug === slug);
-    if (!t || !p) continue;
+    if (!tr || !p) continue;
     const id = `${f.id}-${slug}`;
     src[id] = samplePhotoURL(slug);
-    shapes.push({ id, createdAt: '', name: t.name, photoId: '', aspect: p.aspect, outline: t.outline, details: t.details, outlinePen: t.outlinePen, detailPens: t.detailPens });
+    shapes.push({ id, createdAt: '', name: tr.name, photoId: '', aspect: p.aspect, outline: tr.outline, details: tr.details, outlinePen: tr.outlinePen, detailPens: tr.detailPens });
   }
   return { collection: { id: jarKey(f, i), createdAt: '', theme: jar.theme, shapeIds: shapes.map((s) => s.id), bottleId: jar.bottleId, jarShape: jar.jarShape }, shapes, src };
 }

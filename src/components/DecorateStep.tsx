@@ -77,7 +77,7 @@ export function DecorateStep(p: Props) {
             mine.length ? (
               <div class="deco-tray">
                 {mine.map((id) => (
-                  <button class="deco-item" aria-label={t('{name}を貼る', { name: t(stickerById(id)?.name ?? '') })} onClick={() => add(id)}><StickerArt id={id} /></button>
+                  <button class="deco-item" aria-label={t('{name}を貼る', { name: stickerById(id)?.name ?? '' })} onClick={() => add(id)}><StickerArt id={id} /></button>
                 ))}
               </div>
             ) : (

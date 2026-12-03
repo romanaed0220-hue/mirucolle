@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /*
  * 交換所（ポイントで交換できるもの）。docs/01-app-spec.md 5.2
  * もちものに出るのは シール・きせかえ・カード の 3 つだけ。
@@ -7,11 +8,11 @@
 export type ShopCategory = 'sticker' | 'theme' | 'card' | 'pen' | 'jar';
 
 export const CATEGORIES: { id: ShopCategory; label: string; hint: string }[] = [
-  { id: 'sticker', label: 'シール', hint: '投稿するとき、写真に貼れます' },
-  { id: 'theme', label: 'きせかえ', hint: 'アプリ全体の色が変わります' },
-  { id: 'card', label: 'カード', hint: 'つながりに投稿したときのカードの縁どり' },
-  { id: 'pen', label: 'ペン', hint: '交換すると、描く画面のペンに出てきます' },
-  { id: 'jar', label: '瓶', hint: 'コレクションをつくるとき、瓶の形を選べるようになります' },
+  { id: 'sticker', label: t('シール'), hint: t('投稿するとき、写真に貼れます') },
+  { id: 'theme', label: t('きせかえ'), hint: t('アプリ全体の色が変わります') },
+  { id: 'card', label: t('カード'), hint: t('つながりに投稿したときのカードの縁どり') },
+  { id: 'pen', label: t('ペン'), hint: t('交換すると、描く画面のペンに出てきます') },
+  { id: 'jar', label: t('瓶'), hint: t('コレクションをつくるとき、瓶の形を選べるようになります') },
 ];
 
 /** もちものに出す分類（ペン・瓶・チケットは使う場所に直接出る） */
@@ -20,31 +21,31 @@ export const ITEM_CATEGORIES = CATEGORIES.filter((c) => c.id !== 'pen' && c.id !
 export type ShopItem = { id: string; category: ShopCategory; name: string; price: number };
 
 export const SHOP_ITEMS: ShopItem[] = [
-  { id: 'hoshi', category: 'sticker', name: 'ほし', price: 5 },
-  { id: 'hana', category: 'sticker', name: 'はな', price: 5 },
-  { id: 'obake', category: 'sticker', name: 'おばけ', price: 8 },
-  { id: 'tasogare', category: 'theme', name: 'たそがれ', price: 15 },
-  { id: 'hatsuyuki', category: 'theme', name: 'はつゆき', price: 15 },
-  { id: 'shinya', category: 'theme', name: 'しんや', price: 20 },
-  { id: 'stripe', category: 'card', name: 'しましま', price: 10 },
-  { id: 'dots', category: 'card', name: 'みずたま', price: 10 },
-  { id: 'nami', category: 'card', name: 'なみなみ', price: 12 },
+  { id: 'hoshi', category: 'sticker', name: t('ほし'), price: 5 },
+  { id: 'hana', category: 'sticker', name: t('はな'), price: 5 },
+  { id: 'obake', category: 'sticker', name: t('おばけ'), price: 8 },
+  { id: 'tasogare', category: 'theme', name: t('たそがれ'), price: 15 },
+  { id: 'hatsuyuki', category: 'theme', name: t('はつゆき'), price: 15 },
+  { id: 'shinya', category: 'theme', name: t('しんや'), price: 20 },
+  { id: 'stripe', category: 'card', name: t('しましま'), price: 10 },
+  { id: 'dots', category: 'card', name: t('みずたま'), price: 10 },
+  { id: 'nami', category: 'card', name: t('なみなみ'), price: 12 },
   // ペンの質感（lib/pen.ts の PEN_KINDS と同じ id）
-  { id: 'neon', category: 'pen', name: 'ネオン', price: 12 },
-  { id: 'tenten', category: 'pen', name: 'てんてん', price: 8 },
-  { id: 'kurobuchi', category: 'pen', name: 'くろぶち', price: 8 },
+  { id: 'neon', category: 'pen', name: t('ネオン'), price: 12 },
+  { id: 'tenten', category: 'pen', name: t('てんてん'), price: 8 },
+  { id: 'kurobuchi', category: 'pen', name: t('くろぶち'), price: 8 },
   // 瓶の形（config/jars.ts と同じ id。つぼは最初から）
-  { id: 'maru', category: 'jar', name: 'まる', price: 10 },
-  { id: 'vase', category: 'jar', name: 'かびん', price: 12 },
-  { id: 'glass', category: 'jar', name: 'グラス', price: 10 },
-  { id: 'beaker', category: 'jar', name: 'ビーカー', price: 12 },
-  { id: 'flask', category: 'jar', name: 'フラスコ', price: 15 },
-  { id: 'tube', category: 'jar', name: 'しけんかん', price: 15 },
-  { id: 'star', category: 'jar', name: 'ほし', price: 20 },
-  { id: 'heart', category: 'jar', name: 'ハート', price: 20 },
+  { id: 'maru', category: 'jar', name: t('まる'), price: 10 },
+  { id: 'vase', category: 'jar', name: t('かびん'), price: 12 },
+  { id: 'glass', category: 'jar', name: t('グラス'), price: 10 },
+  { id: 'beaker', category: 'jar', name: t('ビーカー'), price: 12 },
+  { id: 'flask', category: 'jar', name: t('フラスコ'), price: 15 },
+  { id: 'tube', category: 'jar', name: t('しけんかん'), price: 15 },
+  { id: 'star', category: 'jar', name: t('ほし'), price: 20 },
+  { id: 'heart', category: 'jar', name: t('ハート'), price: 20 },
 ];
 
 /** きせかえ・カードの「いつもの」（最初から持っている） */
-export const DEFAULT_NAMES: Record<'theme' | 'card', string> = { theme: 'いつもの', card: 'いつもの' };
+export const DEFAULT_NAMES: Record<'theme' | 'card', string> = { theme: t('いつもの'), card: t('いつもの') };
 
 export const shopItemById = (id: string) => SHOP_ITEMS.find((i) => i.id === id);
