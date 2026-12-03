@@ -1,10 +1,12 @@
 // 形をタップしたときの詳細：元の写真の全体と、そのときなぞった輪郭・描き足した線。
-// 右上の「⋯」から、つながりへの投稿と外部への共有ができる。
+// 右上の「⋯」から、名前を変える・つながりへの投稿・外部への共有ができる（線は変えられない）。
 import { useEffect, useState } from 'preact/hooks';
-import { MoreHorizontal, Send, Share2, Undo2, X } from 'lucide-preact';
+import { MoreHorizontal, Pencil, Send, Share2, Undo2, X } from 'lucide-preact';
 import type { Shape } from '../data/storage';
 import { loadPhoto, usePhotoURL } from '../data/photos';
-import { setPosted } from '../data/store';
+import { renameShape, setPosted } from '../data/store';
+
+const NAME_MAX = 20;
 import { toSvgPath } from '../lib/path';
 import { makeShareImage, shareOrDownload } from '../lib/shareImage';
 import { PenPath } from './PenPath';
@@ -15,6 +17,7 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
   const [menu, setMenu] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
+  const [editing, setEditing] = useState<string | null>(null); // 名前を変えているあいだの入力
   const date = new Date(shape.createdAt).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
 
   // 共有画像はメニューを開いた時点で作っておく（iOS ではタップ直後でないと共有シートが開かないため）
@@ -35,6 +38,13 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
     setNote(posting ? 'つながりに投稿しました。' : '投稿を取り消しました。');
   };
 
+  const saveName = () => {
+    if (editing === null || !editing.trim()) return;
+    renameShape(shape.id, editing);
+    setEditing(null);
+    setNote('名前を変えました。');
+  };
+
   const share = async () => {
     if (!shareFile) return;
     setMenu(false);
@@ -51,17 +61,31 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
     <div class="overlay" role="dialog" aria-modal="true" aria-label={shape.name} onClick={onClose}>
       <div class="detail card" onClick={(e) => { e.stopPropagation(); if (menu) setMenu(false); }}>
         <header class="detail-head">
-          <div>
-            <h2 class="head detail-name">{shape.name}</h2>
-            <p class="small muted">{date}{shape.postedAt ? '・つながりに投稿中' : ''}</p>
-          </div>
-          <div class="detail-tools">
+          {editing !== null ? (
+            <form class="detail-rename" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
+              <input class="name-input" type="text" enterKeyHint="done" maxLength={NAME_MAX} aria-label="新しい名前" autoFocus
+                value={editing} onInput={(e) => setEditing((e.currentTarget as HTMLInputElement).value)} />
+              <div class="detail-rename-row">
+                <button type="button" class="btn" onClick={() => setEditing(null)}>やめる</button>
+                <button type="submit" class="btn primary" disabled={!editing.trim()}>保存する</button>
+              </div>
+            </form>
+          ) : (
+            <div>
+              <h2 class="head detail-name">{shape.name}</h2>
+              <p class="small muted">{date}{shape.postedAt ? '・つながりに投稿中' : ''}</p>
+            </div>
+          )}
+          {editing === null && <div class="detail-tools">
             <button class="icon-btn" aria-label="メニュー" aria-expanded={menu} onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}>
               <MoreHorizontal size={20} strokeWidth={2.4} />
             </button>
             <button class="icon-btn" aria-label="閉じる" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
             {menu && (
               <ul class="menu card" role="menu" onClick={(e) => e.stopPropagation()}>
+                <li><button role="menuitem" onClick={() => { setMenu(false); setNote(null); setEditing(shape.name); }}>
+                  <Pencil size={18} />名前を変える
+                </button></li>
                 <li><button role="menuitem" onClick={togglePost}>
                   {shape.postedAt ? <><Undo2 size={18} />投稿を取り消す</> : <><Send size={18} />つながりに投稿</>}
                 </button></li>
@@ -70,7 +94,7 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
                 </button></li>
               </ul>
             )}
-          </div>
+          </div>}
         </header>
         <div class="detail-photo" style={{ aspectRatio: `${shape.aspect}` }}>
           {url && <img decoding="async" src={url} alt="" />}

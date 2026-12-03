@@ -44,6 +44,13 @@ export function setMyTrace(postId: string, trace: MyTrace) {
   update({ ...state, myTraces: { ...state.myTraces, [postId]: trace } });
 }
 
+/** 形の名前を変える（線や写真は変えない） */
+export function renameShape(shapeId: string, name: string) {
+  const n = name.trim();
+  if (!n) return;
+  update({ ...state, shapes: state.shapes.map((s) => (s.id === shapeId ? { ...s, name: n } : s)) });
+}
+
 /** 形をつながりに投稿する／取り消す */
 export function setPosted(shapeId: string, posted: boolean) {
   update({
