@@ -698,3 +698,4 @@
 .about-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; }
 .about-dl dt { font-weight: 800; }
 .about-dl dd { margin: 0; }
+.onboard-kicker { align-self: flex-start; font-weight: 800; font-size: 14px; }

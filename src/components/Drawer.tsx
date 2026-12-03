@@ -20,13 +20,13 @@ export function Drawer({ onClose }: { onClose: () => void }) {
         <div class="card drawer-about">
           <p class="small">
             {L({
-              ja: <>身のまわりの「何かに見える」ものを撮って、指でなぞって集めるアプリです。<br />
-                つながりの「あなたには何に見えますか？」のカードは<span class="mark">先に描く、それから見る</span>：自分でなぞると、ほかの人の形が出てきます。</>,
-              zh: <>拍下身边“看起来像什么”的东西，用手指描出来、收集起来的 App。<br />
-                「交流」里的「你觉得它像什么？」卡片是<span class="mark">先画，再看</span>：自己描完，才会出现别人的形状。</>,
+              ja: <>身のまわりの「何かに見える」を撮って、なぞって集めるアプリです。<br />
+                「あなたには何に見えますか？」は、自分でなぞるとみんなの形が出てきます。</>,
+              zh: <>拍下身边“像什么”的东西，描出来收集的 App。<br />
+                「你觉得它像什么？」卡片自己描完后，才会显示大家的形状。</>,
             })}
           </p>
-          <p class="small muted">{t('データはこの端末の中だけに保存されます。')}</p>
+          <p class="small muted">{t('※データはこの端末の中だけに保存されます。')}</p>
         </div>
 
         <a class="card drawer-mine" href={href('shop')} aria-label={t('ポイント {n}。交換所をひらく', { n: points })}>

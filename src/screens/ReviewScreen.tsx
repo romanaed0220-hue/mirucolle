@@ -35,8 +35,8 @@ export function ReviewScreen() {
     <div class="screen">
       <div class="screen-inner review">
         <p class="small review-lead">{L({
-          ja: <><b>月間ピックアップ</b>：その月に、いちばん多くの人がなぞった写真です。うまさは関係ありません。つながりに虹色のふちで出てきます。</>,
-          zh: <><b>月度精选</b>：当月被最多人描过的照片。和画得好不好无关。会带着彩虹边框出现在「交流」里。</>,
+          ja: <><b>月間ピックアップ</b>：その月にいちばん多くの人がなぞった写真です。つながりに虹色のふちで登場します。</>,
+          zh: <><b>月度精选</b>：当月最多人描过的照片，会带着彩虹边框出现在「交流」里。</>,
         })}</p>
         {list.length === 0 && <p class="small muted">{t('まだありません。')}</p>}
         <ul class="review-list">
