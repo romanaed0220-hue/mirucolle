@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .nav a {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   min-width: 64px;
-  font-size: 11px; font-weight: 700;
+  font-size: 12px; font-weight: 700;
   color: var(--ink); text-decoration: none;
 }
 .nav a .nav-ic {
@@ -121,7 +121,7 @@ a.btn { text-decoration: none; color: var(--ink); }
   padding: 3px 10px;
   border: var(--border);
   border-radius: 999px;
-  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  font-size: 12px; font-weight: 800; letter-spacing: .04em;
   background: var(--tag);
   color: var(--c-ink);
 }
@@ -130,7 +130,7 @@ a.btn { text-decoration: none; color: var(--ink); }
 .head { font-family: var(--font-head); font-weight: 400; line-height: 1.4; }
 .mark { background: var(--highlight); color: var(--c-ink); padding: 0 3px; font-weight: 800; }
 .muted { color: var(--muted); }
-.small { font-size: 12px; line-height: 1.7; }
+.small { font-size: 13px; line-height: 1.7; }
 
 /* 背景の幾何学モチーフ */
 .deco { position: absolute; pointer-events: none; z-index: 0; }

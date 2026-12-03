@@ -14,7 +14,7 @@
   --c-teal: #3DCCC7;
   --c-lilac: #B79CFF;
   --c-blue: #3A6FF7;
-  --c-gray: #6B6B6B;
+  --c-gray: #5C5C5C; /* 白・クリーム地で読みやすい濃さ（コントラスト 6.5:1 前後） */
 
   /* semantic */
   --bg: var(--c-paper);

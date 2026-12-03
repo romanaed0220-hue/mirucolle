@@ -74,7 +74,7 @@
   padding: 6px 12px;
   border: var(--border); border-radius: 999px;
   background: var(--surface);
-  font-size: 12px; font-weight: 800;
+  font-size: 13px; font-weight: 800;
 }
 .way i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); flex: 0 0 auto; }
 .way.on { --face: var(--highlight); background: var(--highlight); box-shadow: var(--hard-sm); }
@@ -190,7 +190,7 @@
 .record-album { flex: 0 0 auto; }
 .record-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -8px; font-weight: 700; }
 .record-step { display: inline-flex; align-items: center; gap: 5px; }
-.record-step b { width: 20px; height: 20px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 11px; }
+.record-step b { width: 20px; height: 20px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 12px; }
 .record-arrow { color: var(--muted); }
 .record-note { margin-top: -8px; }
 .record-h { font-size: 16px; margin-top: 10px; margin-bottom: -6px; }
@@ -200,7 +200,7 @@
 .odai-card img { width: 64px; height: 64px; object-fit: cover; border: var(--border); border-radius: var(--r-sm); flex: 0 0 auto; }
 .odai-card-text { flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 .odai-card-text b { font-size: 18px; }
-.odai-card-chip { background: var(--tag); font-size: 10px; }
+.odai-card-chip { background: var(--tag); font-size: 11px; }
 
 /* これまでのお題：記録からは 1 行の入口だけ */
 .past-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
@@ -212,9 +212,9 @@
 .past-thumb { width: 100%; aspect-ratio: 1; border: var(--border); border-radius: var(--r-sm); overflow: hidden; display: grid; place-items: center; background: var(--challenge); margin-bottom: 4px; }
 .past-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .past-thumb svg { width: 80%; height: auto; }
-.past-label { color: var(--muted); font-size: 11px; }
+.past-label { color: var(--muted); font-size: 12px; }
 .past-theme-name { font-size: 15px; }
-.past-state { font-size: 11px; font-weight: 800; color: var(--muted); }
+.past-state { font-size: 12px; font-weight: 800; color: var(--muted); }
 .past-state.did { color: var(--ink); }
 
 /* これまでのお題を開いたところ */
@@ -242,7 +242,7 @@
 }
 .flow-head { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
 .flow-hint { flex: 0 0 auto; }
-.flow-steps { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 800; }
+.flow-steps { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 800; }
 .flow-steps li { padding: 3px 9px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); border-style: dashed; }
 .flow-steps li.done { color: var(--ink); border-style: solid; }
 .flow-steps li.on { --face: var(--accent); background: var(--accent); color: var(--on-accent); border-style: solid; box-shadow: var(--hard-sm); }
@@ -330,7 +330,7 @@
 .shelf-row::-webkit-scrollbar { display: none; }
 .shelf-bottle { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 56px; padding: 0; }
 .shelf-bottle:disabled { opacity: .5; }
-.shelf-label { font-size: 10px; font-weight: 800; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-label { font-size: 11px; font-weight: 800; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shelf-plus { position: relative; display: grid; place-items: center; }
 .shelf-plus svg:last-child { position: absolute; top: 26px; }
 .shelf-note { margin-top: 4px; }
@@ -352,7 +352,7 @@
 }
 .pick.on { --face: var(--highlight); background: var(--highlight); box-shadow: var(--hard-sm); }
 .pick .sticker { max-width: 100%; height: auto; }
-.pick-name { font-size: 11px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-name { font-size: 12px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-check {
   position: absolute; top: 6px; right: 6px;
   width: 22px; height: 22px; border-radius: 50%;
@@ -538,7 +538,7 @@
 .deco-tray::-webkit-scrollbar { display: none; }
 .deco-item { flex: 0 0 auto; width: 60px; height: 60px; padding: 6px; border: var(--border); border-radius: var(--r-sm); background: var(--surface); display: grid; place-items: center; }
 .deco-item svg { width: 100%; height: auto; display: block; }
-.deco-card { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 11px; font-weight: 800; }
+.deco-card { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 800; }
 .deco-card .mini-card { width: 40px; height: 52px; }
 .deco-card.on { --face: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: var(--hard-sm); }
 .deco-empty { padding: 8px 2px; }
@@ -567,7 +567,7 @@
 .maker-item { padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--hard-sm); }
 .maker-photo { position: relative; padding: 0; border: var(--border); border-radius: var(--r-sm); overflow: hidden; aspect-ratio: 1; background: var(--page-outside); }
 .maker-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.maker-kind { position: absolute; left: 6px; top: 6px; font-size: 10px; }
+.maker-kind { position: absolute; left: 6px; top: 6px; font-size: 11px; }
 .maker-pen { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; border: var(--border); background: var(--accent); display: grid; place-items: center; }
 .maker-what { font-weight: 800; font-size: 13px; }
 .maker-traces { list-style: none; display: flex; flex-direction: column; gap: 4px; }
@@ -603,7 +603,7 @@
 .celebrate-points b { font-size: 18px; }
 .btn.primary.celebrate-next { --face: var(--challenge); display: flex; align-items: center; gap: 10px; text-align: left; background: var(--challenge); }
 .celebrate-next > span:nth-child(2) { flex: 1; line-height: 1.3; }
-.celebrate-next small { font-size: 11px; }
+.celebrate-next small { font-size: 12px; }
 .celebrate-next-art { width: 44px; flex: 0 0 auto; }
 .celebrate-next-art svg { width: 100%; height: auto; display: block; }
 .btn-text { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; padding: 6px 12px; text-decoration: underline; }
@@ -628,7 +628,7 @@
 .friend-main { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .friend-shelf { display: flex; gap: 6px; }
 .friend-shelf .bottle { height: 34px; } /* 幅は瓶の形の縦横比にまかせる（幅を決めるとつぶれる） */
-.friend-dusty { background: var(--page-outside); font-size: 10px; }
+.friend-dusty { background: var(--page-outside); font-size: 11px; }
 .friend-name { font-size: 18px; }
 .friend-jars { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding-top: 8px; }
 .friend-jar { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 10px; color: var(--ink); font: inherit; box-shadow: var(--hard-sm); }
@@ -654,7 +654,7 @@
 .past-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .past-grid .past-card { flex: none; width: 100%; padding: 6px; }
 .past-grid .past-theme-name { font-size: 13px; }
-.past-grid .past-state { font-size: 10px; }
+.past-grid .past-state { font-size: 11px; }
 
 /* ---------- ピカッ（みがき終わり・あめを受け取ったとき） ---------- */
 .bling { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
@@ -690,5 +690,5 @@
 .hint-chips::-webkit-scrollbar { display: none; }
 .hint-chip { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; }
 .hint-chip.on { background: var(--accent); color: var(--on-accent); }
-.hint-note { font-size: 11px; }
+.hint-note { font-size: 12px; }
 .link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
