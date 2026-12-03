@@ -31,7 +31,7 @@
 
 /* ---------- つながり（重なったカード） ---------- */
 .connect-screen { overflow: hidden; }
-.stack { position: relative; flex: 1; min-height: 0; margin: 4px 22px 26px 16px; touch-action: none; }
+.stack { position: relative; flex: 1; min-height: 0; max-height: 600px; margin: 14px 38px 40px 30px; touch-action: none; }
 .stack-card {
   position: absolute; inset: 0;
   display: flex;
@@ -87,19 +87,30 @@
 .pick-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 4px; background: var(--surface); }
 .way-mine { background: var(--accent); }
 .stack-card[data-depth="0"] .is-pick {
-  border-width: 0; padding: 7px;
+  border-width: 0; padding: 11px;
   background: conic-gradient(from var(--pick-turn),
     var(--rainbow-1) 0 60deg, var(--rainbow-2) 60deg 120deg, var(--rainbow-3) 120deg 180deg,
     var(--rainbow-4) 180deg 240deg, var(--rainbow-5) 240deg 300deg, var(--rainbow-6) 300deg 360deg);
-  outline: var(--border); outline-offset: 0;
-  animation: pick-pop .55s cubic-bezier(.3, 1.5, .5, 1) both, pick-spin 6s linear infinite;
+  outline: 3px solid var(--line); outline-offset: 0;
+  animation: pick-pop .5s cubic-bezier(.3, 1.6, .5, 1) both, pick-spin 2.6s linear infinite;
 }
 .stack-card[data-depth="0"] .is-pick > .feed-stage { border: var(--border); border-radius: 10px 10px 0 0; }
 .stack-card[data-depth="0"] .is-pick > .feed-body { background: var(--surface); border: var(--border); border-top: 0; border-radius: 0 0 10px 10px; }
-.stack-card[data-depth="0"] .is-pick > .pick-tag { display: inline-flex; top: 18px; left: 18px; animation: pop-in .4s .25s both; }
-@keyframes pick-pop { 0% { transform: scale(.86) rotate(-3deg); } 60% { transform: scale(1.04) rotate(1deg); } 100% { transform: none; } }
+.stack-card[data-depth="0"] .is-pick > .pick-tag { display: inline-flex; top: 22px; left: 22px; animation: pop-in .35s .1s both; }
+@keyframes pick-pop { 0% { transform: scale(.9) rotate(-3deg); } 45% { transform: scale(1.12) rotate(1.5deg); } 70% { transform: scale(.98); } 100% { transform: none; } }
 @keyframes pick-spin { to { --pick-turn: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .stack-card[data-depth="0"] .is-pick { animation: none; } }
+.pick-burst { position: absolute; left: 50%; top: 45%; width: 0; height: 0; z-index: 3; pointer-events: none; display: none; }
+.stack-card[data-depth="0"] > .pick-burst { display: block; }
+.pb { position: absolute; left: -5px; top: -8px; display: block; opacity: 0; animation: pick-burst 1.3s cubic-bezier(.15, .7, .3, 1) both; }
+.pb-0 { width: 9px; height: 16px; border: 1.5px solid var(--c-ink); }
+.pb-1 { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--c-ink); }
+.pb-2 { width: 10px; height: 28px; border-left: 3px solid currentColor; border-radius: 50%; }
+@keyframes pick-burst {
+  0% { transform: translate(0, 0) scale(.4) rotate(0); opacity: 1; }
+  60% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 120px)) scale(1) rotate(calc(var(--rot) * 1.4)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .stack-card[data-depth="0"] .is-pick { animation: none; } .pick-burst { display: none; } }
 
 /* 月のふりかえり */
 .review-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }

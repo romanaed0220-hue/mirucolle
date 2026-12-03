@@ -29,6 +29,8 @@ export function CardStack<T>({ items, index, keyOf, render, onIndex, end }: Prop
     flying.current = true;
     el.style.transition = `transform ${FLY_MS}ms ease-in`;
     el.style.transform = `translate(${dir * 130}%, 40px) rotate(${dir * 18}deg)`;
+    // 下のカードは、飛びはじめた時点で「いちばん上」の見た目にする（ピックアップの演出が遅れないように）
+    (el.previousElementSibling as HTMLElement | null)?.setAttribute('data-depth', '0');
     window.setTimeout(() => {
       flying.current = false;
       onIndex(indexRef.current + 1);

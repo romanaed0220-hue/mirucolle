@@ -4,7 +4,7 @@
  * - ask / odai：「先に描く、それから見る」。描くまでは写真と問いかけだけ、描いたらほかの人の見え方がひらく
  * 数字（何人が描いたか等）はどこにも出さない。
  */
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { Lock, Pencil, Sparkles } from 'lucide-preact';
 import type { FeedItem, PickItem, SampleTrace } from '../config/feed';
 import type { MyTrace, Point } from '../data/storage';
@@ -59,12 +59,38 @@ export function FeedCard(props: Props) {
  * 月間ピックアップ：さいしょはその写真のさいしょの見え方だけ。ひらくと、その月にみんながなぞった見え方が全部重なる。
  * 虹の縁とポップは、めくっていちばん上に来たときだけ（CSS：.stack-card[data-depth="0"]）。数字は出さない
  */
+const BURST = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'];
+
+/** ピックアップがいちばん上に来た瞬間に、カードのまわりへ紙ふぶきがはじける（CSS で data-depth=0 のときだけ表示＝そのとき再生） */
+function PickBurst() {
+  const pieces = useMemo(() => Array.from({ length: 40 }, (_, i) => {
+    const a = (i / 40) * Math.PI * 2 + Math.random() * 0.3;
+    const r = 150 + Math.random() * 130;
+    return {
+      dx: Math.cos(a) * r, dy: Math.sin(a) * r * 1.3 - 40,
+      rot: Math.random() * 720 - 360, delay: Math.random() * 0.08,
+      color: BURST[i % BURST.length], kind: i % 3,
+    };
+  }), []);
+  return (
+    <div class="pick-burst" aria-hidden="true">
+      {pieces.map((p) => (
+        <i class={`pb pb-${p.kind}`} style={{
+          background: p.kind === 2 ? 'none' : p.color, color: p.color, animationDelay: `${p.delay}s`,
+          '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--rot': `${p.rot}deg`,
+        }} />
+      ))}
+    </div>
+  );
+}
+
 function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
   const [open, setOpen] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const [first, ...rest] = item.traces;
   const fade = (id: string) => focus !== null && focus !== id;
   return (
+    <>
     <article class={`card feed-card is-pick${open ? ' is-revealed' : ''}`}>
       <Photo item={item}>{overlay(item.aspect, open ? (
         <>
@@ -116,6 +142,8 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
         )}
       </div>
     </article>
+    <PickBurst />
+    </>
   );
 }
 
