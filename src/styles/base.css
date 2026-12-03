@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--ink);
   box-shadow: var(--hard-sm);
 }
-.icon-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.icon-btn:active { transform: var(--press); box-shadow: none; }
 
 .screen {
   flex: 1;
@@ -100,8 +100,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--surface);
   color: var(--ink);
 }
-.btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--hard-sm); }
-.btn.primary:active { transform: translate(3px, 3px); box-shadow: none; }
+.btn { box-shadow: var(--hard-sm); }
+.btn:active:not(:disabled) { transform: var(--press); box-shadow: none; }
+.btn.primary { --face: var(--accent); background: var(--accent); color: var(--on-accent); }
+.btn:disabled { box-shadow: none; }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.block { width: 100%; }
 a.btn { text-decoration: none; color: var(--ink); }

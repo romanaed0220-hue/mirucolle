@@ -51,8 +51,7 @@
   /* shape */
   --border-w: 2px;
   --border: var(--border-w) solid var(--line);
-  --hard: 4px 4px 0 var(--line);
-  --hard-sm: 3px 3px 0 var(--line);
+  /* --hard / --hard-sm は下の * で「側面の押し出し」として定義する（2.5D・仕様 7.4 の B） */
   --r-sm: 10px;
   --r-md: 14px;
   --r-lg: 18px;
@@ -67,6 +66,19 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+
+/*
+ * 2.5D（仕様 7.4 の B）：正面はそのまま、右下に「同じ色の濃いめ」の側面を押し出し、いちばん外に黒い縁。
+ * 側面の色は要素ごとの --face（正面の色）から作るので、* に置いて要素ごとに計算させる。
+ * 正面が白でない部品は、その部品で --face を指定する（例：.btn.primary は --accent）。
+ */
+* {
+  --face: var(--surface);
+  --side: color-mix(in srgb, var(--face) 84%, #000);
+  --hard: 1px 1px 0 var(--side), 2px 2px 0 var(--side), 3px 3px 0 var(--side), 4px 4px 0 var(--side), 5px 5px 0 var(--line), 6px 6px 0 var(--line);
+  --hard-sm: 1px 1px 0 var(--side), 2px 2px 0 var(--side), 3px 3px 0 var(--side), 4px 4px 0 var(--line), 5px 5px 0 var(--line);
+  --press: translate(4px, 4px);
+}
 
 /* ---------- きせかえ（交換所で交換するテーマ。config/shop.ts の id） ---------- */
 /* たそがれ：夕方のオレンジと紫 */

@@ -77,7 +77,7 @@
   font-size: 12px; font-weight: 800;
 }
 .way i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); flex: 0 0 auto; }
-.way.on { background: var(--highlight); box-shadow: var(--hard-sm); }
+.way.on { --face: var(--highlight); background: var(--highlight); box-shadow: var(--hard-sm); }
 .is-revealed .ways { animation: reveal .3s ease-out both; }
 @keyframes reveal { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -196,7 +196,7 @@
 /* これまでのお題を開いたところ */
 .past-chip { background: var(--tag); }
 .past-stage { flex: 1; min-height: 0; display: grid; place-items: center; }
-.past-photo { position: relative; border: var(--border); border-radius: var(--r-md); overflow: hidden; box-shadow: var(--hard); background: var(--page-outside); }
+.past-photo { --face: var(--page-outside); position: relative; border: var(--border); border-radius: var(--r-md); overflow: hidden; box-shadow: var(--hard); background: var(--page-outside); }
 .past-photo > img, .past-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .past-foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
 .past-foot .ways { margin-top: 0; max-height: 96px; overflow-y: auto; }
@@ -221,7 +221,7 @@
 .flow-steps { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 800; }
 .flow-steps li { padding: 3px 9px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); border-style: dashed; }
 .flow-steps li.done { color: var(--ink); border-style: solid; }
-.flow-steps li.on { background: var(--accent); color: var(--on-accent); border-style: solid; box-shadow: var(--hard-sm); }
+.flow-steps li.on { --face: var(--accent); background: var(--accent); color: var(--on-accent); border-style: solid; box-shadow: var(--hard-sm); }
 .flow-hint { font-weight: 700; min-height: 1.7em; }
 .flow-foot { display: flex; gap: 10px; flex: 0 0 auto; position: relative; z-index: 2; }
 .flow-foot > .btn { flex: 1; }
@@ -326,7 +326,7 @@
   background: var(--surface);
   min-height: 120px;
 }
-.pick.on { background: var(--highlight); box-shadow: var(--hard-sm); }
+.pick.on { --face: var(--highlight); background: var(--highlight); box-shadow: var(--hard-sm); }
 .pick .sticker { max-width: 100%; height: auto; }
 .pick-name { font-size: 11px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-check {
@@ -343,7 +343,7 @@
   border: var(--border); border-radius: var(--r-md); background: var(--surface);
   font-weight: 800;
 }
-.bottle-choice.on { background: var(--highlight); box-shadow: var(--hard-sm); }
+.bottle-choice.on { --face: var(--highlight); background: var(--highlight); box-shadow: var(--hard-sm); }
 .bottle-choice:disabled { border-style: dashed; color: var(--muted); }
 .jar-pick-label { font-weight: 800; font-size: 13px; }
 .jar-pick-row { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
@@ -395,8 +395,9 @@
 .challenge-card {
   position: relative;
   padding: 16px 16px 14px;
+  --face: var(--challenge);
   background: var(--challenge);
-  box-shadow: 5px 5px 0 var(--c-ink);
+  box-shadow: var(--hard);
   overflow: hidden;
 }
 .challenge-card .challenge-chip { background: var(--challenge-sub); }
@@ -421,12 +422,12 @@
 .cd-foot { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; position: relative; }
 @keyframes cd-pop { from { transform: scale(.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
-.drawer-mine { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: inherit; text-decoration: none; box-shadow: var(--hard-sm); background: var(--accent); color: var(--on-accent); }
+.drawer-mine { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: inherit; text-decoration: none; --face: var(--accent); box-shadow: var(--hard-sm); background: var(--accent); color: var(--on-accent); }
 .drawer-mine .mine-go { margin-left: auto; display: inline-flex; align-items: center; font-weight: 800; }
 
 /* ---------- 交換所・もちもの ---------- */
 .items-screen { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; padding-bottom: 24px; }
-.points-card { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; background: var(--accent); color: var(--on-accent); box-shadow: var(--hard); }
+.points-card { --face: var(--accent); display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; background: var(--accent); color: var(--on-accent); box-shadow: var(--hard); }
 .points-num { font-size: 30px; }
 .cat-tabs { display: flex; gap: 8px; margin-top: 6px; }
 .cat-tabs button {
@@ -435,7 +436,7 @@
   background: var(--surface); color: var(--ink);
   font: inherit; font-weight: 800; font-size: 14px;
 }
-.cat-tabs button.on { background: var(--ink); color: var(--bg); box-shadow: var(--hard-sm); }
+.cat-tabs button.on { --face: var(--ink); background: var(--ink); color: var(--bg); box-shadow: var(--hard-sm); }
 .item-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
 .item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; box-shadow: var(--hard-sm); }
 .item.using { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -488,10 +489,10 @@
 .pen-width .pw-S { width: 5px; height: 5px; }
 .pen-width .pw-M { width: 9px; height: 9px; }
 .pen-width .pw-L { width: 15px; height: 15px; }
-.pen-width.on { background: var(--accent); box-shadow: var(--hard-sm); }
+.pen-width.on { --face: var(--accent); background: var(--accent); box-shadow: var(--hard-sm); }
 .pen-width.on i { background: var(--on-accent); }
 .pen-kind { flex: 0 0 auto; padding: 5px 12px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap; }
-.pen-kind.on { background: var(--accent); color: var(--on-accent); box-shadow: var(--hard-sm); }
+.pen-kind.on { --face: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: var(--hard-sm); }
 .pen-sample { width: 84px; height: auto; display: block; }
 
 /* ---------- シール（写真の上）・かざる ---------- */
@@ -515,7 +516,7 @@
 .deco-item svg { width: 100%; height: auto; display: block; }
 .deco-card { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 11px; font-weight: 800; }
 .deco-card .mini-card { width: 40px; height: 52px; }
-.deco-card.on { background: var(--accent); color: var(--on-accent); box-shadow: var(--hard-sm); }
+.deco-card.on { --face: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: var(--hard-sm); }
 .deco-empty { padding: 8px 2px; }
 .deco-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 .deco-tools-name { font-weight: 800; margin-right: auto; }
@@ -566,7 +567,7 @@
   position: relative; width: min(340px, 100%);
   padding: 22px 18px 14px;
   display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
-  box-shadow: 6px 6px 0 var(--line);
+  box-shadow: var(--hard);
   animation: celebrate-in .45s cubic-bezier(.3,1.5,.5,1) both;
 }
 @keyframes celebrate-in { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -576,7 +577,7 @@
 .celebrate-work { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .celebrate-name { font-size: 16px; }
 .celebrate-points b { font-size: 18px; }
-.btn.primary.celebrate-next { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--challenge); }
+.btn.primary.celebrate-next { --face: var(--challenge); display: flex; align-items: center; gap: 10px; text-align: left; background: var(--challenge); }
 .celebrate-next > span:nth-child(2) { flex: 1; line-height: 1.3; }
 .celebrate-next small { font-size: 11px; }
 .celebrate-next-art { width: 44px; flex: 0 0 auto; }
@@ -622,7 +623,7 @@
 .sec-head .record-h { margin: 0; }
 .sec-head .btn-text { padding: 2px 0; }
 .news-all { overflow-y: auto; padding-bottom: 8px; }
-.past-more { justify-content: center; align-items: center; text-align: center; gap: 6px; background: var(--accent); }
+.past-more { --face: var(--accent); justify-content: center; align-items: center; text-align: center; gap: 6px; background: var(--accent); }
 .past-list .cat-tabs { flex: 0 0 auto; margin-top: 0; }
 .past-list-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 4px 2px 12px; }
 .past-year { font-size: 16px; margin-bottom: 8px; }
@@ -646,7 +647,7 @@
 .bottle-candy.collecting > svg { animation: candy-out .7s ease-in both; }
 @keyframes candy-out { 0% { transform: scale(1); } 30% { transform: scale(1.4); } 100% { transform: translateY(-260px) scale(.6); opacity: 0; } }
 .news-item { cursor: pointer; }
-.news-item.waiting { background: var(--accent); }
+.news-item.waiting { --face: var(--accent); background: var(--accent); }
 .news-item.waiting b { white-space: nowrap; }
 
 /* 記録：今日のヒント（天気・時間帯） */

@@ -54,7 +54,7 @@ export function Onboarding() {
       <Dots x="70%" y="17%" cols={4} rows={3} />
       <button class="onboard-skip small" onClick={done}>スキップ</button>
       <div class="onboard-body" key={page}>
-        <span class="onboard-icon" style={{ background: p.color }}><p.Icon size={44} strokeWidth={2.2} /></span>
+        <span class="onboard-icon" style={{ background: p.color, '--face': p.color }}><p.Icon size={44} strokeWidth={2.2} /></span>
         <h2 class="head onboard-title">{p.title}</h2>
         <p class="onboard-text">{p.body}</p>
       </div>
