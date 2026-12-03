@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 
 // ハッシュルーティング：GitHub Pages のサブパスでもリロードで 404 にならない
-export type Route = 'record' | 'collect' | 'connect' | 'shop' | 'items' | 'about' | 'maker' | 'friends';
+export type Route = 'record' | 'collect' | 'connect' | 'shop' | 'items' | 'about' | 'maker' | 'friends' | 'review';
 
-const ROUTES: Route[] = ['record', 'collect', 'connect', 'shop', 'items', 'about', 'maker', 'friends'];
+const ROUTES: Route[] = ['record', 'collect', 'connect', 'shop', 'items', 'about', 'maker', 'friends', 'review'];
 export const DEFAULT_ROUTE: Route = 'record';
 
 function parse(hash: string): Route {
