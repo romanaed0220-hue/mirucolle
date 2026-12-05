@@ -1,8 +1,9 @@
-// なぞった輪郭で写真を切り抜いた「形」。背景も枠もなく、黒の輪郭線と色のずらし影だけ。
+// なぞった輪郭で写真を切り抜いた「形」。背景も枠もなく、輪郭線（描いたときのペン＋細い黒ふち）と色のずらし影だけ。
 import type { Shape } from '../data/storage';
 import { usePhotoURL } from '../data/photos';
 import { bounds, toSvgPath } from '../lib/path';
 import { PenPath } from './PenPath';
+import { PEN_WIDTHS } from '../lib/pen';
 
 const SHADOWS = ['var(--deco-1)', 'var(--deco-2)', 'var(--deco-3)', 'var(--deco-4)', 'var(--deco-5)'];
 
@@ -30,6 +31,9 @@ export function ShapeSticker({ shape, maxSide, uid, src }: { shape: Shape; maxSi
   const shadow = SHADOWS[hashOf(shape.id) % SHADOWS.length];
   const scale = maxSide / Math.max(box.w, box.h);
   const off = box.unit * 0.045;
+  // 黒いふつうのペンなら、今までどおり黒い線 1 本
+  const pen = shape.outlinePen && (shape.outlinePen.c !== 'ink' || shape.outlinePen.k) ? shape.outlinePen : undefined;
+  const penW = pen ? 2.6 * (PEN_WIDTHS.find((x) => x.id === pen.w)?.scale ?? 1) * (pen.k === 'tenten' ? 1.5 : 1) : 0;
 
   return (
     <svg
@@ -48,8 +52,10 @@ export function ShapeSticker({ shape, maxSide, uid, src }: { shape: Shape; maxSi
         <rect x="0" y="0" width={shape.aspect} height="1" fill="var(--surface)" />
         {url && <image href={url} x="0" y="0" width={shape.aspect} height="1" preserveAspectRatio="none" />}
       </g>
-      <path d={outline} fill="none" stroke="var(--c-ink)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
-      {/* 形の縁はシールの黒い線のまま。描き足した線だけ、描いたときのペンで */}
+      {/* 形の縁：外側に細い黒のふち（メンフィスの輪郭）、その内側を描いたときのペンで。黒いペンなら今までと同じ */}
+      <path d={outline} fill="none" stroke="var(--c-ink)" stroke-width={pen ? penW + 2.4 : 2.5} stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      {pen && <PenPath d={outline} pen={pen} base={2.6} halo={0} />}
+      {/* 描き足した線も、描いたときのペンで */}
       {shape.details.map((d, i) => (
         <PenPath d={toSvgPath(d, shape.aspect, 1, false)} pen={shape.detailPens?.[i]} base={3.4} halo={0} />
       ))}
