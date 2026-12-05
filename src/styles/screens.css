@@ -774,3 +774,21 @@
 @keyframes os-twinkle { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 .celebrate-first { background: var(--c-yellow); border: var(--border); border-radius: var(--r-md); padding: 8px 12px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
 .celebrate-first p { margin: 0; }
+
+/* アンケート（SurveyScreen.tsx） */
+.survey { display: flex; flex-direction: column; gap: 12px; }
+.survey-q { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.survey-qt { margin: 0; font-weight: 800; line-height: 1.6; }
+.survey-qt small { font-weight: 700; margin-left: 4px; }
+.survey-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.survey-opt { cursor: pointer; background: var(--surface); padding: 7px 12px; font-size: 13px; }
+.survey-opt.on { background: var(--c-yellow); box-shadow: var(--hard-sm); }
+.survey-scale-btns { display: flex; justify-content: space-between; gap: 6px; }
+.survey-dot { flex: 1; height: 42px; border: var(--border); border-radius: 12px; background: var(--surface); font-weight: 800; font-size: 16px; }
+.survey-dot.on { background: var(--c-teal); box-shadow: var(--hard-sm); }
+.survey-scale-ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; }
+.survey-text { resize: vertical; min-height: 72px; font: inherit; }
+.survey-need, .survey-err { text-align: center; }
+.survey-err { color: #D93A2B; font-weight: 700; }
+.survey-done { align-items: center; text-align: center; padding-top: 40px; }
+.survey-done-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--c-teal); border: var(--border); box-shadow: var(--hard-sm); }

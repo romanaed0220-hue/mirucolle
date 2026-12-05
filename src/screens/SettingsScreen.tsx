@@ -1,9 +1,11 @@
 // 設定：使い方をもう一度・今日のヒントと現在地・使用記録の書き出し・アンケート・データを全部消す
 import { useState } from 'preact/hooks';
-import { BookOpen, ClipboardList, Download, ExternalLink, Languages, Lightbulb, MapPinOff, Trash2 } from 'lucide-preact';
+import { BookOpen, ClipboardList, Download, ChevronRight, Languages, Lightbulb, MapPinOff, Trash2 } from 'lucide-preact';
 import { openOnboarding } from '../components/Onboarding';
 import { STORAGE_PREFIX } from '../config/env';
-import { SURVEY_URL } from '../config/survey';
+import { surveyDoneAt } from '../config/survey';
+import { href } from '../router';
+import { isConnected } from '../data/remote';
 import { usageLogFile } from '../data/exportLog';
 import { clearPhotos } from '../data/photos';
 import { useAppState } from '../data/store';
@@ -12,7 +14,8 @@ import { isHintOff, loadPref, setHintOff, stopUsingLocation } from '../lib/weath
 import { deviceLang, loadLangPref, setLangPref, t, type LangPref } from '../i18n';
 
 /** 開発用の「サンプルを描く」帳面は残す（テスターの端末にはない） */
-const KEEP = new Set([`${STORAGE_PREFIX}:sample-maker`]);
+// テスト用サーバーの鍵と端末 ID も残す（消すと、送った投稿を自分で消せなくなる）
+const KEEP = new Set([`${STORAGE_PREFIX}:sample-maker`, `${STORAGE_PREFIX}:server-key`, `${STORAGE_PREFIX}:device`]);
 
 async function eraseAll() {
   const keys: string[] = [];
@@ -89,13 +92,10 @@ export function SettingsScreen() {
             <Download size={20} /><span>{t('使用記録を書き出す')}</span>
           </button>
           <p class="small muted set-note">{t('開いた日時や使った時間、見たカード、描いた回数、お題への参加などを JSON ファイルにします。写真やなぞった線は入りません。')}</p>
-          {SURVEY_URL ? (
-            <a class="set-row" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">
-              <ClipboardList size={20} /><span>{t('アンケートに答える')}</span><ExternalLink size={16} class="go" />
-            </a>
-          ) : (
-            <div class="set-row is-off"><ClipboardList size={20} /><span>{t('アンケート')}</span><span class="chip soon">{t('準備中')}</span></div>
-          )}
+          <a class="set-row" href={href('survey')}>
+            <ClipboardList size={20} /><span>{t('アンケートに答える')}</span>
+            {surveyDoneAt() ? <span class="chip soon">{t('送信ずみ')}</span> : <ChevronRight size={18} class="go" />}
+          </a>
         </section>
 
         <h2 class="head set-h">{t('データ')}</h2>
@@ -103,7 +103,7 @@ export function SettingsScreen() {
           <button class="set-row danger" onClick={erase}>
             <Trash2 size={20} /><span>{t('データを全部消す')}</span>
           </button>
-          <p class="small muted set-note">{t('データはこの端末の中だけにあります。消すと元にもどせません。')}</p>
+          <p class="small muted set-note">{isConnected() ? t('データはこの端末の中にあります。消すと元にもどせません。（つながりに出した形と、ほかの人の写真に描いた形は、テスト用のサーバーにも残ります）') : t('データはこの端末の中だけにあります。消すと元にもどせません。')}</p>
         </section>
 
         {note && <p class="small set-toast" role="status">{note}</p>}

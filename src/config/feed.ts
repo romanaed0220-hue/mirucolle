@@ -16,7 +16,8 @@ import type { PenStyle } from '../lib/pen';
 
 export type SampleTrace = { id: string; name: string; outline: Point[]; details: Point[][]; outlinePen?: PenStyle; detailPens?: PenStyle[] };
 
-type Base = { id: string; photo: string; aspect: number };
+/** photoKey：テスト用サーバーで、この写真に描いた形をまとめる名前（sample:<slug> か post:<id>）。描けないカードにはない */
+type Base = { id: string; photo: string; aspect: number; photoKey?: string };
 export type ViewItem = Base & {
   kind: 'view';
   trace: SampleTrace;
@@ -38,6 +39,47 @@ import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import { currentPhotoChallenge } from './challenges';
 import bundled from './sampleTraces.json';
 import { t } from '../i18n';
+import type { RemoteFeed, RemoteTrace } from '../data/remote';
+
+/** 何枚ごとに、テスターの投稿を「先に描く」カードにするか（仕様 7.3） */
+const REMOTE_ASK_EVERY = 3;
+
+const fromRemote = (id: string, tr: RemoteTrace): SampleTrace => ({ id: `r-${id}`, ...tr });
+
+/** サーバーで受け取った、公式の写真（見本・おとしもの）にほかのテスターが描いた形。自分の分は入れない */
+export function remoteBook(feed: RemoteFeed | null): TraceBook {
+  const book: TraceBook = {};
+  if (!feed) return book;
+  for (const [key, rows] of Object.entries(feed.traces)) {
+    if (!key.startsWith('sample:')) continue;
+    book[key.slice(7)] = rows.filter((r) => !r.mine).map((r) => fromRemote(r.id, r.trace));
+  }
+  return book;
+}
+
+/** 2 つの帳面を合わせる */
+export const mergeBooks = (a: TraceBook, b: TraceBook): TraceBook => {
+  const out: TraceBook = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = [...(out[k] ?? []), ...v];
+  return out;
+};
+
+/**
+ * ほかのテスターの投稿（新しい順）。REMOTE_ASK_EVERY 枚に 1 枚は「先に描く」カード：
+ * 描くと、投稿した人の形と、ほかの人がその写真に描いた形がひらく。ほかは見るだけ。自分の投稿は入れない（別に出す）
+ */
+export function remoteItems(feed: RemoteFeed | null): FeedItem[] {
+  if (!feed) return [];
+  return feed.posts.filter((p) => !p.mine).map((p, i) => {
+    const base = { photo: p.photoUrl, aspect: p.aspect, photoKey: `post:${p.id}` };
+    const own = fromRemote(p.id, p.trace);
+    if (i % REMOTE_ASK_EVERY === REMOTE_ASK_EVERY - 1) {
+      const others = (feed.traces[`post:${p.id}`] ?? []).filter((r) => !r.mine).map((r) => fromRemote(r.id, r.trace));
+      return { ...base, id: `pa-${p.id}`, kind: 'ask', traces: [own, ...others] } as FeedItem;
+    }
+    return { ...base, id: `pv-${p.id}`, kind: 'view', trace: own, stickers: p.stickers, card: p.card } as FeedItem;
+  });
+}
 
 /** 写真の slug → 見え方。sampleTraces.json（書き出したものを入れる）＋ 開発版でその場で描いたもの */
 export type TraceBook = Record<string, SampleTrace[]>;
@@ -66,7 +108,7 @@ export function buildFeed(extra: TraceBook = {}): FeedItem[] {
     const base = { photo: samplePhotoURL(p.slug), aspect: p.aspect };
     const traces = tracesOf(p.slug);
     if (p.kind === 'odai') continue; // A お題の写真は下で、いまのお題だけ先頭に
-    if (p.kind === 'ask') asks.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces });
+    if (p.kind === 'ask') asks.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces, photoKey: `sample:${p.slug}` });
     else traces.forEach((t, i) => (i === 0 ? views : later).push({ ...base, id: `v-${p.slug}-${t.id}`, kind: 'view', trace: t }));
   }
   // 見るだけ ASK_EVERY 枚ごとに、先に描くを 1 枚
@@ -75,7 +117,7 @@ export function buildFeed(extra: TraceBook = {}): FeedItem[] {
   if (cur && curPhoto) {
     head.push({
       photo: samplePhotoURL(cur.slug), aspect: curPhoto.aspect, id: `odai-${cur.slug}`, kind: 'odai',
-      odaiTitle: `${cur.label}：${cur.theme}`, traces: tracesOf(cur.slug), challengeId: cur.id,
+      odaiTitle: `${cur.label}：${cur.theme}`, traces: tracesOf(cur.slug), challengeId: cur.id, photoKey: `sample:${cur.slug}`,
     });
   }
   const rest = [...views, ...later];

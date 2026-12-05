@@ -13,6 +13,7 @@ import { toSvgPath } from '../lib/path';
 import { makeShareImage, shareOrDownload } from '../lib/shareImage';
 import { PenPath } from './PenPath';
 import { StickerLayer } from './StickerLayer';
+import { isConnected } from '../data/remote';
 
 export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => void }) {
   const url = usePhotoURL(shape.photoId);
@@ -37,7 +38,7 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
     const posting = !shape.postedAt;
     setPosted(shape.id, posting);
     setMenu(false);
-    setNote(posting ? t('つながりに投稿しました。') : t('投稿を取り消しました。'));
+    setNote(posting ? (isConnected() ? t('つながりに投稿しました。テストの仲間にも見えます（名前は出ません）。') : t('つながりに投稿しました。')) : t('投稿を取り消しました。'));
   };
 
   const saveName = () => {

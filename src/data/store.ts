@@ -7,6 +7,7 @@ import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type 
 import { logEvent } from './events';
 import { FRIEND_EVENTS, todayJarIndex } from '../config/friends';
 import { CANDY_POINTS, POLISH_POINTS, RECORD_DAILY, RECORD_POINTS, TRACE_DAILY, TRACE_POINTS } from '../config/points';
+import { queuePost, queueUnpost } from './remote';
 
 const todayStr = () => new Date().toLocaleDateString('sv-SE');
 
@@ -20,6 +21,9 @@ function update(next: AppState) {
   saveState(state);
   listeners.forEach((l) => l(state));
 }
+
+/** いまの状態（画面の外から読むとき） */
+export const getState = () => state;
 
 export function useAppState(): AppState {
   const [s, setS] = useState(state);
@@ -67,6 +71,13 @@ export function renameShape(shapeId: string, name: string) {
 /** 形をつながりに投稿する／取り消す */
 export function setPosted(shapeId: string, posted: boolean) {
   logEvent(posted ? 'post' : 'unpost');
+  // テスト用サーバーにつながる端末なら、ほかのテスターにも見えるように送る（仕様 7.3）
+  const sh = state.shapes.find((s) => s.id === shapeId);
+  if (sh && posted) {
+    queuePost({ shapeId, photoId: sh.photoId, aspect: sh.aspect, createdAt: new Date().toISOString(),
+      trace: { name: sh.name, outline: sh.outline, details: sh.details, outlinePen: sh.outlinePen, detailPens: sh.detailPens },
+      stickers: sh.stickers ?? [], card: sh.card ?? '' });
+  } else if (!posted) queueUnpost(shapeId);
   update({
     ...state,
     shapes: state.shapes.map((s) => (s.id === shapeId ? { ...s, postedAt: posted ? new Date().toISOString() : undefined } : s)),

@@ -1,10 +1,11 @@
 // つながり：重なったカードを 1 枚ずつ払ってめくる。1 枚目は必ず今月のお題。
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { CardStack } from '../components/CardStack';
 import { FeedCard } from '../components/FeedCard';
 import { Portal } from '../components/Portal';
 import { TraceFlow } from '../components/TraceFlow';
-import { buildFeed, type FeedItem } from '../config/feed';
+import { buildFeed, mergeBooks, remoteBook, remoteItems, type FeedItem } from '../config/feed';
+import { queueTrace, refreshFeed, useRemoteFeed, type RemoteFeed } from '../data/remote';
 import { joinChallenge, setMyTrace, useAppState } from '../data/store';
 import { Celebrate } from '../components/Celebrate';
 import { activeThemeChallenge, PHOTO_CHALLENGES, requestChallengeFocus } from '../config/challenges';
@@ -46,19 +47,24 @@ export const resetConnectToTop = () => { savedIndex = 0; };
 export function ConnectScreen() {
   const { myTraces, shapes, challengeEntries } = useAppState();
   const [celebrateId, setCelebrateId] = useState<string | null>(null);
+  // テスト用サーバーで受け取ったもの。並びが途中で変わらないよう、いちばん上（1 枚目）にいて描いていないときだけ入れかえる
+  const remote = useRemoteFeed();
+  const [shown, setShown] = useState<RemoteFeed | null>(remote);
+  useEffect(() => { void refreshFeed(); }, []);
   // お題は必ず先頭（buildFeed が並べる）。開発版は「サンプルを描く」で描いたものも混ぜる
-  const [{ FEED, PICK }] = useState(() => {
-    const book = loadMakerBook();
+  const { FEED, PICK, REMOTE } = useMemo(() => {
+    const book = mergeBooks(loadMakerBook(), remoteBook(shown));
     const p = pickupFor(monthStr(), book);
-    const pick: FeedItem | null = p && { id: `pick-${p.month}`, kind: 'pick', photo: samplePhotoURL(p.slug), aspect: p.aspect, month: p.month, traces: p.traces };
+    const pick: FeedItem | null = p && { id: `pick-${p.month}`, kind: 'pick', photo: samplePhotoURL(p.slug), aspect: p.aspect, month: p.month, traces: p.traces, photoKey: `sample:${p.slug}` };
     // ピックアップの写真は、ふつうのカードには出さない（同じ写真が 2 回出ないように）
     const feed = buildFeed(book).filter((it) => !pick || it.photo !== pick.photo);
-    return { FEED: feed, PICK: pick };
-  });
+    return { FEED: feed, PICK: pick, REMOTE: remoteItems(shown) };
+  }, [shown]);
   const ODAI = FEED.filter((p) => p.kind === 'odai');
   const REST = FEED.filter((p) => p.kind !== 'odai');
   // お題とほかの人の 2 枚のあとに、ピックアップを 1 枚、そのあと自分の投稿を混ぜる（専用の帯や順位は出さない）
-  const BASE: FeedItem[] = [...ODAI, ...REST.slice(0, 2), ...(PICK ? [PICK] : []), ...ownItems(shapes), ...REST.slice(2)];
+  const BASE: FeedItem[] = [...ODAI, ...REMOTE, ...REST.slice(0, 2), ...(PICK ? [PICK] : []), ...ownItems(shapes), ...REST.slice(2)];
+  // ほかのテスターの投稿はお題のすぐあと（新しい順）
   // 開催中でまだ参加していない B お題があれば、お知らせを 1 枚（仕様 4.3・2026-12-05）
   const theme = activeThemeChallenge();
   const promo: FeedItem | null = theme && !challengeEntries.some((e) => e.challengeId === theme.id)
@@ -67,6 +73,7 @@ export function ConnectScreen() {
   const ITEMS: FeedItem[] = promo ? [...BASE.slice(0, at), promo, ...BASE.slice(at)] : BASE;
   const [index, setIndex] = useState(savedIndex);
   const [drawing, setDrawing] = useState<FeedItem | null>(null);
+  useEffect(() => { if (remote !== shown && index === 0 && !drawing) setShown(remote); }, [remote, index, drawing]);
   // 使用ログ：いちばん上に出てきたカード
   const topItem = ITEMS[index];
   // 1 回だけの説明：はじめての「先に描く」カード／はじめての見るだけのカード（一度に 1 つ）
@@ -138,6 +145,7 @@ export function ConnectScreen() {
               const now = new Date().toISOString();
               logEvent('draw_save', 'odai');
               setMyTrace(drawing.id, { createdAt: now, name, outline, details, outlinePen, detailPens });
+              if (drawing.photoKey) queueTrace(drawing.photoKey, { name, outline, details, outlinePen, detailPens }, now);
               joinChallenge(
                 { challengeId: ch.id, createdAt: now, name, photoId: '', sampleSlug: ch.slug, aspect: drawing.aspect, outline, details, outlinePen, detailPens },
                 ch.reward,
@@ -156,7 +164,9 @@ export function ConnectScreen() {
             onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               logEvent('draw_save', drawing.kind);
-              setMyTrace(drawing.id, { createdAt: new Date().toISOString(), name, outline, details, outlinePen, detailPens }, true);
+              const now = new Date().toISOString();
+              setMyTrace(drawing.id, { createdAt: now, name, outline, details, outlinePen, detailPens }, true);
+              if (drawing.photoKey) queueTrace(drawing.photoKey, { name, outline, details, outlinePen, detailPens }, now);
               setDrawing(null);
             }}
           />

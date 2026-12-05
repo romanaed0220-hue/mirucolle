@@ -5,6 +5,7 @@ import { APP_ENV, APP_VERSION } from '../config/env';
 import { resetChallengeEntry, useAppState } from '../data/store';
 import { href } from '../router';
 import { L, t } from '../i18n';
+import { isConnected } from '../data/remote';
 
 export function Drawer({ onClose }: { onClose: () => void }) {
   const { points } = useAppState();
@@ -26,7 +27,7 @@ export function Drawer({ onClose }: { onClose: () => void }) {
                 「你觉得它像什么？」卡片自己描完后，才会显示大家的形状。</>,
             })}
           </p>
-          <p class="small muted">{t('※データはこの端末の中だけに保存されます。')}</p>
+          <p class="small muted">{isConnected() ? t('※つながりに出した形などは、テストの仲間にも見えます。') : t('※データはこの端末の中だけに保存されます。')}</p>
         </div>
 
         <a class="card drawer-mine" href={href('shop')} aria-label={t('ポイント {n}。交換所をひらく', { n: points })}>

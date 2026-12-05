@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-preact';
 import { SAMPLE_PHOTOS } from '../config/samplePhotos';
 import { APP_VERSION } from '../config/env';
 import { L, isZh, t } from '../i18n';
+import { isConnected } from '../data/remote';
 
 // ライセンス本文へのリンク（CC BY は表示義務）
 function licenseURL(lic: string): string | null {
@@ -35,7 +36,7 @@ export function AboutScreen() {
               </dl>
             </>,
           })}
-          <p class="small muted">{t('データはこの端末の中だけに保存されます。')} v{APP_VERSION}</p>
+          <p class="small muted">{isConnected() ? t('データはこの端末に保存されます。つながりに出した形と描いた形は、テスト用のサーバーにも送られます。') : t('データはこの端末の中だけに保存されます。')} v{APP_VERSION}</p>
         </div>
 
         <h2 class="head about-h">{t('写真クレジット')}</h2>
