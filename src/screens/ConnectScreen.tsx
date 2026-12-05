@@ -38,6 +38,8 @@ function ownItems(shapes: Shape[]): FeedItem[] {
 
 // タブを切り替えても、めくった位置を覚えておく（アプリを開き直すとお題から）
 let savedIndex = 0;
+/** B お題のお知らせカードを入れる位置（開いているあいだは同じ。2〜6 枚目のどこか） */
+const promoAt = 2 + Math.floor(Math.random() * 5);
 /** 記録の「いまのお題」から来たとき、1 枚目（お題）から見せる */
 export const resetConnectToTop = () => { savedIndex = 0; };
 
@@ -56,7 +58,13 @@ export function ConnectScreen() {
   const ODAI = FEED.filter((p) => p.kind === 'odai');
   const REST = FEED.filter((p) => p.kind !== 'odai');
   // お題とほかの人の 2 枚のあとに、ピックアップを 1 枚、そのあと自分の投稿を混ぜる（専用の帯や順位は出さない）
-  const ITEMS: FeedItem[] = [...ODAI, ...REST.slice(0, 2), ...(PICK ? [PICK] : []), ...ownItems(shapes), ...REST.slice(2)];
+  const BASE: FeedItem[] = [...ODAI, ...REST.slice(0, 2), ...(PICK ? [PICK] : []), ...ownItems(shapes), ...REST.slice(2)];
+  // 開催中でまだ参加していない B お題があれば、お知らせを 1 枚（仕様 4.3・2026-12-05）
+  const theme = activeThemeChallenge();
+  const promo: FeedItem | null = theme && !challengeEntries.some((e) => e.challengeId === theme.id)
+    ? { id: `promo-${theme.id}`, kind: 'promo', photo: '', aspect: 1, challengeId: theme.id } : null;
+  const at = Math.min(promoAt, BASE.length);
+  const ITEMS: FeedItem[] = promo ? [...BASE.slice(0, at), promo, ...BASE.slice(at)] : BASE;
   const [index, setIndex] = useState(savedIndex);
   const [drawing, setDrawing] = useState<FeedItem | null>(null);
   // 使用ログ：いちばん上に出てきたカード

@@ -741,3 +741,13 @@
 .pending-text .btn { padding: 6px 12px; font-size: 13px; }
 .cd-keep { margin: -4px 0 0; text-align: center; }
 .feed-drop { margin: 0 0 4px; color: var(--ink); font-weight: 700; }
+
+/* つながりの B お題のお知らせ（.challenge-card の色を使う） */
+.promo-card { padding: 18px 16px 14px; justify-content: space-between; gap: 12px; }
+.promo-art { align-self: center; width: 58%; max-width: 220px; margin-top: 8px; transform: rotate(-6deg); }
+.promo-art svg { display: block; width: 100%; height: auto; }
+.promo-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.promo-kicker { font-weight: 800; letter-spacing: 0.08em; }
+.promo-lead { font-weight: 700; }
+.promo-note { margin: 0; }
+.promo-card .feed-actions { padding: 0; }

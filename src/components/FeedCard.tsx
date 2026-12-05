@@ -5,11 +5,13 @@
  * 数字（何人が描いたか等）はどこにも出さない。
  */
 import { useMemo, useState } from 'preact/hooks';
-import { ChevronRight, Lock, Pencil, Sparkles } from 'lucide-preact';
+import { ArrowRight, ChevronRight, Lock, Pencil, Sparkles } from 'lucide-preact';
 import { href } from '../router';
 import { L, t } from '../i18n';
 import { logEvent } from '../data/events';
-import type { FeedItem, PickItem, SampleTrace } from '../config/feed';
+import type { FeedItem, PickItem, PromoItem, SampleTrace } from '../config/feed';
+import { THEME_CHALLENGES, requestChallengeFocus } from '../config/challenges';
+import { StickerArt } from './StickerArt';
 import type { MyTrace, Point } from '../data/storage';
 import { toSvgPath } from '../lib/path';
 import { useFit } from '../lib/useFit';
@@ -55,7 +57,31 @@ const overlay = (aspect: number, inner: preact.ComponentChildren) => (
 type Props = { item: FeedItem; mine: MyTrace | undefined; onDraw: () => void; onNext: () => void };
 
 export function FeedCard(props: Props) {
+  if (props.item.kind === 'promo') return <PromoCard item={props.item} onNext={props.onNext} />;
   return props.item.kind === 'pick' ? <PickCard {...props} item={props.item} /> : <BasicCard {...props} />;
+}
+
+/** B お題のお知らせ（まだ参加していないときだけ、つながりのどこかに 1 枚）。参加は記録から */
+function PromoCard({ item, onNext }: { item: PromoItem; onNext: () => void }) {
+  const c = THEME_CHALLENGES.find((x) => x.id === item.challengeId);
+  if (!c) return null;
+  const go = () => { logEvent('promo_go', c.id); requestChallengeFocus(); location.hash = href('record'); };
+  return (
+    <article class="card feed-card challenge-card promo-card">
+      <div class="promo-art"><StickerArt id={c.reward.stickerId} /></div>
+      <div class="promo-body">
+        <span class="small promo-kicker">{t('お知らせ')}</span>
+        <span class="chip challenge-chip">{c.label}</span>
+        <h2 class="head challenge-theme">{c.theme}</h2>
+        <p class="small promo-lead">{c.lead}</p>
+        <p class="small promo-note">{t('自分で見つけて撮る、いま開催中のお題です。参加するとシールとポイントがもらえます。')}</p>
+      </div>
+      <div class="feed-actions">
+        <button class="btn" onClick={onNext}>{t('あとで')}</button>
+        <button class="btn primary" onClick={go}>{t('参加しにいく')}<ArrowRight size={16} strokeWidth={2.6} /></button>
+      </div>
+    </article>
+  );
 }
 
 /**
@@ -155,7 +181,7 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
 function BasicCard({ item, mine, onDraw, onNext }: Props) {
   const equippedCard = useAppState().equipped.card;
   const [focus, setFocus] = useState<string | null>(null); // 強調表示する見え方（null = 全部）
-  if (item.kind === 'pick') return null;
+  if (item.kind === 'pick' || item.kind === 'promo') return null;
 
   // だれかの形をそのまま見るカード
   if (item.kind === 'view') {
