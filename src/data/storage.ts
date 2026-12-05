@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 16;
+export const SCHEMA_VERSION = 17;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -77,6 +77,8 @@ export interface ChallengeEntry {
   detailPens?: PenStyle[];
   /** 「収集にも入れる」を選んだときの形の id */
   shapeId?: string;
+  /** 収集に入れないまま ENTRY_KEEP_DAYS 日たって、作品（線・名前・自分の写真）を消した。参加したことだけ残る（v17） */
+  expired?: boolean;
 }
 
 /** 瓶に入ったあめ（type は components/CandyArt の id、from はくれたともだち） */
@@ -153,6 +155,8 @@ const migrations: Record<number, (s: any) => any> = {
     const was = ['peach', 'lemon', 'lilac', 'night'].slice(0, Math.max(0, s.publishCount ?? 0));
     return { ...s, owned: [...(s.owned ?? []), ...was.filter((id) => !(s.owned ?? []).includes(id))] };
   },
+  // v17：お題の作品の expired（収集に入れないまま 3 日で消す）。省略可なので既存データはそのまま
+  16: (s) => s,
 };
 
 function initialState(): AppState {

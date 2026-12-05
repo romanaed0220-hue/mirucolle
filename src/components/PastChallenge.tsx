@@ -34,7 +34,8 @@ export function PastChallenge({ challenge, onClose }: Props) {
 
 function PhotoPast({ c }: { c: PhotoChallenge }) {
   const { challengeEntries, points } = useAppState();
-  const mine = challengeEntries.find((e) => e.challengeId === c.id);
+  const entry = challengeEntries.find((e) => e.challengeId === c.id);
+  const mine = entry && !entry.expired ? entry : undefined;
   const photo = SAMPLE_PHOTOS.find((p) => p.slug === c.slug)!;
   const [ref, size] = useFit<HTMLDivElement>(photo.aspect, 8);
   const [focus, setFocus] = useState<string | null>(null);
@@ -86,8 +87,9 @@ function PhotoPast({ c }: { c: PhotoChallenge }) {
             </button>
           ))}
         </div>
-        {others.length === 0 && <p class="small muted">{mine ? t('ほかの人の見え方は、まだありません。') : t('まだだれの見え方もありません。')}</p>}
-        {!mine && (
+        {entry?.expired && <p class="small muted">{t('あなたの作品は、収集に入れなかったので消えました（参加したことは残っています）。')}</p>}
+        {others.length === 0 && <p class="small muted">{entry ? t('ほかの人の見え方は、まだありません。') : t('まだだれの見え方もありません。')}</p>}
+        {!entry && (
           <>
             <button class="btn primary block" disabled={points < MAKEUP_PRICE}
               onClick={() => { if (confirm(t('{n} ポイントで、このお題にあとから参加しますか？', { n: MAKEUP_PRICE }))) setDrawing(true); }}>
@@ -120,7 +122,9 @@ function ThemePast({ c }: { c: ThemeChallenge }) {
   const mine = challengeEntries.find((e) => e.challengeId === c.id);
   return (
     <div class="past-theme">
-      {mine ? (
+      {mine?.expired ? (
+        <p class="small muted">{t('あなたの作品は、収集に入れなかったので消えました（参加したことは残っています）。')}</p>
+      ) : mine ? (
         <div class="past-mine">
           <ShapeSticker shape={{ ...mine, id: `entry-${mine.challengeId}` }} maxSide={180} uid="past-theme" />
           <p class="head">{t('あなた「{name}」', { name: mine.name })}</p>

@@ -47,6 +47,7 @@ export function ChallengeDone({ challenge, entry, onClose }: Props) {
         <button class="btn block" onClick={async () => { setCopied(true); await copyEntryToCollect(entry.challengeId); }} disabled={copied}>
           {copied ? <><Check size={18} strokeWidth={2.6} />{t('収集にも入れました')}</> : <><FlaskConical size={18} strokeWidth={2.4} />{t('収集にも入れる')}</>}
         </button>
+        {!copied && <p class="small muted cd-keep">{t('入れなくても、3 日のあいだは記録の画面から入れられます。')}</p>}
         <button class="btn primary block" onClick={onClose}>{t('とじる')}</button>
       </footer>
     </div>

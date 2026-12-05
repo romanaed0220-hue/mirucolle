@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Camera, Check, ChevronRight, History, Image as ImageIcon } from 'lucide-preact';
+import { Camera, Check, ChevronRight, FlaskConical, History, Image as ImageIcon } from 'lucide-preact';
 import { Dots, Ring, Squiggle } from '../components/Deco';
 import { ChallengeDone } from '../components/ChallengeDone';
 import { HintCard } from '../components/HintCard';
@@ -11,9 +11,10 @@ import { samplePhotoURL } from '../config/samplePhotos';
 import { PastChallenge } from '../components/PastChallenge';
 import { OdaiInfo } from '../components/OdaiInfo';
 import { PastList } from '../components/PastList';
+import { PendingEntries } from '../components/PendingEntries';
 import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
-import { addShape, joinChallenge, useAppState } from '../data/store';
+import { addShape, joinChallenge, pendingEntries, useAppState } from '../data/store';
 import { logEvent } from '../data/events';
 import { newId } from '../lib/path';
 import { href } from '../router';
@@ -33,7 +34,10 @@ export function RecordScreen() {
   const albumRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [loading, setLoading] = useState(false);
-  const { challengeEntries } = useAppState();
+  const app = useAppState();
+  const { challengeEntries } = app;
+  const pending = pendingEntries(app);
+  const [pendingOpen, setPendingOpen] = useState(false);
   // 開催中の B 主題型お題。参加したら入口は消える
   const challenge = activeThemeChallenge();
   const joined = !!challenge && challengeEntries.some((e) => e.challengeId === challenge.id);
@@ -166,6 +170,14 @@ export function RecordScreen() {
           </button>
         )}
 
+        {pending.length > 0 && (
+          <button class="card past-link" onClick={() => setPendingOpen(true)}>
+            <FlaskConical size={20} strokeWidth={2.4} />
+            <span class="past-link-text"><b>{t('収集に入れていない作品')}</b><span class="small muted">{t('お題の作品は、収集に入れないと 3 日で消えます')}</span></span>
+            <ChevronRight size={20} strokeWidth={2.6} />
+          </button>
+        )}
+
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onPick} />
         <input ref={albumRef} type="file" accept="image/*" hidden onChange={onPick} />
       </div>
@@ -202,6 +214,7 @@ export function RecordScreen() {
           />
         </Portal>
       )}
+      {pendingOpen && <Portal><PendingEntries onClose={() => setPendingOpen(false)} /></Portal>}
       {pastAll && <Portal><PastList items={past} onOpen={setPastId} onClose={() => setPastAll(false)} /></Portal>}
       {pastOpen && <Portal><PastChallenge challenge={pastOpen} onClose={() => setPastId(null)} /></Portal>}
       {doneEntry && challenge && (

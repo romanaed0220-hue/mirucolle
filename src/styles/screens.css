@@ -732,3 +732,11 @@
 .trace-tip-text { background: var(--surface); border: var(--border); border-radius: 999px; padding: 6px 14px; font-weight: 800; box-shadow: var(--hard-sm); }
 .onboard-actions.is-last { flex-wrap: wrap; }
 .onboard-actions.is-last .btn.primary { flex: 1 0 100%; order: -1; }
+
+/* 収集に入れていないお題の作品 */
+.pending-list { display: flex; flex-direction: column; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.pending-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+.pending-item > :first-child { flex: 0 0 auto; }
+.pending-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.pending-text .btn { padding: 6px 12px; font-size: 13px; }
+.cd-keep { margin: -4px 0 0; text-align: center; }

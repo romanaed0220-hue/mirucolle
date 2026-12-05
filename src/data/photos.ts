@@ -1,6 +1,6 @@
 // 写真の保存（IndexedDB）。localStorage には入れない（容量が小さいため）。
 import { useEffect, useState } from 'preact/hooks';
-import { clear, createStore, get, set } from 'idb-keyval';
+import { clear, createStore, del, get, set } from 'idb-keyval';
 import { STORAGE_PREFIX } from '../config/env';
 
 const store = createStore(`${STORAGE_PREFIX}-photos`, 'photos');
@@ -30,6 +30,7 @@ export async function compressPhoto(file: Blob, maxSide = 1280): Promise<{ blob:
 
 export const savePhoto = (id: string, blob: Blob) => set(id, blob, store);
 export const loadPhoto = (id: string) => get<Blob>(id, store);
+export const deletePhoto = (id: string) => del(id, store);
 /** 設定の「データを全部消す」 */
 export const clearPhotos = () => clear(store);
 

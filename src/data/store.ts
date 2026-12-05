@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { newId } from '../lib/path';
 import { samplePhotoURL } from '../config/samplePhotos';
-import { savePhoto } from './photos';
+import { deletePhoto, savePhoto } from './photos';
 import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
 import { logEvent } from './events';
 import { FRIEND_EVENTS, todayJarIndex } from '../config/friends';
@@ -106,6 +106,40 @@ export function joinChallenge(entry: ChallengeEntry, reward: { stickerId?: strin
   });
 }
 
+/** 収集に入れていないお題の作品を残しておく日数（2026-12-05 用户定） */
+export const ENTRY_KEEP_DAYS = 3;
+const DAY_MS = 86400000;
+
+/** 収集に入れていない、まだ消えていないお題の作品 */
+export const pendingEntries = (s: AppState) => s.challengeEntries.filter((e) => !e.shapeId && !e.expired);
+
+/**
+ * 収集に入れないまま ENTRY_KEEP_DAYS 日たったお題の作品を消す（起動時）。
+ * 線・名前・自分の写真を消し、参加したことだけ残す（入口がまた出たり、二重に参加したりしないように）。
+ * A お題はつながりのカードに残っている自分の線も消す（カードはひらいたまま）
+ */
+function expireEntries() {
+  const now = Date.now();
+  const old = pendingEntries(state).filter((e) => now - new Date(e.createdAt).getTime() >= ENTRY_KEEP_DAYS * DAY_MS);
+  if (!old.length) return;
+  const ids = new Set(old.map((e) => e.challengeId));
+  const myTraces = { ...state.myTraces };
+  for (const e of old) {
+    if (e.photoId) deletePhoto(e.photoId).catch(() => {});
+    const key = e.sampleSlug ? `odai-${e.sampleSlug}` : '';
+    if (key && myTraces[key]) myTraces[key] = { ...myTraces[key], name: '', outline: [], details: [], outlinePen: undefined, detailPens: undefined };
+  }
+  update({
+    ...state,
+    myTraces,
+    challengeEntries: state.challengeEntries.map((e) => (ids.has(e.challengeId)
+      ? { challengeId: e.challengeId, createdAt: e.createdAt, name: '', photoId: '', sampleSlug: e.sampleSlug, aspect: e.aspect, outline: [], details: [], expired: true }
+      : e)),
+  });
+  logEvent('entry_expire', String(old.length));
+}
+expireEntries();
+
 /** 開発用：お題への参加をなかったことにする（入口がまた出る）。もらったシール・ポイントと、収集に入れた形はそのまま */
 export function resetChallengeEntry(challengeId: string) {
   if (!state.challengeEntries.some((e) => e.challengeId === challengeId)) return;
@@ -118,7 +152,7 @@ export function resetChallengeEntry(challengeId: string) {
  */
 export async function copyEntryToCollect(challengeId: string): Promise<string | null> {
   const entry = state.challengeEntries.find((e) => e.challengeId === challengeId);
-  if (!entry || entry.shapeId) return entry?.shapeId ?? null;
+  if (!entry || entry.expired || entry.shapeId) return entry?.shapeId ?? null;
   let photoId = entry.photoId;
   if (!photoId && entry.sampleSlug) {
     const blob = await (await fetch(samplePhotoURL(entry.sampleSlug))).blob();

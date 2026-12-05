@@ -225,9 +225,11 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
       <div class="feed-body">
         <h2 class="head feed-q small-q">{t('みんなの見え方')}</h2>
         <div class="ways">
-          <button aria-pressed={focus === 'mine'} class={`way${focus === 'mine' ? ' on' : ''}`} onClick={() => setFocus(focus === 'mine' ? null : 'mine')}>
-            <i style={{ background: INK }} />{mine.name ? t('あなた「{name}」', { name: mine.name }) : t('あなた')}
-          </button>
+          {mine.outline.length > 0 && ( // お題の作品を収集に入れずに 3 日たつと、線だけ消える（カードはひらいたまま）
+            <button aria-pressed={focus === 'mine'} class={`way${focus === 'mine' ? ' on' : ''}`} onClick={() => setFocus(focus === 'mine' ? null : 'mine')}>
+              <i style={{ background: INK }} />{mine.name ? t('あなた「{name}」', { name: mine.name }) : t('あなた')}
+            </button>
+          )}
           {others.map((tr, i) => (
             <button aria-pressed={focus === tr.id} class={`way${focus === tr.id ? ' on' : ''}`} onClick={() => setFocus(focus === tr.id ? null : tr.id)}>
               <i style={{ background: COLORS[i % COLORS.length] }} />{tr.name}
