@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, Lightbulb, MapPin, Moon, Shuffle, Sun, X } from 'lucide-preact';
 import { logEvent } from '../data/events';
-import { hintsFor, PICKABLE, WEATHER_NAMES, type WeatherKind } from '../config/hints';
+import { hintsToday, PICKABLE, WEATHER_NAMES, type WeatherKind } from '../config/hints';
 import { closeToday, fetchWeather, isClosedToday, isHintOff, loadPref, modsFor, savePref, todayStr, type Weather, type WeatherPref } from '../lib/weather';
 import { t } from '../i18n';
 
@@ -37,8 +37,9 @@ export function HintCard() {
 
   const kind: WeatherKind | null = pref?.mode === 'manual' ? pref.kind : pref?.mode === 'auto' ? weather?.kind ?? null : null;
   const mods = modsFor(pref?.mode === 'auto' ? weather : kind ? { kind } : null);
-  const hints = useMemo(() => hintsFor(kind, mods), [kind, mods.join()]);
-  const hint = hints[(daySeed() + turn) % hints.length];
+  const { season, all } = useMemo(() => hintsToday(kind, mods), [kind, mods.join()]);
+  // その日の 1 文目は季節・行事の文を優先。「ほかの目標」からは全部をまぜて回す
+  const hint = turn === 0 && season.length ? season[daySeed() % season.length] : all[(daySeed() + turn) % all.length];
 
   if (closed) return null;
 
@@ -58,7 +59,8 @@ export function HintCard() {
         <button class="icon-btn hint-btn" aria-label={t('ほかの目標')} onClick={() => { logEvent('hint_shuffle'); setTurn((n) => n + 1); }}><Shuffle size={16} strokeWidth={2.6} /></button>
         <button class="icon-btn hint-btn" aria-label={t('今日はとじる')} onClick={() => { logEvent('hint_close'); closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
       </div>
-      <p class="hint-text">{hint}</p>
+      {hint.tag && <span class="hint-tag">{hint.tag}</span>}
+      <p class="hint-text">{hint.text}</p>
 
       {where && !showPicker && (
         <p class="small muted hint-where">{where}<button class="link-btn" onClick={() => setPicking(true)}>{t('変える')}</button></p>

@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { seasonsOn, WEEKDAY, WEEKEND } from './calendarHints';
 /*
  * 記録の「今日のヒント」（仕様 4.1）。天気・時間帯・気温・風から、見つけやすそうな場所を問いかけで出す。
  * 「〜を探そう」「〜を撮ろう」の形で、どこを・どう見るかを具体的に言う（何に見えるかの答えは言わない）。効果をうたう言い方はしない。
@@ -131,11 +132,25 @@ const ANYTIME = [
   t('半径1メートル以内を見回して、別の道具や生き物に見えるものを1つ撮ろう。'),
 ];
 
-/** 晴れの夜に「影」「木もれ日」は出さない（夜は night のほうだけ） */
+/** 晴れの夜に「影」「木もれ日」は出さない（夜は night のほうだけ）。曜日・季節は含めない（hintsToday で足す） */
 export function hintsFor(kind: WeatherKind | null, mods: HintMod[]): string[] {
   const night = mods.includes('night');
   const base = kind && !(night && kind === 'clear') ? BY_WEATHER[kind] : [];
   const extra = mods.flatMap((m) => BY_MOD[m]);
   const list = [...extra, ...base];
   return list.length ? list : ANYTIME;
+}
+
+export type Hint = { text: string; tag?: string };
+
+/**
+ * その日のヒント一式。season＝季節・行事の文（タグつき。その日の 1 文目はここから）、
+ * all＝「ほかの目標」で回す全部（季節＋天気・条件＋曜日）。曜日は平日なら昼だけ。
+ */
+export function hintsToday(kind: WeatherKind | null, mods: HintMod[], now = new Date()): { season: Hint[]; all: Hint[] } {
+  const season = seasonsOn(now).flatMap((s) => s.hints.map((text) => ({ text, tag: s.tag })));
+  const day = now.getDay();
+  const week = day === 0 || day === 6 ? WEEKEND : mods.includes('night') ? [] : WEEKDAY;
+  const all = [...season, ...hintsFor(kind, mods).map((text) => ({ text })), ...week.map((text) => ({ text }))];
+  return { season, all };
 }
