@@ -70,10 +70,10 @@ export function SettingsScreen() {
           </label>
         </section>
 
-        <h2 class="head set-h">{t('今日のヒント')}</h2>
+        <h2 class="head set-h">{t('小さな目標')}</h2>
         <section class="card set-group">
           <label class="set-row">
-            <Lightbulb size={20} /><span>{t('記録にヒントを出す')}</span>
+            <Lightbulb size={20} /><span>{t('記録に小さな目標を出す')}</span>
             <input class="set-switch" type="checkbox" checked={hintOn}
               onChange={(e) => { const on = (e.currentTarget as HTMLInputElement).checked; setHintOff(!on); setHintOn(on); }} />
           </label>

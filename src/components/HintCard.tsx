@@ -51,11 +51,11 @@ export function HintCard() {
   const showPicker = picking || !pref || status === 'error';
 
   return (
-    <section class={`card hint-card${kind ? ` w-${kind}` : ''}`} aria-label={t('今日のヒント')}>
+    <section class={`card hint-card${kind ? ` w-${kind}` : ''}`} aria-label={t('小さな目標')}>
       <div class="hint-head">
         <span class="hint-icon"><Icon size={20} strokeWidth={2.4} /></span>
-        <b class="small">{t('今日のヒント')}</b>
-        <button class="icon-btn hint-btn" aria-label={t('ほかのヒント')} onClick={() => { logEvent('hint_shuffle'); setTurn((n) => n + 1); }}><Shuffle size={16} strokeWidth={2.6} /></button>
+        <b class="small">{t('小さな目標がほしいなら…')}</b>
+        <button class="icon-btn hint-btn" aria-label={t('ほかの目標')} onClick={() => { logEvent('hint_shuffle'); setTurn((n) => n + 1); }}><Shuffle size={16} strokeWidth={2.6} /></button>
         <button class="icon-btn hint-btn" aria-label={t('今日はとじる')} onClick={() => { logEvent('hint_close'); closeToday(); setClosed(true); }}><X size={16} strokeWidth={2.6} /></button>
       </div>
       <p class="hint-text">{hint}</p>
