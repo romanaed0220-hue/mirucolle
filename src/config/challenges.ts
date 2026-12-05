@@ -55,6 +55,8 @@ export const PHOTO_CHALLENGES: PhotoChallenge[] = [
   { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のお題'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: PHOTO_ODAI_POINTS } },
   { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のお題'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: PHOTO_ODAI_POINTS } },
   { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: L({ ja: '木のこぶ', zh: '脸' }), slug: 'kobu', start: '2026-11-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-12-bubble', kind: 'photo', label: t('12月のお題'), theme: t('こおったシャボン玉'), slug: 'frozen-bubble', start: '2026-12-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2027-01-mochi', kind: 'photo', label: t('1月のお題'), theme: t('鏡もち'), slug: 'kagami-mochi', start: '2027-01-01', reward: { points: PHOTO_ODAI_POINTS } },
 ];
 
 const today = (now = new Date()) => now.toLocaleDateString('sv-SE');

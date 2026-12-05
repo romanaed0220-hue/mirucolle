@@ -34,6 +34,11 @@ export const SAMPLE_PHOTOS: SamplePhoto[] = [
     credit: { title: "SharkOrSubmarine4024617900.jpg", author: "Brian from Edmonton, Canada", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:SharkOrSubmarine4024617900.jpg" } },
   { slug: 'lorry', kind: 'view', aspect: 1.497, what: t('さびた台車'),
     credit: { title: "20190301 Völklingen Ironworks 07.jpg", author: "Flocci Nivis", license: 'CC BY 4.0', url: "https://commons.wikimedia.org/wiki/File:20190301_V%C3%B6lklingen_Ironworks_07.jpg" } },
+  // 2026-12-05 追加：12 月・1 月の A お題（ユーザーが候補から選んだもの）
+  { slug: 'frozen-bubble', kind: 'odai', aspect: 1.25, what: t('こおったシャボン玉'),
+    credit: { title: "Frozen Bubble", author: "Me in ME", license: 'CC BY 2.0', url: "https://www.flickr.com/photos/12357841@N02/15814301149" } },
+  { slug: 'kagami-mochi', kind: 'odai', aspect: 1.1933, what: t('鏡もち'),
+    credit: { title: "Kagami Mochi in Tokyo area - CC0 - Dec 16 2019 01-07PM.jpeg", author: "Nesnad", license: 'CC0', url: "https://commons.wikimedia.org/wiki/File:Kagami_Mochi_in_Tokyo_area_-_CC0_-_Dec_16_2019_01-07PM.jpeg" } },
   { slug: 'manhole', kind: 'odai', aspect: 1.3333, what: t('マンホール'),
     credit: { title: "Manhole cover pareidolia.jpg", author: "Carlos ZGZ", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Manhole_cover_pareidolia.jpg" } },
   { slug: 'stump', kind: 'ask', aspect: 1.4993, what: t('木の切り株'),
