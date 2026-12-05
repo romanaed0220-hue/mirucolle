@@ -6,6 +6,7 @@ import { APP_ENV, APP_VERSION, STORAGE_PREFIX } from '../config/env';
 import { loadPref } from '../lib/weather';
 import type { AppState } from './storage';
 import { loadEvents, summarize } from './events';
+import { persistState } from './persist';
 import { LANG, loadLangPref } from '../i18n';
 
 export function buildUsageLog(s: AppState) {
@@ -38,6 +39,8 @@ export function buildUsageLog(s: AppState) {
     friends: { polished: Object.keys(s.friends.polished).length, candiesGiven: Object.values(s.friends.given).flat().length, eventsReceived: s.friends.seen.length },
     weatherHint: pref?.mode ?? null,
     onboardedAt: localStorage.getItem(`${STORAGE_PREFIX}:onboarded`),
+    // ブラウザが持続的な保存を認めたか（data/persist.ts）
+    storagePersisted: persistState(),
     // 使用ログ（いつ・何をしたか。src/data/events.ts）
     summary: summarize(events),
     events,
