@@ -66,11 +66,15 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 /* 中国語：M PLUS Rounded／Dela Gothic One には簡体字がない（混ぜると日本の字形や欠けた字が出る）。
-   見出しは Noto Sans SC の Black（900。Dela Gothic One の太さに近づける。i18n で Google Fonts から読みこむ）、本文は端末の中国語フォント。
-   どちらも、ない字は中国語フォントにだけ落ちる */
+   見出しは Noto Sans SC の Black（900。Dela Gothic One の太さに近づける。i18n で Google Fonts から読みこむ）。
+   本文は源柔黒体（Resource Han Rounded CN、SIL OFL、src/assets/fonts）。アプリの文言＋常用字（GB2312 一級）だけに削ったもの。
+   使われたときだけ読みこまれる（日本語表示では読まない）。ない字は端末の中国語フォントに落ちる */
+@font-face { font-family: "RHR CN"; src: url("../assets/fonts/rhr-cn-Regular.woff2") format("woff2"); font-weight: 100 549; font-display: swap; }
+@font-face { font-family: "RHR CN"; src: url("../assets/fonts/rhr-cn-Bold.woff2") format("woff2"); font-weight: 550 749; font-display: swap; }
+@font-face { font-family: "RHR CN"; src: url("../assets/fonts/rhr-cn-Heavy.woff2") format("woff2"); font-weight: 750 1000; font-display: swap; }
 :root:lang(zh-Hans) {
   --font-head: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-body: "RHR CN", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
 }
 
 
