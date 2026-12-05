@@ -117,7 +117,7 @@ export function ConnectScreen() {
               setMyTrace(drawing.id, { createdAt: now, name, outline, details, outlinePen, detailPens });
               joinChallenge(
                 { challengeId: ch.id, createdAt: now, name, photoId: '', sampleSlug: ch.slug, aspect: drawing.aspect, outline, details, outlinePen, detailPens },
-                { points: ch.reward.points },
+                ch.reward,
               );
               setDrawing(null);
               setCelebrateId(ch.id);

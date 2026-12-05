@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 /*
- * 瓶のスタイル（仮）。コレクションを 1 回発表するごとに、次のスタイルが 1 つ解ける。
- * 【未定】解放の条件とスタイルの数（docs/04 #5）。ここを変えるだけで調整できる。
+ * 瓶の色。ソーダは最初から、ほかは交換所（「瓶」）でポイントと交換する。お題のごほうびでもらえることもある
+ * （config/challenges.ts の reward.items）。2026-12-05 用户定（以前は「発表した回数で解ける」）。
  */
 export type BottleStyle = {
   id: string;
@@ -20,13 +20,11 @@ export const BOTTLES: BottleStyle[] = [
   { id: 'night', name: t('よぞら'), glass: '#C9D6FF', cap: '#3A6FF7' },
 ];
 
-/** 最初から使えるスタイルの数 */
-export const BOTTLES_FREE = 1;
+/** 最初から使える色 */
+export const DEFAULT_BOTTLE = 'soda';
 
-/** 発表した回数から、使えるスタイルを返す */
-export function unlockedBottles(publishedCount: number): BottleStyle[] {
-  return BOTTLES.slice(0, Math.min(BOTTLES.length, BOTTLES_FREE + publishedCount));
-}
+/** その色を使えるか（最初の色、または交換・ごほうびで持っている） */
+export const isBottleOpen = (id: string, owned: string[]) => id === DEFAULT_BOTTLE || owned.includes(id);
 
 export const bottleById = (id: string) => BOTTLES.find((b) => b.id === id) ?? BOTTLES[0];
 

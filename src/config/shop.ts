@@ -12,7 +12,7 @@ export const CATEGORIES: { id: ShopCategory; label: string; hint: string }[] = [
   { id: 'theme', label: t('きせかえ'), hint: t('アプリ全体の色が変わります') },
   { id: 'card', label: t('カード'), hint: t('つながりに投稿したときのカードの縁どり') },
   { id: 'pen', label: t('ペン'), hint: t('交換すると、描く画面のペンに出てきます') },
-  { id: 'jar', label: t('瓶'), hint: t('コレクションをつくるとき、瓶の形を選べるようになります') },
+  { id: 'jar', label: t('瓶'), hint: t('コレクションをつくるとき、瓶の形と色を選べるようになります') },
 ];
 
 /** もちものに出す分類（ペン・瓶・チケットは使う場所に直接出る） */
@@ -43,9 +43,19 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'tube', category: 'jar', name: t('しけんかん'), price: 35 },
   { id: 'star', category: 'jar', name: t('ほし'), price: 40 },
   { id: 'heart', category: 'jar', name: t('ハート'), price: 40 },
+  // 瓶の色（config/bottles.ts と同じ id。ソーダは最初から）
+  { id: 'peach', category: 'jar', name: t('もも'), price: 15 },
+  { id: 'lemon', category: 'jar', name: t('レモン'), price: 15 },
+  { id: 'lilac', category: 'jar', name: t('ライラック'), price: 20 },
+  { id: 'night', category: 'jar', name: t('よぞら'), price: 25 },
 ];
 
 /** きせかえ・カードの「いつもの」（最初から持っている） */
 export const DEFAULT_NAMES: Record<'theme' | 'card', string> = { theme: t('いつもの'), card: t('いつもの') };
 
 export const shopItemById = (id: string) => SHOP_ITEMS.find((i) => i.id === id);
+
+/** お題のおまけの名前（「瓶の色 もも」のように分類つき） */
+export const giftNames = (ids: string[]) =>
+  ids.map((id) => shopItemById(id)).filter(Boolean)
+    .map((i) => `${i!.category === 'jar' ? t('瓶') : CATEGORIES.find((c) => c.id === i!.category)?.label ?? ''}「${i!.name}」`).join('・');

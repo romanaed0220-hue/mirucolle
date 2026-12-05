@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Check, FlaskConical } from 'lucide-preact';
 import type { ThemeChallenge } from '../config/challenges';
 import { stickerById } from '../config/stickers';
+import { giftNames } from '../config/shop';
 import type { ChallengeEntry } from '../data/storage';
 import { copyEntryToCollect } from '../data/store';
 import { ShapeSticker } from './ShapeSticker';
@@ -37,6 +38,7 @@ export function ChallengeDone({ challenge, entry, onClose }: Props) {
           <div>
             <p class="cd-reward-title">{t('{name}のシールをもらいました', { name: sticker?.name ?? '' })}</p>
             <p class="small muted">{t('ポイント')} +{challenge.reward.points}</p>
+            {challenge.reward.items?.length ? <p class="small muted">{t('おまけ：{names}', { names: giftNames(challenge.reward.items) })}</p> : null}
           </div>
         </div>
       </div>

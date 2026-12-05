@@ -1,7 +1,7 @@
 // コレクションをつくる：形を選ぶ → テーマと瓶を決めて発表する。
 import { useState } from 'preact/hooks';
 import { X } from 'lucide-preact';
-import { BOTTLE_MAX_SHAPES, unlockedBottles } from '../config/bottles';
+import { BOTTLE_MAX_SHAPES, DEFAULT_BOTTLE } from '../config/bottles';
 import { DEFAULT_JAR } from '../config/jars';
 import type { Collection, Shape } from '../data/storage';
 import { newId } from '../lib/path';
@@ -13,17 +13,15 @@ const THEME_MAX = 24;
 
 type Props = {
   shapes: Shape[];
-  publishedCount: number;
   onCreate: (c: Collection) => void;
   onClose: () => void;
 };
 
-export function CollectionCreate({ shapes, publishedCount, onCreate, onClose }: Props) {
+export function CollectionCreate({ shapes, onCreate, onClose }: Props) {
   const [step, setStep] = useState<'pick' | 'theme'>('pick');
   const [picked, setPicked] = useState<string[]>([]);
   const [theme, setTheme] = useState('');
-  const unlocked = unlockedBottles(publishedCount);
-  const [bottleId, setBottleId] = useState(unlocked[unlocked.length - 1].id); // いちばん新しく解けた色を選んでおく
+  const [bottleId, setBottleId] = useState(DEFAULT_BOTTLE);
   const [jarShape, setJarShape] = useState(DEFAULT_JAR);
 
   const toggle = (id: string) =>

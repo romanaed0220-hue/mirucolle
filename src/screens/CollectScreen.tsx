@@ -3,7 +3,7 @@ import { Plus } from 'lucide-preact';
 import { BottleIcon } from '../components/BottleIcon';
 import { BottleView } from '../components/BottleView';
 import { CollectionCreate } from '../components/CollectionCreate';
-import { BOTTLES, bottleById, unlockedBottles } from '../config/bottles';
+import { bottleById } from '../config/bottles';
 import { Dots, HalfCircle, Ring, Squiggle } from '../components/Deco';
 import { Portal } from '../components/Portal';
 import { ShapeDetail } from '../components/ShapeDetail';
@@ -27,13 +27,12 @@ function place(shape: Shape, i: number) {
 }
 
 export function CollectScreen() {
-  const { shapes, collections, publishCount, myCandies } = useAppState();
+  const { shapes, collections, myCandies } = useAppState();
   // 1 回だけの説明：はじめて形ができたとき
   const [colTip, doneCol] = useTip('collect', shapes.length > 0);
   const [creating, setCreating] = useState(false);
   const [bottleOpenId, setBottleOpenId] = useState<string | null>(null);
   const bottleOpen = collections.find((c) => c.id === bottleOpenId) ?? null;
-  const lockedCount = BOTTLES.length - unlockedBottles(publishCount).length;
   const [openId, setOpenId] = useState<string | null>(null);
   const open = shapes.find((s) => s.id === openId) ?? null;
   const [newId] = useState(takeLastAddedId);
@@ -99,9 +98,6 @@ export function CollectScreen() {
             <span class="shelf-plus"><BottleIcon empty /><Plus size={18} strokeWidth={3} /></span>
             <span class="shelf-label">{t('つくる')}</span>
           </button>
-          {Array.from({ length: lockedCount }, () => (
-            <span class="shelf-bottle" aria-hidden="true"><BottleIcon locked /><span class="shelf-label">&nbsp;</span></span>
-          ))}
         </div>
         {shapes.length === 0 && <p class="small muted shelf-note">{L({ ja: <><b>コレクション</b>：形をいくつか選んで、テーマをつけて瓶にまとめられます。（形を記録するとつくれます）</>, zh: <><b>合集</b>：挑几个形状，起个主题装进瓶子。（记录形状后即可创建）</> })}</p>}
       </div>
@@ -111,7 +107,6 @@ export function CollectScreen() {
         <Portal>
           <CollectionCreate
             shapes={shapes}
-            publishedCount={publishCount}
             onClose={() => setCreating(false)}
             onCreate={(c) => {
               requestOrientationPermission(); // 「発表する」のタップの中で傾きの許可を取る

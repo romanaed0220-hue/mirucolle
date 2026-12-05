@@ -4,6 +4,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { ArrowRight, Check, FlaskConical, X } from 'lucide-preact';
 import type { PhotoChallenge, ThemeChallenge } from '../config/challenges';
 import { samplePhotoURL } from '../config/samplePhotos';
+import { giftNames } from '../config/shop';
 import type { ChallengeEntry } from '../data/storage';
 import { copyEntryToCollect } from '../data/store';
 import { ShapeSticker } from './ShapeSticker';
@@ -57,6 +58,7 @@ export function Celebrate({ challenge, entry, next, onGoNext, onClose }: Props) 
           <p class="head celebrate-name">{entry.name}</p>
         </div>
         <p class="small celebrate-points">{t('ポイント')} <b>+{challenge.reward.points}</b></p>
+        {challenge.reward.items?.length ? <p class="small celebrate-points">{t('おまけ：{names}', { names: giftNames(challenge.reward.items) })}</p> : null}
 
         <button class="btn block" onClick={async () => { setCopied(true); await copyEntryToCollect(entry.challengeId); }} disabled={copied}>
           {copied ? <><Check size={18} strokeWidth={2.6} />{t('収集にも入れました')}</> : <><FlaskConical size={18} strokeWidth={2.4} />{t('収集にも入れる')}</>}

@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -94,7 +94,7 @@ export interface AppState {
   myTraces: Record<string, MyTrace>;
   /** 発表したコレクション（古い順） */
   collections: Collection[];
-  /** これまでに発表した回数（瓶の解放に使う。コレクションを消しても減らない） */
+  /** これまでに発表した回数（使用記録用。コレクションを消しても減らない。v16 までは瓶の色の解放に使っていた） */
   publishCount: number;
   /** チャレンジへの参加作品（古い順） */
   challengeEntries: ChallengeEntry[];
@@ -148,6 +148,11 @@ const migrations: Record<number, (s: any) => any> = {
   13: (s) => ({ ...s, friends: { ...s.friends, eventJar: {} } }),
   // v15：瓶の形（jarShape）。今までの瓶はぜんぶ「つぼ」
   14: (s) => ({ ...s, collections: (s.collections ?? []).map((c: any) => ({ ...c, jarShape: 'pot' })) }),
+  // v16：瓶の色は「発表した回数で解ける」→「交換所で交換」に。これまでに解けていた色は、交換したもの（owned）として持っておく
+  15: (s) => {
+    const was = ['peach', 'lemon', 'lilac', 'night'].slice(0, Math.max(0, s.publishCount ?? 0));
+    return { ...s, owned: [...(s.owned ?? []), ...was.filter((id) => !(s.owned ?? []).includes(id))] };
+  },
 };
 
 function initialState(): AppState {

@@ -20,8 +20,8 @@ export type ThemeChallenge = {
   lead: string;
   start: string;
   end: string;
-  /** 参加でもらえるシール（config/stickers.ts）とポイント。ポイントの数値は【未定】の仮 */
-  reward: { stickerId: string; points: number };
+  /** 参加でもらえるシール（config/stickers.ts）とポイント（config/points.ts）。items＝ときどきのおまけ（交換所の id：瓶の色・形、ペンなど） */
+  reward: { stickerId: string; points: number; items?: string[] };
 };
 
 export const THEME_CHALLENGES: ThemeChallenge[] = [
@@ -46,8 +46,8 @@ export type PhotoChallenge = {
   slug: string;
   /** この日から「いまのお題」。次のお題が始まると「これまで」に回る */
   start: string;
-  /** 参加でもらえるポイント（数値は【未定】の仮） */
-  reward: { points: number };
+  /** 参加でもらえるポイント（config/points.ts）。items＝ときどきのおまけ（交換所の id） */
+  reward: { points: number; items?: string[] };
 };
 
 /** 古い順に書く */

@@ -94,10 +94,12 @@ export function updateCollection(collectionId: string, patch: CollectionPatch) {
 }
 
 /** チャレンジに参加する：作品を残し、シールとポイントを受け取る */
-export function joinChallenge(entry: ChallengeEntry, reward: { stickerId?: string; points: number }) {
+export function joinChallenge(entry: ChallengeEntry, reward: { stickerId?: string; points: number; items?: string[] }) {
   logEvent('challenge_join', entry.challengeId);
+  const gifts = (reward.items ?? []).filter((id) => !state.owned.includes(id));
   update({
     ...state,
+    owned: gifts.length ? [...state.owned, ...gifts] : state.owned,
     challengeEntries: [...state.challengeEntries, entry],
     stickers: reward.stickerId && !state.stickers.includes(reward.stickerId) ? [...state.stickers, reward.stickerId] : state.stickers,
     points: state.points + reward.points,
