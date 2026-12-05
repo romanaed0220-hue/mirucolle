@@ -751,3 +751,26 @@
 .promo-lead { font-weight: 700; }
 .promo-note { margin: 0; }
 .promo-card .feed-actions { padding: 0; }
+
+/* おとしもの（A）のはじめての説明：暗くして、この 1 枚だけ明るく（仕様 7.3） */
+.odai-dim { position: fixed; inset: 0; z-index: 20; background: rgba(26, 26, 26, .62); animation: odai-dim-in .35s ease-out both; }
+@keyframes odai-dim-in { from { opacity: 0; } }
+.connect-screen.odai-spot .stack { position: relative; z-index: 21; }
+.connect-screen.odai-spot .stack-card:not([data-depth="0"]) { visibility: hidden; }
+.odai-intro {
+  position: absolute; bottom: 12px; left: 50%; z-index: 23; width: min(88%, 340px); transform: translateX(-50%);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; animation: tip-in-c .45s cubic-bezier(.3, 1.6, .5, 1) .2s both;
+}
+.odai-intro-text { margin: 0; font-weight: 800; line-height: 1.7; }
+.odai-intro-btns { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.odai-sparkles { position: absolute; inset: 0; z-index: 22; pointer-events: none; }
+.os { position: absolute; width: 18px; height: 18px; background: var(--c-yellow); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: os-twinkle 1.6s ease-in-out infinite; }
+.os-0 { top: 26%; left: 6%; }
+.os-1 { top: 34%; right: 5%; width: 24px; height: 24px; animation-delay: .4s; background: var(--c-pink); }
+.os-2 { top: 58%; left: 4%; width: 14px; height: 14px; animation-delay: .8s; background: #fff; }
+.os-3 { top: 70%; right: 7%; animation-delay: .2s; background: #fff; }
+.os-4 { bottom: 10%; left: 12%; width: 22px; height: 22px; animation-delay: 1s; background: var(--c-teal); }
+.os-5 { top: 22%; right: 18%; width: 12px; height: 12px; animation-delay: .6s; }
+@keyframes os-twinkle { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.celebrate-first { background: var(--c-yellow); border: var(--border); border-radius: var(--r-md); padding: 8px 12px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.celebrate-first p { margin: 0; }

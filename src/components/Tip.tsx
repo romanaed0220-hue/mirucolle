@@ -9,7 +9,7 @@ import { STORAGE_PREFIX } from '../config/env';
 import { logEvent } from '../data/events';
 import { t } from '../i18n';
 
-export type TipId = 'connect-ask' | 'connect-swipe' | 'trace' | 'collect';
+export type TipId = 'connect-ask' | 'connect-swipe' | 'trace' | 'collect' | 'odai-intro' | 'odai-done';
 
 const KEY = `${STORAGE_PREFIX}:tips`;
 

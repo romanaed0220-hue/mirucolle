@@ -71,15 +71,30 @@ export function ConnectScreen() {
   const topItem = ITEMS[index];
   // 1 回だけの説明：はじめての「先に描く」カード／はじめての見るだけのカード（一度に 1 つ）
   const isAsk = !!topItem && (topItem.kind === 'ask' || topItem.kind === 'odai') && !myTraces[topItem.id];
-  const [askTip, doneAsk] = useTip('connect-ask', isAsk && !drawing);
+  // おとしもの（A）がはじめて上に来たときだけ：暗くして、この 1 枚を特別に見せる（仕様 7.3）
+  const [odaiIntro, doneOdaiIntro] = useTip('odai-intro', !!topItem && topItem.kind === 'odai' && !myTraces[topItem.id] && !drawing && !celebrateId);
+  const [askTip, doneAsk] = useTip('connect-ask', isAsk && !drawing && !odaiIntro);
   const [swipeTip, doneSwipe] = useTip('connect-swipe', !!topItem && !isAsk && !drawing);
-  const go = (i: number) => { if (askTip) doneAsk(); if (swipeTip) doneSwipe(); savedIndex = i; setIndex(i); };
+  const go = (i: number) => { if (odaiIntro) doneOdaiIntro(); if (askTip) doneAsk(); if (swipeTip) doneSwipe(); savedIndex = i; setIndex(i); };
   useEffect(() => { if (topItem) logEvent('card', `${topItem.kind}:${topItem.id}`); }, [topItem?.id]);
-  const startDraw = (it: FeedItem) => { if (askTip) doneAsk(); logEvent('draw_start', it.kind); setDrawing(it); };
+  const startDraw = (it: FeedItem) => { if (odaiIntro) doneOdaiIntro(); if (askTip) doneAsk(); logEvent('draw_start', it.kind); setDrawing(it); };
   const cancelDraw = () => { if (drawing) logEvent('draw_cancel', drawing.kind); setDrawing(null); };
 
   return (
-    <div class="screen fill connect-screen">
+    <div class={`screen fill connect-screen${odaiIntro ? ' odai-spot' : ''}`}>
+      {odaiIntro && topItem && (
+        <>
+          <div class="odai-dim" aria-hidden="true" onClick={doneOdaiIntro} />
+          <div class="odai-sparkles" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i class={`os os-${i}`} />)}</div>
+          <div class="odai-intro card" role="note">
+            <p class="odai-intro-text">{t('おや…？ だれかが落とした写真が出てきたみたい。')}<br />{t('上に形を描いても、よさそう…')}</p>
+            <div class="odai-intro-btns">
+              <button class="btn-text small" onClick={doneOdaiIntro}>{t('あとで')}</button>
+              <button class="btn primary small" onClick={() => startDraw(topItem)}>{t('描いてみる')}</button>
+            </div>
+          </div>
+        </>
+      )}
       {askTip && (
         <Tip class="tip-connect" onClose={doneAsk}>
           {L({
