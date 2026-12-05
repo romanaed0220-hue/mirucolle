@@ -38,7 +38,7 @@ export function Celebrate({ challenge, entry, next, onGoNext, onClose }: Props) 
     outline: entry.outline, details: entry.details, outlinePen: entry.outlinePen, detailPens: entry.detailPens };
 
   return (
-    <div class="overlay celebrate" role="dialog" aria-modal="true" aria-label={t('参加しました')} onClick={onClose}>
+    <div class="overlay celebrate" role="dialog" aria-modal="true" aria-label={t('描きました')} onClick={onClose}>
       <div class="confetti" aria-hidden="true">
         {pieces.map((p) => (
           <i class={`cf cf-${p.kind}`} style={{
@@ -52,7 +52,7 @@ export function Celebrate({ challenge, entry, next, onGoNext, onClose }: Props) 
       <div class="card celebrate-card" onClick={(e) => e.stopPropagation()}>
         <button class="icon-btn celebrate-x" aria-label={t('閉じる')} onClick={onClose}><X size={18} strokeWidth={2.6} /></button>
         <span class="chip celebrate-chip">{challenge.label}：{challenge.theme}</span>
-        <h2 class="head celebrate-title">{t('参加しました！')}</h2>
+        <h2 class="head celebrate-title">{t('描きました！')}</h2>
         <div class="celebrate-work">
           <ShapeSticker shape={shape} maxSide={120} uid="celebrate" src={samplePhotoURL(challenge.slug)} />
           <p class="head celebrate-name">{entry.name}</p>

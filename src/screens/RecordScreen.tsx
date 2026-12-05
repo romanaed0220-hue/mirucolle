@@ -123,7 +123,7 @@ export function RecordScreen() {
         <p class="small muted record-note">{t('なぞった内側が切り抜かれて、収集に入ります。')}</p>
         {!hintBelow && <HintCard />}
 
-        {(challenge && !joined) || photoNow ? <h3 class="head record-h">{t('いまのお題')}</h3> : null}
+        {challenge && !joined ? <h3 class="head record-h">{t('いまのお題')}</h3> : null}
         {challenge && !joined && (
           <section ref={challengeRef} class="card challenge-card" aria-label={challenge.label}>
             <div class="challenge-art"><StickerArt id={challenge.reward.stickerId} /></div>
@@ -146,7 +146,7 @@ export function RecordScreen() {
             <span class="odai-card-text">
               <span class="chip odai-card-chip">{photoNow.label}</span>
               <b class="head">{photoNow.theme}</b>
-              <span class="small muted">{photoJoined ? t('参加ずみ・みんなの見え方を見る') : t('みんなで同じ写真に描くお題')}</span>
+              <span class="small muted">{photoJoined ? t('描いた・みんなの見え方を見る') : t('だれかが落とした写真。描いても…いいのかな！？')}</span>
             </span>
             {photoJoined ? <Check size={20} strokeWidth={2.8} /> : <ChevronRight size={20} strokeWidth={2.6} />}
           </button>
@@ -165,7 +165,7 @@ export function RecordScreen() {
         {past.length > 0 && (
           <button class="card past-link" onClick={() => setPastAll(true)}>
             <History size={20} strokeWidth={2.4} />
-            <span class="past-link-text"><b>{t('これまでのお題')}</b><span class="small muted">{t('見る・あとから参加する')}</span></span>
+            <span class="past-link-text"><b>{t('これまでのおとしもの・お題')}</b><span class="small muted">{t('見る・あとから参加する')}</span></span>
             <ChevronRight size={20} strokeWidth={2.6} />
           </button>
         )}
@@ -173,7 +173,7 @@ export function RecordScreen() {
         {pending.length > 0 && (
           <button class="card past-link" onClick={() => setPendingOpen(true)}>
             <FlaskConical size={20} strokeWidth={2.4} />
-            <span class="past-link-text"><b>{t('収集に入れていない作品')}</b><span class="small muted">{t('お題の作品は、収集に入れないと 3 日で消えます')}</span></span>
+            <span class="past-link-text"><b>{t('収集に入れていない作品')}</b><span class="small muted">{t('お題・おとしものの作品は、収集に入れないと 3 日で消えます')}</span></span>
             <ChevronRight size={20} strokeWidth={2.6} />
           </button>
         )}

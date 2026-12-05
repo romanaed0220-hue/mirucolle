@@ -189,6 +189,7 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
         <Photo item={item} />
         {isOdai && <span class="chip feed-tag">{item.odaiTitle}</span>}
         <div class="feed-body">
+          {isOdai && <p class="small feed-drop">{t('だれかが落とした写真…？ 描いても、いいのかな！？')}</p>}
           <h2 class="head feed-q">{L({ ja: <>あなたには<br />何に見えますか？</>, zh: <>你觉得<br />它像什么？</> })}</h2>
           <p class="small feed-rule">
             <Lock size={14} strokeWidth={2.4} />

@@ -1,7 +1,7 @@
 /*
  * 運営のチャレンジ（お題）。バックエンドがないので、ここに書いたものを「運営が出したお題」とみなす。
  * docs/01-app-spec.md 5.1
- *  - A 官方照片型：つながりの 1 枚目。同じ写真にみんなが描く。いちばん新しく始まったものが「いま」、それより前は「これまで」
+ *  - A 官方照片型（画面上の名前は「おとしもの」：だれかが落とした写真に、こっそり描く。2026-12-05）：つながりの 1 枚目。同じ写真にみんなが描く。いちばん新しく始まったものが「いま」、それより前は「これまで」
  *  - B 主題型：記録の入口。テーマだけ出して、写真は自分で見つけて撮る。参加すると入口が消える
  * 日付は端末のローカル日付で比べる（YYYY-MM-DD、両端を含む）。
  */
@@ -52,11 +52,11 @@ export type PhotoChallenge = {
 
 /** 古い順に書く */
 export const PHOTO_CHALLENGES: PhotoChallenge[] = [
-  { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のお題'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: PHOTO_ODAI_POINTS } },
-  { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のお題'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: PHOTO_ODAI_POINTS } },
-  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: L({ ja: '木のこぶ', zh: '脸' }), slug: 'kobu', start: '2026-11-01', reward: { points: PHOTO_ODAI_POINTS } },
-  { id: 'photo-2026-12-bubble', kind: 'photo', label: t('12月のお題'), theme: t('こおったシャボン玉'), slug: 'frozen-bubble', start: '2026-12-01', reward: { points: PHOTO_ODAI_POINTS } },
-  { id: 'photo-2027-01-mochi', kind: 'photo', label: t('1月のお題'), theme: t('鏡もち'), slug: 'kagami-mochi', start: '2027-01-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のおとしもの'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のおとしもの'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のおとしもの'), theme: L({ ja: '木のこぶ', zh: '脸' }), slug: 'kobu', start: '2026-11-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-12-bubble', kind: 'photo', label: t('12月のおとしもの'), theme: t('こおったシャボン玉'), slug: 'frozen-bubble', start: '2026-12-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2027-01-mochi', kind: 'photo', label: t('1月のおとしもの'), theme: t('鏡もち'), slug: 'kagami-mochi', start: '2027-01-01', reward: { points: PHOTO_ODAI_POINTS } },
 ];
 
 const today = (now = new Date()) => now.toLocaleDateString('sv-SE');

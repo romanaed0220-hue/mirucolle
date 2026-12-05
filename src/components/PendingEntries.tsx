@@ -21,7 +21,7 @@ export function PendingEntries({ onClose }: { onClose: () => void }) {
         <h2 class="head friend-name">{t('収集に入れていない作品')}</h2>
       </header>
       <div class="past-list-body">
-        <p class="small muted">{t('お題に参加した作品で、まだ収集に入れていないものです。参加した日から {n} 日たつと消えます（参加したことは残ります）。', { n: ENTRY_KEEP_DAYS })}</p>
+        <p class="small muted">{t('お題やおとしものに描いた作品で、まだ収集に入れていないものです。描いた日から {n} 日たつと消えます（描いたことは残ります）。', { n: ENTRY_KEEP_DAYS })}</p>
         <ul class="pending-list">
           {list.map((e) => {
             const c = ALL.find((x) => x.id === e.challengeId);

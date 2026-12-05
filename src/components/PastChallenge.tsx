@@ -92,8 +92,8 @@ function PhotoPast({ c }: { c: PhotoChallenge }) {
         {!entry && (
           <>
             <button class="btn primary block" disabled={points < MAKEUP_PRICE}
-              onClick={() => { if (confirm(t('{n} ポイントで、このお題にあとから参加しますか？', { n: MAKEUP_PRICE }))) setDrawing(true); }}>
-              <Pencil size={16} strokeWidth={2.4} />{t('あとから参加する（{n} pt）', { n: MAKEUP_PRICE })}
+              onClick={() => { if (confirm(t('{n} ポイントで、この写真にあとから描きますか？', { n: MAKEUP_PRICE }))) setDrawing(true); }}>
+              <Pencil size={16} strokeWidth={2.4} />{t('あとから描く（{n} pt）', { n: MAKEUP_PRICE })}
             </button>
             {points < MAKEUP_PRICE && <p class="small muted past-note">{t('ポイントが足りません（いま {n} pt）。開催中のお題に参加するともらえます。', { n: points })}</p>}
           </>
@@ -102,7 +102,7 @@ function PhotoPast({ c }: { c: PhotoChallenge }) {
 
       {drawing && (
         <Portal>
-          <TraceFlow photoURL={samplePhotoURL(c.slug)} aspect={a} topic={`${c.label}：${c.theme}`} saveLabel={t('参加する')}
+          <TraceFlow photoURL={samplePhotoURL(c.slug)} aspect={a} topic={`${c.label}：${c.theme}`} saveLabel={t('できた')}
             onClose={() => setDrawing(false)}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               joinChallenge(

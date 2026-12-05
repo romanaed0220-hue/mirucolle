@@ -44,7 +44,7 @@ export function PastList({ items, onOpen, onClose }: { items: C[]; onOpen: (id: 
     <div class="flow past-list">
       <header class="flow-head">
         <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
-        <h2 class="head friend-name">{t('これまでのお題')}</h2>
+        <h2 class="head friend-name">{t('これまでのおとしもの・お題')}</h2>
       </header>
       <div class="cat-tabs" role="tablist">
         {FILTERS.map((f) => (

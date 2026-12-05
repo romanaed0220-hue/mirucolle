@@ -108,7 +108,7 @@ export function ConnectScreen() {
             photoURL={drawing.photo}
             aspect={drawing.aspect}
             topic={drawing.odaiTitle}
-            saveLabel={t('参加する')}
+            saveLabel={t('できた')}
             onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               const ch = PHOTO_CHALLENGES.find((c) => c.id === drawing.challengeId)!;
