@@ -163,8 +163,8 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
     // 自分の投稿だけ、カードの縁どりにする（かざるで選んだもの。古い形はもちもので選んだもの）
     return (
       <article class={`card feed-card${item.ownPhotoId ? cardFrameClass(item.card !== undefined ? item.card || undefined : equippedCard) : ''}`}>
-        <Photo item={item}>{overlay(item.aspect, item.ownPhotoId ? (
-          // 自分の投稿は、描いたときのペンのまま
+        <Photo item={item}>{overlay(item.aspect, item.ownPhotoId || tr.outlinePen ? (
+          // 1 つの見え方だけのカードは、描いたときのペンのまま（ペンの記録がない古い見え方だけ黒）
           <>
             <PenPath d={toSvgPath(tr.outline, item.aspect, 1, true)} pen={tr.outlinePen} base={4} halo={4} />
             {tr.details.map((d, i) => <PenPath d={toSvgPath(d, item.aspect, 1, false)} pen={tr.detailPens?.[i]} base={4} halo={4} />)}
