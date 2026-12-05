@@ -793,3 +793,12 @@
 .survey-err { color: #D93A2B; font-weight: 700; }
 .survey-done { align-items: center; text-align: center; padding-top: 40px; }
 .survey-done-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--c-teal); border: var(--border); box-shadow: var(--hard-sm); }
+
+/* ともだちに見える名前（FriendsScreen の ProfileSetup） */
+.profile-setup { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; }
+.profile-setup p { margin: 0; }
+.profile-preview { display: flex; justify-content: center; }
+.profile-colors { display: flex; justify-content: center; gap: 10px; }
+.profile-color { width: 36px; height: 36px; border-radius: 50%; border: var(--border); }
+.profile-color.on { box-shadow: var(--hard-sm); transform: translateY(-2px); outline: 3px solid var(--c-ink); outline-offset: 2px; }
+.friend-empty { list-style: none; padding: 8px 4px; }

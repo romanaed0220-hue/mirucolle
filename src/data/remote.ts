@@ -109,9 +109,10 @@ type PostMeta = { shapeId: string; photoId: string; aspect: number; trace: Remot
 type Op =
   | { t: 'trace'; photoKey: string; trace: RemoteTrace; createdAt: string }
   | { t: 'post'; meta: PostMeta }
-  | { t: 'unpost'; shapeId: string };
+  | { t: 'unpost'; shapeId: string }
+  | { t: 'fevent'; id: string; to: string; kind: 'polish' | 'candy'; jarClientId: string; candy?: string };
 
-const opKey = (o: Op) => (o.t === 'trace' ? `trace:${o.photoKey}` : `shape:${o.t === 'post' ? o.meta.shapeId : o.shapeId}`);
+const opKey = (o: Op) => (o.t === 'trace' ? `trace:${o.photoKey}` : o.t === 'fevent' ? `fevent:${o.id}` : `shape:${o.t === 'post' ? o.meta.shapeId : o.shapeId}`);
 
 function enqueue(op: Op) {
   if (!isConnected()) return;
@@ -154,7 +155,13 @@ export async function flush(): Promise<void> {
 
 async function send(op: Op) {
   const posts = read<Record<string, string>>(K_POSTS, {});
-  if (op.t === 'trace') {
+  if (op.t === 'fevent') {
+    try {
+      await api('/friend-events', { method: 'POST', body: JSON.stringify({ to: op.to, kind: op.kind, jarClientId: op.jarClientId, candy: op.candy }) });
+    } catch (e) {
+      if (!(e instanceof HttpError) || e.status !== 409) throw e; // 409＝きょうはもう送った：送れたのと同じ
+    }
+  } else if (op.t === 'trace') {
     await api('/traces', { method: 'PUT', body: JSON.stringify({ photoKey: op.photoKey, trace: op.trace, createdAt: op.createdAt }) });
   } else if (op.t === 'post') {
     const blob = await loadPhoto(op.meta.photoId);
@@ -210,4 +217,121 @@ export function startRemote() {
   void flush().then(refreshFeed);
   window.addEventListener('online', () => { void flush(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void flush().then(refreshFeed); });
+}
+
+// ---- ともだち（仕様 5.4：テスターは全員自動でともだち。docs/07 第 10 節）----
+
+export type RemoteJarShape = { clientId: string; name: string; aspect: number; trace: RemoteTrace; photoUrl: string };
+export type RemoteJar = { clientId: string; theme: string; bottleId: string; jarShape: string; shapes: RemoteJarShape[] };
+export type RemoteFriend = { friendId: string; name: string; color: string; updatedAt: string; jars: RemoteJar[] };
+export type FriendNews = { id: string; name: string; color: string; kind: 'polish' | 'candy'; candy?: string; at: string };
+type Me = { friendId: string; name: string; color: string };
+
+const K_ME = `${STORAGE_PREFIX}:me`;
+const K_FRIENDS = `${STORAGE_PREFIX}:remote-friends`;
+const K_JARPHOTOS = `${STORAGE_PREFIX}:jar-photos`;
+const K_NEWS = `${STORAGE_PREFIX}:friend-news`;
+
+/** ともだちに見える名前（まだ決めていなければ null） */
+export const myProfile = (): Me | null => read<Me | null>(K_ME, null);
+
+export async function saveProfile(name: string, color: string): Promise<boolean> {
+  try {
+    const r = await api<{ friendId: string }>('/me', { method: 'PUT', body: JSON.stringify({ name, color }) });
+    write(K_ME, { friendId: r.friendId, name, color });
+    friendNotify();
+    return true;
+  } catch { return false; }
+}
+
+let friendsCache: RemoteFriend[] = read<RemoteFriend[]>(K_FRIENDS, []);
+const friendListeners = new Set<() => void>();
+const friendNotify = () => friendListeners.forEach((f) => f());
+
+/** ほかのテスター（ともだち）を取る。失敗したら前に取ったもの */
+export async function refreshFriends(): Promise<void> {
+  if (!isConnected()) return;
+  try {
+    friendsCache = (await api<{ friends: RemoteFriend[] }>('/friends')).friends;
+    write(K_FRIENDS, friendsCache);
+    friendNotify();
+  } catch { /* 前のまま */ }
+}
+
+export function useRemoteFriends(): { me: Me | null; friends: RemoteFriend[] } {
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const on = () => setN((n) => n + 1);
+    friendListeners.add(on);
+    return () => { friendListeners.delete(on); };
+  }, []);
+  return { me: myProfile(), friends: friendsCache };
+}
+
+/** みがいた・あめをあげた を相手に届ける（順番待ちに入れる） */
+export function queueFriendEvent(to: string, kind: 'polish' | 'candy', jarClientId: string, candy?: string) {
+  enqueue({ t: 'fevent', id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, to, kind, jarClientId, candy });
+}
+
+/** 届いたできごと（おとどけに出す分）。新しい順 */
+export const friendNews = (): FriendNews[] => read<FriendNews[]>(K_NEWS, []);
+
+/**
+ * ともだちから届いたできごとを受け取る。onCandy で自分の「きょうの瓶」にあめを入れてもらい、
+ * 入れられたら（瓶があれば）サーバーに「受け取った」と返す。瓶がまだなければ、次に開いたときにもう一度
+ */
+export async function receiveRemoteEvents(deliver: (e: { id: string; kind: 'polish' | 'candy'; candy?: string; from: string }) => boolean): Promise<void> {
+  if (!isConnected() || !myProfile()) return;
+  try {
+    const { events } = await api<{ events: { id: string; from: string; fromName: string; fromColor: string; kind: 'polish' | 'candy'; candy?: string; createdAt: string }[] }>('/friend-events');
+    const done: string[] = [];
+    const news = friendNews();
+    for (const e of events) {
+      if (!deliver({ id: `r-${e.id}`, kind: e.kind, candy: e.candy, from: e.from })) continue;
+      done.push(e.id);
+      if (!news.some((n) => n.id === e.id)) news.unshift({ id: e.id, name: e.fromName, color: e.fromColor, kind: e.kind, candy: e.candy, at: e.createdAt });
+    }
+    if (!done.length) return;
+    write(K_NEWS, news.slice(0, 200));
+    await api('/friend-events/ack', { method: 'POST', body: JSON.stringify({ ids: done }) });
+    friendNotify();
+  } catch { /* 次に開いたとき */ }
+}
+
+type JarSource = { collections: { id: string; theme: string; bottleId: string; jarShape: string; createdAt: string; shapeIds: string[] }[];
+  shapes: { id: string; name: string; photoId: string; aspect: number; outline: Point[]; details: Point[][]; outlinePen?: PenStyle; detailPens?: PenStyle[] }[] };
+
+let jarTimer: ReturnType<typeof setTimeout> | undefined;
+/** 自分の瓶をサーバーに送る（ともだちが見られるように）。何度も呼ばれても、少し待ってまとめて 1 回 */
+export function scheduleJarSync(get: () => JarSource) {
+  if (!isConnected() || !myProfile()) return;
+  clearTimeout(jarTimer);
+  jarTimer = setTimeout(() => { void syncJars(get()); }, 1500);
+}
+
+async function syncJars(src: JarSource) {
+  const urls = read<Record<string, string>>(K_JARPHOTOS, {});
+  try {
+    const jars: RemoteJar[] = [];
+    for (const c of src.collections) {
+      const shapes: RemoteJarShape[] = [];
+      for (const id of c.shapeIds) {
+        const sh = src.shapes.find((x) => x.id === id);
+        if (!sh) continue;
+        if (!urls[sh.id]) {
+          const blob = await loadPhoto(sh.photoId);
+          if (!blob) continue;
+          const fd = new FormData();
+          fd.append('photo', blob, 'photo.jpg');
+          fd.append('clientId', sh.id);
+          urls[sh.id] = (await api<{ photoUrl: string }>('/jar-photos', { method: 'POST', body: fd })).photoUrl;
+          write(K_JARPHOTOS, urls);
+        }
+        shapes.push({ clientId: sh.id, name: sh.name, aspect: sh.aspect, photoUrl: urls[sh.id],
+          trace: { name: sh.name, outline: sh.outline, details: sh.details, outlinePen: sh.outlinePen, detailPens: sh.detailPens } });
+      }
+      jars.push({ clientId: c.id, theme: c.theme, bottleId: c.bottleId, jarShape: c.jarShape, shapes });
+    }
+    await api('/jars', { method: 'PUT', body: JSON.stringify({ jars }) });
+  } catch { /* 次に変えたとき・開いたとき */ }
 }

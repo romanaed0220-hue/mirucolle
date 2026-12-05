@@ -7,7 +7,7 @@ import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type 
 import { logEvent } from './events';
 import { FRIEND_EVENTS, todayJarIndex } from '../config/friends';
 import { CANDY_POINTS, POLISH_POINTS, RECORD_DAILY, RECORD_POINTS, TRACE_DAILY, TRACE_POINTS } from '../config/points';
-import { queuePost, queueUnpost } from './remote';
+import { isConnected, queuePost, queueUnpost, receiveRemoteEvents, scheduleJarSync } from './remote';
 
 const todayStr = () => new Date().toLocaleDateString('sv-SE');
 
@@ -66,6 +66,7 @@ export function renameShape(shapeId: string, name: string) {
   if (!n) return;
   logEvent('rename');
   update({ ...state, shapes: state.shapes.map((s) => (s.id === shapeId ? { ...s, name: n } : s)) });
+  scheduleJarSync(getState);
 }
 
 /** 形をつながりに投稿する／取り消す */
@@ -87,11 +88,13 @@ export function setPosted(shapeId: string, posted: boolean) {
 export function addCollection(c: Collection) {
   logEvent('collection_create', String(c.shapeIds.length));
   update({ ...state, collections: [...state.collections, c], publishCount: state.publishCount + 1 });
+  scheduleJarSync(getState);
 }
 
 /** コレクション（瓶）を消す。中の形そのものは収集に残る */
 export function deleteCollection(collectionId: string) {
   update({ ...state, collections: state.collections.filter((c) => c.id !== collectionId) });
+  scheduleJarSync(getState);
 }
 
 export type CollectionPatch = { theme: string; shapeIds: string[]; bottleId: string; jarShape: string };
@@ -102,6 +105,7 @@ export function updateCollection(collectionId: string, patch: CollectionPatch) {
     ...state,
     collections: state.collections.map((c) => (c.id === collectionId ? { ...c, ...patch } : c)),
   });
+  scheduleJarSync(getState);
 }
 
 /** チャレンジに参加する：作品を残し、シールとポイントを受け取る */
@@ -249,6 +253,8 @@ export function myTodayJar(): Collection | null {
  * あめは自分の「きょうの瓶」に入って待っている（瓶をふると受け取ってポイント）。瓶がまだなければ、瓶ができるまで待つ
  */
 export function receiveFriendEvents() {
+  // テスト用サーバーにつながる端末は、見本ではなく本物のともだちから（仕様 5.4）
+  if (isConnected()) { void receiveRemoteEvents(deliverRemoteEvent); return; }
   const start = new Date(state.firstOpenedAt).getTime();
   const days = Math.floor((Date.now() - start) / 86400000);
   const due = FRIEND_EVENTS.filter((e) => e.day <= days && !state.friends.seen.includes(e.id));
@@ -265,6 +271,18 @@ export function receiveFriendEvents() {
     seen.push(e.id);
   }
   update({ ...state, myCandies, friends: { ...state.friends, seen, eventJar } });
+}
+
+/** 本物のともだちからのできごとを、自分の「きょうの瓶」に届ける。瓶がまだなければ false（あとでもう一度） */
+function deliverRemoteEvent(e: { id: string; kind: 'polish' | 'candy'; candy?: string; from: string }): boolean {
+  if (state.friends.seen.includes(e.id)) return true;
+  const jar = myTodayJar();
+  if (!jar) return false;
+  const myCandies = e.kind === 'candy'
+    ? { ...state.myCandies, [jar.id]: [...(state.myCandies[jar.id] ?? []), { id: newId(), type: e.candy ?? 'pink', from: e.from } as CandyPiece] }
+    : state.myCandies;
+  update({ ...state, myCandies, friends: { ...state.friends, seen: [...state.friends.seen, e.id], eventJar: { ...state.friends.eventJar, [e.id]: jar.id } } });
+  return true;
 }
 
 /** 瓶をふって、届いているあめを全部受け取る。受け取った数を返す */

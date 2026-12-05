@@ -7,11 +7,34 @@ import { BUNDLED_TRACES } from './feed';
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import type { Collection, Shape } from '../data/storage';
 import { t } from '../i18n';
+import type { RemoteFriend } from '../data/remote';
+
+/** サーバーで受け取ったテスターを、見本のともだちと同じ形にする */
+export function remoteToFriend(rf: RemoteFriend): Friend {
+  return {
+    id: rf.friendId, name: rf.name, color: rf.color, real: true,
+    jars: rf.jars.map((j) => {
+      const src: Record<string, string> = {};
+      const shapes: Shape[] = j.shapes.map((sh) => {
+        const id = `${rf.friendId}-${sh.clientId}`;
+        src[id] = sh.photoUrl;
+        return { id, createdAt: '', name: sh.name, photoId: '', aspect: sh.aspect, outline: sh.trace.outline, details: sh.trace.details, outlinePen: sh.trace.outlinePen, detailPens: sh.trace.detailPens };
+      });
+      return { theme: j.theme, bottleId: j.bottleId, jarShape: j.jarShape, shapes: [], real: { clientId: j.clientId, shapes, src } };
+    }),
+  };
+}
 
 export { POLISH_POINTS, CANDY_POINTS } from './points';
 
-export type FriendJar = { theme: string; bottleId: string; jarShape: string; shapes: string[] /* slug（その写真の 1 つめの見え方） */ };
-export type Friend = { id: string; name: string; color: string; jars: FriendJar[] };
+export type FriendJar = {
+  theme: string; bottleId: string; jarShape: string;
+  shapes: string[] /* 見本：slug（その写真の 1 つめの見え方） */;
+  /** 本物のともだち（テスト用サーバー）の瓶：瓶の id と、中の形・写真 */
+  real?: { clientId: string; shapes: Shape[]; src: Record<string, string> };
+};
+/** real：テスト用サーバーのほかのテスター（id はサーバーの friendId） */
+export type Friend = { id: string; name: string; color: string; jars: FriendJar[]; real?: boolean };
 
 export const FRIENDS: Friend[] = [
   { id: 'mio', name: t('みお'), color: '#FF8FB1', jars: [
@@ -39,11 +62,14 @@ export function todayJarIndex(owner: string, count: number, day = new Date().toL
 export const dustyJarIndex = (f: Friend) => todayJarIndex(f.id, f.jars.length);
 
 /** 瓶をひとつ区別するキー */
-export const jarKey = (f: Friend, i: number) => `${f.id}:${i}`;
+export const jarKey = (f: Friend, i: number) => `${f.id}:${f.jars[i]?.real?.clientId ?? i}`;
 
 /** ともだちの瓶を、自分の瓶と同じ形（Collection＋Shape）にする。写真は運営の見本 */
 export function friendJar(f: Friend, i: number): { collection: Collection; shapes: Shape[]; src: Record<string, string> } {
   const jar = f.jars[i];
+  if (jar.real) {
+    return { collection: { id: jarKey(f, i), createdAt: '', theme: jar.theme, shapeIds: jar.real.shapes.map((s) => s.id), bottleId: jar.bottleId, jarShape: jar.jarShape }, shapes: jar.real.shapes, src: jar.real.src };
+  }
   const src: Record<string, string> = {};
   const shapes: Shape[] = [];
   for (const slug of jar.shapes) {

@@ -7,20 +7,24 @@ import { CandyArt, CANDIES } from '../components/CandyArt';
 import { JarFog } from '../components/JarFog';
 import { Portal } from '../components/Portal';
 import { bottleById } from '../config/bottles';
-import { CANDY_POINTS, FRIEND_EVENTS, FRIENDS, POLISH_POINTS, dustyJarIndex, friendById, friendJar, jarKey, type Friend } from '../config/friends';
-import { giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
+import { CANDY_POINTS, FRIEND_EVENTS, FRIENDS, POLISH_POINTS, dustyJarIndex, friendById, friendJar, jarKey, remoteToFriend, type Friend } from '../config/friends';
+import { getState, giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
+import { friendNews, isConnected, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
 import { href } from '../router';
 import { requestOrientationPermission } from '../lib/orientation';
 import { L, t } from '../i18n';
 
-export function Avatar({ f, size = 'm' }: { f: Friend; size?: 's' | 'm' }) {
+export function Avatar({ f, size = 'm' }: { f: { name: string; color: string }; size?: 's' | 'm' }) {
   return <span class={`avatar avatar-${size}`} style={{ background: f.color }} aria-hidden="true">{f.name[0]}</span>;
 }
 
-function NewsItem({ e }: { e: (typeof FRIEND_EVENTS)[number] }) {
-  const f = friendById(e.friend)!;
+/** おとどけ 1 件（見本のともだち・本物のともだちの両方） */
+type News = { key: string; name: string; color: string; kind: 'polish' | 'candy'; candy?: string };
+
+function NewsItem({ e }: { e: News }) {
+  const f = e;
   const { friends, myCandies } = useAppState();
-  const jarId = friends.eventJar[e.id];
+  const jarId = friends.eventJar[e.key];
   const waiting = e.kind === 'candy' && !!jarId && (myCandies[jarId] ?? []).length > 0;
   // タップで、届いた瓶を開く（ふって、あめを受け取る）
   const open = () => {
@@ -42,23 +46,41 @@ function NewsItem({ e }: { e: (typeof FRIEND_EVENTS)[number] }) {
   );
 }
 
+const COLORS = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'];
+
 export function FriendsScreen() {
   const { friends, firstOpenedAt } = useAppState();
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
-  useEffect(() => { receiveFriendEvents(); }, []);
-  const open = openId ? friendById(openId) : null;
+  // テスト用サーバーにつながる端末は、本物のテスター（全員自動でともだち）。ほかは見本の 3 人（仕様 5.4）
+  const connected = isConnected();
+  const remote = useRemoteFriends();
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { receiveFriendEvents(); if (connected) void refreshFriends(); }, []);
+  const list: Friend[] = connected ? remote.friends.map(remoteToFriend) : FRIENDS;
+  const open = openId ? list.find((f) => f.id === openId) ?? null : null;
   const today = new Date().toLocaleDateString('sv-SE');
-  const news = FRIEND_EVENTS.filter((e) => friends.seen.includes(e.id)).reverse();
+  const news: News[] = connected
+    ? friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, kind: n.kind, candy: n.candy }))
+    : FRIEND_EVENTS.filter((e) => friends.seen.includes(e.id)).reverse().map((e) => {
+      const f = friendById(e.friend)!;
+      return { key: e.id, name: f.name, color: f.color, kind: e.kind, candy: e.candy };
+    });
   const code = `MIRU-${firstOpenedAt.replace(/\D/g, '').slice(-4)}`;
+
+  if (connected && (!remote.me || editing)) {
+    return <ProfileSetup initial={remote.me} onDone={() => setEditing(false)} />;
+  }
 
   return (
     <div class="screen">
       <div class="screen-inner friends">
         <div class="card friends-intro">
           <p class="small">{L({ ja: <><b>みがく</b>：くもった瓶を指でこすると、あなたにポイントが入ります。<br /><b>あめ</b>：ともだちの瓶にあめを入れると、ともだちにポイントが入ります（1人につき1日1つ）。</>, zh: <><b>擦亮</b>：用手指擦起雾的瓶子，你能获得积分。<br /><b>糖果</b>：往朋友的瓶子里放糖果，朋友能获得积分（每人每天限 1 颗）。</> })}</p>
-          <p class="small muted">{t('※テスト版では、見本のともだちが3人います。')}</p>
+          {connected
+            ? <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
+            : <p class="small muted">{t('※テスト版では、見本のともだちが3人います。')}</p>}
         </div>
 
         {news.length > 0 && (
@@ -73,7 +95,8 @@ export function FriendsScreen() {
 
         <h3 class="head record-h">{t('ともだち')}</h3>
         <ul class="friend-list">
-          {FRIENDS.map((f) => {
+          {connected && !list.length && <li class="small muted friend-empty">{t('まだだれもいません。ほかのテスターが名前を決めると、ここに出てきます。')}</li>}
+          {list.map((f) => {
             const dusty = friends.polished[jarKey(f, dustyJarIndex(f))] !== today;
             return (
               <li>
@@ -93,7 +116,7 @@ export function FriendsScreen() {
           })}
         </ul>
 
-        <button class="btn block" onClick={() => setAdding(true)}><UserPlus size={18} strokeWidth={2.4} />{t('ともだちを追加')}</button>
+        {!connected && <button class="btn block" onClick={() => setAdding(true)}><UserPlus size={18} strokeWidth={2.4} />{t('ともだちを追加')}</button>}
       </div>
 
       {open && <Portal><FriendDetail friend={open} onClose={() => setOpenId(null)} /></Portal>}
@@ -182,7 +205,11 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
           : candyDone ? t('きょうは{name}さんにあめをあげました。瓶をタップすると、ゆれます。', { name: friend.name }) : t('瓶をタップすると、ゆれます。'))}
         overlay={(w, h) => dusty && (
           <JarFog w={w} h={h} shape={jar.collection.jarShape} onClean={() => {
-            if (polishFriendJar(key)) { setBlingKey((k) => k + 1); setNote(t('ピカピカになりました！ ポイント +{n}', { n: POLISH_POINTS })); }
+            if (polishFriendJar(key)) {
+              setBlingKey((k) => k + 1); setNote(t('ピカピカになりました！ ポイント +{n}', { n: POLISH_POINTS }));
+              const real = friend.jars[index].real;
+              if (friend.real && real) queueFriendEvent(friend.id, 'polish', real.clientId);
+            }
           }} />
         )}
         actions={
@@ -198,7 +225,12 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
             <p class="small muted">{t('あめは、ひとりに 1 日 1 つです。')}</p>
             <div class="candy-row">
               {CANDIES.map((c) => (
-                <button class="candy-btn" onClick={() => { if (giveCandy(friend.id, key, c.id)) setNote(t('{candy}を入れました。{name}さんにとどきます。', { candy: c.name, name: friend.name })); setPicking(false); }}>
+                <button class="candy-btn" onClick={() => { if (giveCandy(friend.id, key, c.id)) {
+                    setNote(t('{candy}を入れました。{name}さんにとどきます。', { candy: c.name, name: friend.name }));
+                    const real = friend.jars[index].real;
+                    if (friend.real && real) queueFriendEvent(friend.id, 'candy', real.clientId, c.id);
+                  }
+                  setPicking(false); }}>
                   <CandyArt type={c.id} /><span class="small">{c.name}</span>
                 </button>
               ))}
@@ -207,5 +239,41 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
         </div>
       )}
     </>
+  );
+}
+
+/** はじめて：ともだちに見える名前と色を決める（テスト用サーバーにつながる端末だけ） */
+function ProfileSetup({ initial, onDone }: { initial: { name: string; color: string } | null; onDone: () => void }) {
+  const [name, setName] = useState(initial?.name ?? '');
+  const [color, setColor] = useState(initial?.color ?? COLORS[0]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const save = async () => {
+    setBusy(true); setErr(false);
+    const ok = await saveProfile(name.trim(), color);
+    setBusy(false);
+    if (!ok) { setErr(true); return; }
+    scheduleJarSync(getState);
+    void refreshFriends();
+    onDone();
+  };
+  return (
+    <div class="screen">
+      <div class="screen-inner friends">
+        <div class="card profile-setup">
+          <h2 class="head">{t('ともだちに見える名前')}</h2>
+          <p class="small">{t('テストの仲間は、みんな自動でともだちになります。おたがいの瓶を見たり、みがいたり、あめをあげたりできます。')}</p>
+          <p class="small muted">{t('名前は、ともだちの画面にだけ出ます（つながりには出ません）。あなたの瓶と中の形は、ほかのテスターにも見えます。')}</p>
+          <div class="profile-preview"><Avatar f={{ name: name.trim() || '？', color }} /></div>
+          <input class="name-input" value={name} maxLength={12} placeholder={t('なまえ')} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+          <div class="profile-colors">
+            {COLORS.map((c) => <button class={`profile-color${c === color ? ' on' : ''}`} style={{ background: c }} aria-label={c} aria-pressed={c === color} onClick={() => setColor(c)} />)}
+          </div>
+          <button class="btn primary block" disabled={!name.trim() || busy} onClick={save}>{busy ? t('送っています…') : t('これでいい')}</button>
+          {err && <p class="small survey-err">{t('送れませんでした。電波のよいところで、もう一度押してください。')}</p>}
+          {initial && <button class="btn-text small" onClick={onDone}>{t('やめる')}</button>}
+        </div>
+      </div>
+    </div>
   );
 }
