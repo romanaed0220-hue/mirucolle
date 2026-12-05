@@ -7,6 +7,7 @@
  */
 import { APP_ENV, STORAGE_PREFIX } from './env';
 import { L, t } from '../i18n';
+import { PHOTO_ODAI_POINTS, THEME_ODAI_POINTS } from './points';
 
 export type ThemeChallenge = {
   id: string;
@@ -32,7 +33,7 @@ export const THEME_CHALLENGES: ThemeChallenge[] = [
     lead: t('どんなひつじでも。身のまわりで見つけて、撮って、なぞってください。'),
     start: '2026-12-29',
     end: '2027-01-07',
-    reward: { stickerId: 'hitsuji', points: 10 },
+    reward: { stickerId: 'hitsuji', points: THEME_ODAI_POINTS },
   },
 ];
 
@@ -51,15 +52,15 @@ export type PhotoChallenge = {
 
 /** 古い順に書く */
 export const PHOTO_CHALLENGES: PhotoChallenge[] = [
-  { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のお題'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: 5 } },
-  { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のお題'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: 5 } },
-  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: L({ ja: '木のこぶ', zh: '脸' }), slug: 'kobu', start: '2026-11-01', reward: { points: 5 } },
+  { id: 'photo-2026-09-mushroom', kind: 'photo', label: t('9月のお題'), theme: t('きのこ'), slug: 'mushroom', start: '2026-09-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-10-manhole', kind: 'photo', label: t('10月のお題'), theme: t('マンホール'), slug: 'manhole', start: '2026-10-01', reward: { points: PHOTO_ODAI_POINTS } },
+  { id: 'photo-2026-11-kobu', kind: 'photo', label: t('11月のお題'), theme: L({ ja: '木のこぶ', zh: '脸' }), slug: 'kobu', start: '2026-11-01', reward: { points: PHOTO_ODAI_POINTS } },
 ];
 
 const today = (now = new Date()) => now.toLocaleDateString('sv-SE');
 
 /** これまでのお題に、あとから参加するときのポイント（数値は【未定】の仮）。補参加ではポイントはもらえない */
-export const MAKEUP_PRICE = 10;
+export { MAKEUP_PRICE } from './points';
 
 /** いまの A お題（始まっているうちでいちばん新しいもの） */
 export function currentPhotoChallenge(now = new Date()): PhotoChallenge | null {

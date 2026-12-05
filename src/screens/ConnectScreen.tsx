@@ -133,7 +133,7 @@ export function ConnectScreen() {
             onClose={cancelDraw}
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               logEvent('draw_save', drawing.kind);
-              setMyTrace(drawing.id, { createdAt: new Date().toISOString(), name, outline, details, outlinePen, detailPens });
+              setMyTrace(drawing.id, { createdAt: new Date().toISOString(), name, outline, details, outlinePen, detailPens }, true);
               setDrawing(null);
             }}
           />

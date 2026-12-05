@@ -8,8 +8,7 @@ import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import type { Collection, Shape } from '../data/storage';
 import { t } from '../i18n';
 
-export const POLISH_POINTS = 2; // ともだちの瓶をみがくと（みがいた人が）もらえる
-export const CANDY_POINTS = 2; // あめをもらうと（もらった人が）もらえる
+export { POLISH_POINTS, CANDY_POINTS } from './points';
 
 export type FriendJar = { theme: string; bottleId: string; jarShape: string; shapes: string[] /* slug（その写真の 1 つめの見え方） */ };
 export type Friend = { id: string; name: string; color: string; jars: FriendJar[] };

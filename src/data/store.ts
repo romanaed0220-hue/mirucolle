@@ -5,7 +5,10 @@ import { samplePhotoURL } from '../config/samplePhotos';
 import { savePhoto } from './photos';
 import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
 import { logEvent } from './events';
-import { CANDY_POINTS, FRIEND_EVENTS, POLISH_POINTS, todayJarIndex } from '../config/friends';
+import { FRIEND_EVENTS, todayJarIndex } from '../config/friends';
+import { CANDY_POINTS, POLISH_POINTS, RECORD_DAILY, RECORD_POINTS, TRACE_DAILY, TRACE_POINTS } from '../config/points';
+
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
 
 let state: AppState = recordOpen(loadState());
 saveState(state);
@@ -36,13 +39,21 @@ export function takeLastAddedId() {
   return id;
 }
 
+const isToday = (iso: string) => new Date(iso).toLocaleDateString('sv-SE') === todayStr();
+
+/** 記録を保存する。1 日 RECORD_DAILY 枚目までポイント（config/points.ts） */
 export function addShape(shape: Shape) {
   lastAddedId = shape.id;
-  update({ ...state, shapes: [shape, ...state.shapes] });
+  const earn = state.shapes.filter((s) => isToday(s.createdAt)).length < RECORD_DAILY ? RECORD_POINTS : 0;
+  update({ ...state, shapes: [shape, ...state.shapes], points: state.points + earn });
 }
 
-export function setMyTrace(postId: string, trace: MyTrace) {
-  update({ ...state, myTraces: { ...state.myTraces, [postId]: trace } });
+/** つながりで描いた見え方を残す。earn＝ほかの人の写真に先に描いた（1 日 TRACE_DAILY 回目までポイント。お題はお題のほうでもらう） */
+export function setMyTrace(postId: string, trace: MyTrace, earn = false) {
+  const first = !state.myTraces[postId];
+  const n = Object.values(state.myTraces).filter((m) => isToday(m.createdAt)).length;
+  const add = earn && first && n < TRACE_DAILY ? TRACE_POINTS : 0;
+  update({ ...state, myTraces: { ...state.myTraces, [postId]: trace }, points: state.points + add });
 }
 
 /** 形の名前を変える（線や写真は変えない） */
@@ -145,8 +156,6 @@ export function exchange(item: { id: string; category: string; price: number }):
 export function equip(slot: 'theme' | 'card', id: string | undefined) {
   update({ ...state, equipped: { ...state.equipped, [slot]: id } });
 }
-
-const todayStr = () => new Date().toLocaleDateString('sv-SE');
 
 /** ともだちの瓶をきょうみがいたか */
 export const polishedToday = (key: string) => state.friends.polished[key] === todayStr();
