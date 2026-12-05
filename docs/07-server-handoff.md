@@ -1,0 +1,148 @@
+# ミルコレ 服务器端部署说明（交给服务器那边的 Claude Code）
+
+> 2026-12-05 写。读者：在作者服务器上操作的 Claude Code。
+> App 前端在另一台电脑上开发（仓库 `romanaed0220-hue/mirucolle`，这份文件在 `docs/07-server-handoff.md`）。**前端代码不用你改**，你只负责服务器这一侧。接口按本文第 4 节的约定做，前端那边会照着对接。
+
+## 1. 背景（一段话）
+ミルコレ是研究生毕业设计的手机网页 App（Vite + Preact，纯静态，放在 GitHub Pages）。几个测试者（都是作者的朋友，约 5–15 人）用 1–2 周。以前没有后端，"别人的描法"全是预置样本。现在要加一个**最小限度的服务器**，做三件事：
+
+1. **收问卷和使用记录**：测试者在 App 里填问卷，提交时连同使用记录（JSON）一起发到服务器。
+2. **共享描法**：测试者在某张照片上描的形状（一串归一化坐标＋名字）上传；别人描完同一张照片后，能看到真实测试者的描法。照片分两种：官方照片（App 自带，按 slug 区分）和测试者投稿的照片。
+3. **共享测试者的投稿**：测试者把自己的照片＋描的形状投稿到「つながり」，其他测试者能看到。测试者都是朋友，**不需要审核**，上传、保存、交换就行。
+
+不需要：账号注册、密码、推送、实时通信、排名或点赞。
+
+## 2. 硬性要求
+- **不能影响服务器上已有的服务**。先看清现有的反向代理和端口，不改别的站点的配置；改代理配置前先备份，改完先 `nginx -t`（或对应的检查命令）再 reload。
+- 走 **HTTPS**（App 在 `https://` 下，浏览器会拦截 http 请求）。尽量沿用现有域名和证书，挂在一个子路径下，比如 `https://<现有域名>/mirucolle-api/`。也可以用子域名，你看现有结构定。
+- 资源要小：常驻内存目标 < 100 MB，不要引入数据库服务（用 **SQLite** 文件）和大型框架。实现语言你按服务器现状选：**Python 3 标准库优先**（零依赖），Node.js 也行。
+- 以非 root 用户运行，只监听 `127.0.0.1`，由反向代理转发。用 systemd（或者服务器已经在用的 Docker）托管，开机自启，崩溃自动重启。
+- 数据目录（SQLite＋照片）放在一个地方，每天自动备份一份（cron 复制就行，保留 7 天）。
+- **不要把密钥写进 git 仓库**（前端仓库是 Public）。测试者密钥、管理员密钥放在服务器的环境变量或配置文件里。
+
+## 3. 安全（最低限度）
+- **测试者密钥** `TESTER_KEY`：一串随机字符串（≥ 24 字符）。App 每个请求带请求头 `X-Mirucolle-Key`。不对就返回 401。前端会从测试链接里读取它（作者把带密钥的链接发给朋友），所以它不出现在代码里。
+- **设备 ID**：App 首次打开时生成一个随机 UUID，每个请求带请求头 `X-Device-Id`。没有账号，"谁投的"就用它判断（比如只能删自己的投稿）。服务器不需要验证它的真实性。
+- **管理员密钥** `ADMIN_KEY`：给作者导出数据、删数据用，请求头 `X-Admin-Key`。
+- **CORS**：只允许这些 Origin：
+  - `https://romanaed0220-hue.github.io`（正式版和开发版都在这里，路径不同）
+  - `http://localhost:5173`（作者本地开发）
+
+  允许的方法：`GET, POST, PUT, DELETE, OPTIONS`；允许的请求头：`Content-Type, X-Mirucolle-Key, X-Device-Id`。要正确响应 OPTIONS 预检。
+- **限流**：同一设备的写请求每小时最多 120 次，超过返回 429。
+- **大小限制**：照片 ≤ 2 MB；问卷＋使用记录 ≤ 3 MB；一条描法的 JSON ≤ 200 KB。反向代理的 body 上限也要相应放宽到 4 MB。
+- **照片**：只接受 JPEG/PNG/WebP（看文件头的 magic bytes，不信扩展名）。App 上传前已经用 canvas 重新编码成 JPEG（最长边 1280px），EXIF 已经去掉了；服务器能顺手再检查或重编码更好，但不是必须。照片的文件名用随机 ID（≥ 128 bit），**照片 URL 不需要密钥就能读**（`<img>` 标签带不了请求头），靠 ID 猜不到来保护。
+- 所有文本字段限制长度：名字 ≤ 40 字，昵称 ≤ 20 字。
+
+## 4. 接口约定（前端会按这个对接，改动请回报）
+基础路径记作 `BASE`（例如 `https://example.com/mirucolle-api`）。除 `/health` 和照片以外都要 `X-Mirucolle-Key`。请求和响应都是 JSON（UTF-8），除了上传照片用 multipart。出错统一返回 `{"error": "简短说明"}`＋对应 HTTP 状态码。时间一律用 ISO 8601（UTC）。
+
+### 4.1 数据形状
+```ts
+type Point = [number, number];             // 照片宽高归一化到 0–1 的坐标
+type PenStyle = { c: string; w: 'S'|'M'|'L'; k?: string };  // 笔的颜色 id、粗细、种类
+type Trace = {
+  name: string;                            // 形状的名字（可为空字符串）
+  outline: Point[];                        // 外轮廓，≤ 2000 点
+  details: Point[][];                      // 添画的笔画，≤ 60 笔，每笔 ≤ 2000 点
+  outlinePen?: PenStyle;
+  detailPens?: PenStyle[];
+};
+type PlacedSticker = { id: string; x: number; y: number; s: number; r: number };
+```
+服务器不需要理解 Trace 的内容，**原样存原样返回**即可，只检查结构大致对、大小不超限。
+
+### 4.2 健康检查
+`GET BASE/health` → `{"ok": true, "version": "1"}`（不需要密钥）
+
+### 4.3 投稿（测试者自己的照片＋形状）
+- `POST BASE/posts`（multipart/form-data）
+  - 字段 `photo`：图片文件
+  - 字段 `meta`：JSON 字符串
+    `{"clientId": "本机的形状 id", "aspect": 1.33, "trace": Trace, "stickers": PlacedSticker[], "card": "卡片样式 id 或空字符串", "createdAt": "..."}`
+  - 同一设备、同一 `clientId` 重复提交时**不新建**，返回已有的那条（App 断网重试用）。
+  - → `201 {"id": "...", "photoUrl": "BASE/photos/<id>.jpg"}`
+- `DELETE BASE/posts/<id>`：只有投稿的那台设备（`X-Device-Id` 一致）能删；照片文件和这张照片上的所有描法一起删。→ `{"ok": true}`
+- `GET BASE/photos/<photoId>.jpg`：返回照片（不需要密钥），带 `Cache-Control: public, max-age=31536000, immutable`。
+
+### 4.4 描法（在别人的照片上描的形状）
+`photoKey` 指"描在哪张照片上"：
+- 官方照片：`sample:<slug>`（例如 `sample:frozen-bubble`、`sample:mushroom`。slug 只含小写字母、数字、`-`）
+- 测试者投稿：`post:<投稿 id>`（投稿不存在就返回 404）
+
+接口：
+- `PUT BASE/traces`：`{"photoKey": "...", "trace": Trace, "createdAt": "..."}`
+  - **每台设备在每张照片上只保留一条**，再提交就覆盖。
+  - → `{"id": "..."}`
+- `DELETE BASE/traces?photoKey=...`：删掉本设备在这张照片上的描法。
+
+### 4.5 一次取全部（App 打开「つながり」时调用）
+`GET BASE/feed`（可选参数 `?since=<ISO 时间>`，只返回之后新增或修改的，人少时可以忽略、每次都返回全部）
+```json
+{
+  "serverTime": "2026-12-05T10:00:00Z",
+  "posts": [
+    {"id": "...", "photoUrl": "...", "aspect": 1.33, "trace": {}, "stickers": [], "card": "", "createdAt": "...", "mine": false}
+  ],
+  "traces": {
+    "sample:frozen-bubble": [ {"id": "...", "trace": {}, "createdAt": "...", "mine": true} ],
+    "post:abc123": [ ]
+  }
+}
+```
+- `mine`：是否由当前请求的 `X-Device-Id` 提交的。
+- **不要返回其他人的设备 ID 和昵称**（App 里一律匿名显示，规格要求不做比较）。
+- posts 按 `createdAt` 新的在前，最多 300 条。
+
+### 4.6 问卷和使用记录
+- `POST BASE/survey`：`{"nickname": "测试者自己起的名字", "lang": "ja"|"zh", "answers": {...}, "log": {...}}`
+  - `answers` 和 `log` 原样存（JSON 文本）。同一设备可以提交多次，全部保留，带提交时间。
+  - → `201 {"ok": true}`
+- `PUT BASE/logs`：`{"nickname": "...", "log": {...}}`
+  - 只传使用记录，**每台设备只留最新一份**（覆盖）。App 会在打开时隔一段时间自动发送，这样即使测试者最后没填问卷，作者也能拿到记录。
+  - → `{"ok": true}`
+
+### 4.7 管理（作者用，`X-Admin-Key`）
+- `GET BASE/admin/export`：全部数据导出成一个 JSON（survey、logs、posts、traces，包含设备 ID 和昵称），给作者做分析。照片只给 URL。
+- `DELETE BASE/admin/posts/<id>`、`DELETE BASE/admin/traces/<id>`：删掉不合适的数据。
+- `GET BASE/admin/stats`：各表条数、磁盘占用（作者确认服务器有没有在正常收数据）。
+
+## 5. 建议的表结构（SQLite，仅供参考）
+```sql
+CREATE TABLE posts  (id TEXT PRIMARY KEY, device TEXT, client_id TEXT, photo_file TEXT, aspect REAL,
+                     trace TEXT, stickers TEXT, card TEXT, created_at TEXT, received_at TEXT,
+                     UNIQUE(device, client_id));
+CREATE TABLE traces (id TEXT PRIMARY KEY, device TEXT, photo_key TEXT, trace TEXT, created_at TEXT, updated_at TEXT,
+                     UNIQUE(device, photo_key));
+CREATE TABLE surveys(id INTEGER PRIMARY KEY, device TEXT, nickname TEXT, lang TEXT, answers TEXT, log TEXT, received_at TEXT);
+CREATE TABLE logs   (device TEXT PRIMARY KEY, nickname TEXT, log TEXT, updated_at TEXT);
+```
+SQLite 开 WAL 模式。删除投稿时一并删除 `photo_key = 'post:<id>'` 的描法和照片文件。
+
+## 6. 验收（做完请跑一遍，把输出贴给作者）
+把 `BASE`、`K`（测试者密钥）、`A`（管理员密钥）换成实际值：
+```bash
+curl -s BASE/health
+curl -s -o /dev/null -w '%{http_code}\n' BASE/feed                                  # 401（没带密钥）
+curl -s -H "X-Mirucolle-Key: K" -H "X-Device-Id: test-1" BASE/feed                   # 空列表
+curl -s -X OPTIONS -i BASE/feed -H "Origin: https://romanaed0220-hue.github.io" \
+  -H "Access-Control-Request-Method: PUT" -H "Access-Control-Request-Headers: content-type,x-mirucolle-key,x-device-id" | head -20
+curl -s -X PUT BASE/traces -H "X-Mirucolle-Key: K" -H "X-Device-Id: test-1" -H "Content-Type: application/json" \
+  -d '{"photoKey":"sample:mushroom","trace":{"name":"t","outline":[[0.1,0.1],[0.5,0.2],[0.3,0.6]],"details":[]},"createdAt":"2026-12-05T00:00:00Z"}'
+curl -s -X POST BASE/posts -H "X-Mirucolle-Key: K" -H "X-Device-Id: test-1" -F photo=@some.jpg \
+  -F 'meta={"clientId":"s1","aspect":1.33,"trace":{"name":"t","outline":[[0.1,0.1],[0.5,0.2],[0.3,0.6]],"details":[]},"stickers":[],"card":"","createdAt":"2026-12-05T00:00:00Z"}'
+curl -s -H "X-Mirucolle-Key: K" -H "X-Device-Id: test-2" BASE/feed                   # 能看到上面两条，mine=false
+curl -s -H "X-Admin-Key: A" BASE/admin/stats
+```
+最后把测试数据删掉（admin 接口或直接清表）。
+
+## 7. 做完后请交回给作者的信息
+1. **`BASE` 的完整地址**。
+2. **测试者密钥**、**管理员密钥**：私下告诉作者，不要写进任何仓库或公开的地方。
+3. 第 6 节验收命令的输出。
+4. 服务器概况：系统、磁盘剩余、用的反向代理（nginx/Caddy/…）、服务怎么托管（systemd 单元名或 Docker 容器名）。
+5. 怎么看日志、怎么重启、备份放在哪、怎么导出数据（作者以后自己操作用，写成几条命令）。
+6. 和本文接口不一致的地方（如果有）。
+
+## 8. 测试结束后
+测试和论文分析结束后，作者会删除全部数据（照片和记录）。请在交回的信息里写上"彻底删除"的命令。
