@@ -156,3 +156,83 @@ curl -s -H "X-Admin-Key: A" BASE/admin/stats
   - 写请求不带 `X-Device-Id` → 400。
   - 照片 URL 的扩展名跟实际格式走（App 上传的都是 JPEG → `.jpg`）。
 - 服务器上多了：API 服务（约 24 MB 内存）、Caddy（约 40 MB，开放 80/443）。每天 4:30 自动备份，保留 7 天。运维命令（日志、重启、导出、彻底删除）在服务器那边交回的 `mirucolle-server-handoff.md` 里（作者手上）。
+
+---
+
+## 10. 追加：ともだち（2026-12-05 用户定：测试者全员自动互为好友）
+
+> 给服务器那边的 Claude Code。在现有 API 上**追加**下面的接口，不要改动第 4 节已有的接口。鉴权、CORS、限流、大小限制、备份都沿用现有做法。
+
+### 10.1 要做的事
+App 里有「ともだち」：看朋友的玻璃瓶（瓶里装着朋友收集的形），帮朋友**擦瓶子**（みがく）、给朋友**送糖**（あめ）。以前都是样本数据，现在改成真实的测试者之间互动：
+- **不用加好友**：设置了「ともだち用の名前」的测试者，全部互相是好友。
+- 每个人把自己的瓶子（瓶的主题、瓶形、颜色＋瓶里的形和照片）上传成一份快照，别人能看到。
+- 擦瓶子、送糖会变成一条「できごと」送给对方，对方打开 App 时收取。
+
+### 10.2 身份
+- 继续用 `X-Device-Id` 识别设备，但**不能把设备 ID 返回给其他人**。给每台设备一个公开用的 `friendId`（例如设备 ID 加服务器私有盐做哈希后取 16 位十六进制），固定不变。
+- 删除自己的资料（`DELETE /me`）后，就不再出现在别人的好友列表里，相关的瓶子快照和照片也要删掉。
+
+### 10.3 接口
+所有接口都需要 `X-Mirucolle-Key`＋`X-Device-Id`。
+
+**资料**
+- `PUT BASE/me`：`{"name": "ともだちに見える名前（≤ 12 字）", "color": "#RRGGBB"}` → `{"friendId": "..."}`
+- `GET BASE/me` → `{"friendId": "...", "name": "...", "color": "..."}`，没设置过返回 404
+- `DELETE BASE/me` → `{"ok": true}`
+
+**瓶里的形的照片**
+- `POST BASE/jar-photos`（multipart）：字段 `photo`（图片）、`clientId`（App 里形的 id）
+  - 同一设备、同一 `clientId` 已经有了就**不重新存**，直接返回已有的
+  - → `{"photoUrl": "BASE/photos/<id>.jpg"}`，照片 URL 规则和投稿照片一样
+
+**瓶子快照**
+- `PUT BASE/jars`：整份替换本设备的瓶子
+  ```json
+  {"jars": [
+    {"clientId": "瓶的 id", "theme": "主题", "bottleId": "soda", "jarShape": "pot", "createdAt": "...",
+     "shapes": [ {"clientId": "形的 id", "name": "名字", "aspect": 1.33, "trace": Trace, "photoUrl": "上面拿到的 URL"} ]}
+  ]}
+  ```
+  - 最多 30 个瓶、每个瓶最多 60 个形，整体 JSON ≤ 3 MB
+  - 快照里不再用到的 jar-photos 照片可以删掉，或者留到测试结束再清，你看着办
+  - → `{"ok": true}`
+
+**好友列表**
+- `GET BASE/friends` → 设置了资料的**其他**设备（不含自己）
+  ```json
+  {"friends": [
+    {"friendId": "...", "name": "...", "color": "#FF8FB1", "updatedAt": "...",
+     "jars": [ {"clientId": "...", "theme": "...", "bottleId": "...", "jarShape": "...", "shapes": [ ... 同上 ... ]} ]}
+  ]}
+  ```
+  - 按最后活动时间排序，新的在前
+
+**できごと（擦瓶子・送糖）**
+- `POST BASE/friend-events`：`{"to": "对方的 friendId", "kind": "polish" | "candy", "jarClientId": "对方哪个瓶", "candy": "pink" | "star" | "pop"（只有 candy 时）}`
+  - 服务器端的上限：同一发送者对同一个瓶 `polish` 每天 1 次；对同一个人 `candy` 每天 1 次（按日本时间 JST 算"一天"）。超过返回 409。
+  - `to` 不存在返回 404，发给自己返回 400
+  - → `201 {"id": "..."}`
+- `GET BASE/friend-events` → 发给我的、还没确认收到的
+  ```json
+  {"events": [ {"id": "...", "from": "friendId", "fromName": "...", "fromColor": "#...", "kind": "candy", "candy": "pink", "jarClientId": "...", "createdAt": "..."} ]}
+  ```
+- `POST BASE/friend-events/ack`：`{"ids": ["...", "..."]}` → `{"ok": true}`，确认后不再返回
+
+**管理（`X-Admin-Key`）**
+- `GET BASE/admin/export` 里加上 profiles、jars、friend_events
+- `GET BASE/admin/stats` 里加上这三类的条数
+
+### 10.4 验收
+用两个假设备（`X-Device-Id: test-a`、`test-b`）跑一遍：
+1. 两边都 `PUT /me`
+2. a 上传一张 jar-photo，再 `PUT /jars`
+3. b `GET /friends` 能看到 a 和 a 的瓶
+4. b 给 a 发 `polish` 和 `candy`；同一天再发一次，返回 409
+5. a `GET /friend-events` 能看到两条，`ack` 后再取就是空的
+6. a `DELETE /me` 后，b 的 `GET /friends` 里就没有 a 了
+
+最后把测试数据删掉。
+
+### 10.5 交回
+跑通后告诉作者「好友接口好了」，把验收输出贴过来；如果和本节约定有不同的地方，也一并说明。
