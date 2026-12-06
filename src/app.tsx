@@ -17,6 +17,7 @@ import { FriendsScreen } from './screens/FriendsScreen';
 import { MakerScreen } from './screens/MakerScreen';
 import { canMakeSamples } from './data/maker';
 import { LANG, t } from './i18n';
+import { loadRakugakiFont } from './lib/themeFonts';
 import { ShopScreen } from './screens/ShopScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -44,6 +45,7 @@ export function App() {
   // きせかえ：<html> に付けるので、Portal で body に出す全画面レイヤーにも効く
   useEffect(() => {
     if (equipped.theme) document.documentElement.dataset.theme = equipped.theme;
+    if (equipped.theme === 'rakugaki') loadRakugakiFont();
     else delete document.documentElement.dataset.theme;
   }, [equipped.theme]);
 

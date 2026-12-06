@@ -1,0 +1,94 @@
+/*
+ * きせかえ「らくがき帳」（仕様 5.2）。色だけでなく絵も変える最初のテーマ。
+ * 方眼紙の地、手描きのマーカーの線（border-image）、鉛筆の斜線の影、背景のモチーフはらくがき、
+ * 選ばれているタブとナビは蛍光ペン、見出しは手書きの字体（lib/themeFonts.ts で読む）。
+ * 絵は src/assets/rakugaki/（Gemini で描いて抜いたもの。もとは design/rakugaki/）
+ */
+[data-theme="rakugaki"] {
+  --bg: #FDFCF7;
+  --page-outside: #ECEAE2;
+  --surface: #FFFFFF;
+  --ink: #262626;
+  --line: #262626;
+  --muted: #595959;
+  --accent: #FFE45C;
+  --on-accent: #262626;
+  --highlight: #FFE45C;
+  --nav-active: transparent;
+  --tag: #CDEBFA;
+  --deco-1: #FF8FB1;
+  --deco-2: #5BC0EB;
+  --deco-3: #FFD23F;
+  --deco-4: #B79CFF;
+  --deco-5: #3A6FF7;
+  --grid: #D5E5F1;
+  --r-lg: 10px;
+  --r-md: 10px;
+  --r-sm: 8px;
+  --font-head: "Yomogi", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif;
+}
+:root:lang(zh-Hans)[data-theme="rakugaki"] { --font-head: "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif; }
+
+/* 方眼紙 */
+[data-theme="rakugaki"] .app {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* 影：押し出しをやめて、右下に鉛筆の斜線 */
+[data-theme="rakugaki"] * { --hard: none; --hard-sm: none; }
+:where([data-theme="rakugaki"] .card, [data-theme="rakugaki"] .btn, [data-theme="rakugaki"] .icon-btn) { position: relative; }
+[data-theme="rakugaki"] :is(.card, .btn:not(:disabled), .icon-btn)::before {
+  content: ''; position: absolute; left: 6px; top: 6px; right: -8px; bottom: -8px;
+  background: url(../assets/rakugaki/hatch.webp) 0 0 / 120px;
+  clip-path: polygon(calc(100% - 6px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 6px), calc(100% - 6px) calc(100% - 6px));
+  pointer-events: none;
+}
+[data-theme="rakugaki"] :is(.btn, .icon-btn):active::before { display: none; }
+/* 丸いもの（ボタン・丸ボタン）は影も丸く：影を後ろ（z-index -1）に置き、その上に同じ地の色の面を重ねる */
+[data-theme="rakugaki"] :is(.btn, .icon-btn) { isolation: isolate; }
+[data-theme="rakugaki"] :is(.btn, .icon-btn)::before { clip-path: none; border-radius: 999px; z-index: -1; }
+[data-theme="rakugaki"] :is(.btn, .icon-btn)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; z-index: -1; }
+
+/* 線：手描きのマーカー */
+[data-theme="rakugaki"] .card { border-image: url(../assets/rakugaki/frame.webp) 30 / 14px / 3.5px stretch; background-clip: padding-box; }
+[data-theme="rakugaki"] .btn { border-image: url(../assets/rakugaki/pill.webp) 50% 84 / 50% 24px stretch; border-radius: 999px; background-clip: padding-box; }
+[data-theme="rakugaki"] .icon-btn { border-image: url(../assets/rakugaki/circle.webp) 50% / 50% stretch; background-clip: padding-box; }
+
+/* 分類のタブ・ナビ：選ばれているものに蛍光ペン */
+[data-theme="rakugaki"] .cat-tabs button { border-color: transparent; background: transparent; box-shadow: none; }
+[data-theme="rakugaki"] .cat-tabs button.on { background: url(../assets/rakugaki/hl.webp) center / 100% 90% no-repeat; transform: none; }
+[data-theme="rakugaki"] .nav a[aria-current="page"] .nav-ic { background: url(../assets/rakugaki/hl.webp) center / 100% 80% no-repeat; border-color: transparent; }
+
+/* 画面の見出しに手描きの下線 */
+[data-theme="rakugaki"] .topbar h1 { justify-self: center; padding: 0 8px 7px; background: url(../assets/rakugaki/under.webp) center bottom / 100% 10px no-repeat; }
+
+/* 背景のモチーフ → らくがき（形ごとに置きかえ、ところどころ別の絵に） */
+[data-theme="rakugaki"] .deco > * { display: none; }
+[data-theme="rakugaki"] .deco { background: center / contain no-repeat; }
+[data-theme="rakugaki"] .deco-squiggle { background-image: url(../assets/rakugaki/d-wave.webp); }
+[data-theme="rakugaki"] .deco-squiggle:nth-of-type(2n) { background-image: url(../assets/rakugaki/d-zigzag.webp); }
+[data-theme="rakugaki"] .deco-triangle { background-image: url(../assets/rakugaki/d-star.webp); }
+[data-theme="rakugaki"] .deco-triangle:nth-of-type(3n+2) { background-image: url(../assets/rakugaki/d-heart.webp); }
+[data-theme="rakugaki"] .deco-triangle:nth-of-type(3n) { background-image: url(../assets/rakugaki/d-crown.webp); }
+[data-theme="rakugaki"] .deco-dots { background-image: url(../assets/rakugaki/d-sparkle.webp); }
+[data-theme="rakugaki"] .deco-dots:nth-of-type(2n) { background-image: url(../assets/rakugaki/d-note.webp); }
+[data-theme="rakugaki"] .deco-half { background-image: url(../assets/rakugaki/d-cloud.webp); }
+[data-theme="rakugaki"] .deco-half:nth-of-type(2n) { background-image: url(../assets/rakugaki/d-moon.webp); }
+[data-theme="rakugaki"] .deco-ring { background-image: url(../assets/rakugaki/d-spiral.webp); }
+[data-theme="rakugaki"] .deco-ring:nth-of-type(2n) { background-image: url(../assets/rakugaki/d-smile.webp); }
+
+/* 交換所・もちものの見本 */
+.theme-sample[data-theme="rakugaki"] {
+  background-color: #FDFCF7;
+  background-image: linear-gradient(#D5E5F1 1px, transparent 1px), linear-gradient(90deg, #D5E5F1 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+.theme-sample[data-theme="rakugaki"] i { border-radius: 0; background: center / contain no-repeat; }
+.theme-sample[data-theme="rakugaki"] .ts-a { background-image: url(../assets/rakugaki/d-star.webp); left: 2px; }
+.theme-sample[data-theme="rakugaki"] .ts-b { background-image: url(../assets/rakugaki/d-heart.webp); }
+.theme-sample[data-theme="rakugaki"] .ts-c { background-image: url(../assets/rakugaki/d-spiral.webp); }
+.theme-sample[data-theme="rakugaki"] .ts-btn { border: 0; border-radius: 0; background: url(../assets/rakugaki/hl.webp) center / 100% 100% no-repeat; }
+/* 小さいボタンは両はしの丸も小さく（つぶれないように） */
+[data-theme="rakugaki"] .item-btn { border-image-width: 50% 15px; }

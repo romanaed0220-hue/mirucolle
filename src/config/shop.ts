@@ -9,7 +9,7 @@ export type ShopCategory = 'sticker' | 'theme' | 'card' | 'pen' | 'jar';
 
 export const CATEGORIES: { id: ShopCategory; label: string; hint: string }[] = [
   { id: 'sticker', label: t('シール'), hint: t('投稿するとき、写真に貼れます') },
-  { id: 'theme', label: t('きせかえ'), hint: t('アプリ全体の色が変わります') },
+  { id: 'theme', label: t('きせかえ'), hint: t('アプリ全体の見た目が変わります') },
   { id: 'card', label: t('カード'), hint: t('つながりに投稿したときのカードの縁どり') },
   { id: 'pen', label: t('ペン'), hint: t('交換すると、描く画面のペンに出てきます') },
   { id: 'jar', label: t('瓶'), hint: t('コレクションをつくるとき、瓶の形と色を選べるようになります') },
@@ -45,6 +45,8 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'tasogare', category: 'theme', name: t('たそがれ'), price: 30 },
   { id: 'hatsuyuki', category: 'theme', name: t('はつゆき'), price: 30 },
   { id: 'shinya', category: 'theme', name: t('しんや'), price: 40 },
+  // 色だけでなく絵も変わるきせかえ（styles/theme-rakugaki.css）。値段は暫定
+  { id: 'rakugaki', category: 'theme', name: t('らくがき帳'), price: 45 },
   { id: 'stripe', category: 'card', name: t('しましま'), price: 15 },
   { id: 'dots', category: 'card', name: t('みずたま'), price: 15 },
   { id: 'nami', category: 'card', name: t('なみなみ'), price: 20 },
