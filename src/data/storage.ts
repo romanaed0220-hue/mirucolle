@@ -8,7 +8,7 @@
 import { STORAGE_PREFIX } from '../config/env';
 import type { PenStyle } from '../lib/pen';
 
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
 
 /** 写真上の座標。写真の幅・高さを 1 とした割合（0〜1） */
 export type Point = [number, number];
@@ -158,6 +158,12 @@ const migrations: Record<number, (s: any) => any> = {
   },
   // v17：お題の作品の expired（収集に入れないまま 3 日で消す）。省略可なので既存データはそのまま
   16: (s) => s,
+  // v18：きせかえ「たそがれ」を「らくがき帳」に置きかえ（2026-12-06）。持っていた人・使っていた人はそのまま らくがき帳 に
+  17: (s) => {
+    const owned: string[] = (s.owned ?? []).map((id: string) => (id === 'tasogare' ? 'rakugaki' : id));
+    const equipped = s.equipped?.theme === 'tasogare' ? { ...s.equipped, theme: 'rakugaki' } : s.equipped;
+    return { ...s, owned: owned.filter((id, i) => owned.indexOf(id) === i), equipped };
+  },
 };
 
 function initialState(): AppState {

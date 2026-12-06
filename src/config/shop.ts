@@ -42,7 +42,6 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'fusen', category: 'sticker', name: t('ふうせん'), price: 10 },
   { id: 'hige', category: 'sticker', name: t('ひげ'), price: 10 },
   { id: 'oukan', category: 'sticker', name: t('おうかん'), price: 10 },
-  { id: 'tasogare', category: 'theme', name: t('たそがれ'), price: 30 },
   { id: 'hatsuyuki', category: 'theme', name: t('はつゆき'), price: 30 },
   { id: 'shinya', category: 'theme', name: t('しんや'), price: 40 },
   // 色だけでなく絵も変わるきせかえ（styles/theme-rakugaki.css）。値段は暫定

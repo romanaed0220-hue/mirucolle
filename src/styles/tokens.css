@@ -92,20 +92,6 @@
 }
 
 /* ---------- きせかえ（交換所で交換するテーマ。config/shop.ts の id） ---------- */
-/* たそがれ：夕方のオレンジと紫 */
-[data-theme="tasogare"] {
-  --bg: #FFF1E4;
-  --page-outside: #F7E2CF;
-  --accent: #FFA15C;
-  --highlight: #FFA15C;
-  --nav-active: #B79CFF;
-  --tag: #B79CFF;
-  --deco-1: #FF7A59;
-  --deco-2: #B79CFF;
-  --deco-3: #FFA15C;
-  --deco-4: #FF8FB1;
-  --deco-5: #6B4FD8;
-}
 /* はつゆき：白と水色 */
 [data-theme="hatsuyuki"] {
   --bg: #F5F9FF;
