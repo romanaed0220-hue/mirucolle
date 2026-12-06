@@ -236,3 +236,36 @@ App 里有「ともだち」：看朋友的玻璃瓶（瓶里装着朋友收集�
 
 ### 10.5 交回
 跑通后告诉作者「好友接口好了」，把验收输出贴过来；如果和本节约定有不同的地方，也一并说明。
+
+---
+
+## 11. 追加：头像（2026-12-06 用户定：用自己收集里的一个形做头像）
+
+> 给服务器那边的 Claude Code。在第 10 节的资料（profile）上**加一个可选字段 `avatar`**，其他不变。
+
+### 11.1 数据
+```ts
+type Avatar = {
+  shapeClientId: string;   // App 里形的 id
+  name: string;            // 形的名字（≤ 40 字）
+  aspect: number;          // 照片宽高比
+  trace: Trace;            // 同第 4.1 节（≤ 200 KB）
+  photoUrl: string;        // 先用第 10 节的 POST /jar-photos 上传照片拿到的 URL（必须是本服务器的 /photos/ 地址）
+} | null;                  // null＝不用形，显示名字的第一个字＋颜色
+```
+头像是**快照**：之后测试者在 App 里删掉那个形，头像也不变；这张照片在资料删除（`DELETE /me`）前不要清掉，即使瓶子快照里已经不用它了。
+
+### 11.2 接口的变化
+- `PUT BASE/me`：body 可以带 `"avatar": Avatar`。不带这个键＝保持原样；`null`＝清除头像。
+- `GET BASE/me`：返回里加 `avatar`（没有就是 `null`）。
+- `GET BASE/friends`：每个 friend 加 `avatar`。
+- `GET BASE/friend-events`：每条加 `fromAvatar`（发送者当前的头像，可以为 `null`）。
+- `GET BASE/admin/export`：profiles 里包含 avatar。
+
+### 11.3 验收
+1. `test-a` 上传一张 jar-photo，`PUT /me` 带 avatar
+2. `test-b` 的 `GET /friends` 能看到 a 的 avatar
+3. a 再 `PUT /me` 只改名字（不带 avatar 键）→ avatar 还在；`"avatar": null` → 变成 null
+4. 删除测试数据
+
+跑通后告诉作者「头像好了」。
