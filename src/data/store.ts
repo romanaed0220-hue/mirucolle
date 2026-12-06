@@ -45,11 +45,12 @@ export function takeLastAddedId() {
 
 const isToday = (iso: string) => new Date(iso).toLocaleDateString('sv-SE') === todayStr();
 
-/** 記録を保存する。1 日 RECORD_DAILY 枚目までポイント（config/points.ts） */
-export function addShape(shape: Shape) {
+/** 記録を保存する。もらえたポイントを返す（1 日 RECORD_DAILY 枚目まで。config/points.ts） */
+export function addShape(shape: Shape): number {
   lastAddedId = shape.id;
   const earn = state.shapes.filter((s) => isToday(s.createdAt)).length < RECORD_DAILY ? RECORD_POINTS : 0;
   update({ ...state, shapes: [shape, ...state.shapes], points: state.points + earn });
+  return earn;
 }
 
 /** つながりで描いた見え方を残す。earn＝ほかの人の写真に先に描いた（1 日 TRACE_DAILY 回目までポイント。お題はお題のほうでもらう） */

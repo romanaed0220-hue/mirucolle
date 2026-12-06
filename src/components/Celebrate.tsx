@@ -1,6 +1,6 @@
 // A お題に参加したあとのお祝い：紙ふぶきが舞うポップアップ。
 // 開催中の B お題があれば、ワンタップでそちら（記録）へ。閉じるだけでもよい。
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { ArrowRight, Check, FlaskConical, X } from 'lucide-preact';
 import type { PhotoChallenge, ThemeChallenge } from '../config/challenges';
 import { samplePhotoURL } from '../config/samplePhotos';
@@ -10,9 +10,8 @@ import { copyEntryToCollect } from '../data/store';
 import { ShapeSticker } from './ShapeSticker';
 import { StickerArt } from './StickerArt';
 import { useTip } from './Tip';
+import { Confetti } from './Confetti';
 import { t } from '../i18n';
-
-const CONFETTI = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'];
 
 type Props = {
   challenge: PhotoChallenge;
@@ -29,30 +28,12 @@ export function Celebrate({ challenge, entry, next, onGoNext, onClose }: Props) 
   const [first, doneFirst] = useTip('odai-done');
   const [showFirst] = useState(first);
   useEffect(() => { if (first) doneFirst(); }, []);
-  // 紙ふぶき：位置・色・形・速さをばらばらに（毎回同じでなくてよい）
-  const pieces = useMemo(() => Array.from({ length: 34 }, (_, i) => ({
-    left: Math.random() * 100,
-    delay: Math.random() * 0.9,
-    dur: 1.8 + Math.random() * 1.6,
-    rot: Math.random() * 360,
-    drift: (Math.random() - 0.5) * 80,
-    color: CONFETTI[i % CONFETTI.length],
-    kind: i % 3, // 0：細長い紙 1：丸 2：くるくるリボン
-  })), []);
   const shape = { id: `entry-${entry.challengeId}`, createdAt: entry.createdAt, name: entry.name, photoId: '', aspect: entry.aspect,
     outline: entry.outline, details: entry.details, outlinePen: entry.outlinePen, detailPens: entry.detailPens };
 
   return (
     <div class="overlay celebrate" role="dialog" aria-modal="true" aria-label={t('描きました')} onClick={onClose}>
-      <div class="confetti" aria-hidden="true">
-        {pieces.map((p) => (
-          <i class={`cf cf-${p.kind}`} style={{
-            left: `${p.left}%`, background: p.kind === 2 ? 'none' : p.color, color: p.color,
-            animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`,
-            '--rot': `${p.rot}deg`, '--drift': `${p.drift}px`,
-          }} />
-        ))}
-      </div>
+      <Confetti />
 
       <div class="card celebrate-card" onClick={(e) => e.stopPropagation()}>
         <button class="icon-btn celebrate-x" aria-label={t('閉じる')} onClick={onClose}><X size={18} strokeWidth={2.6} /></button>

@@ -821,3 +821,9 @@
 .set-connect-row { display: flex; gap: 8px; margin-top: 8px; }
 .set-connect-row .name-input { flex: 1; min-width: 0; }
 .set-connect-row .btn { flex: none; }
+
+/* 記録を保存したあとのポップアップ（SavedPopup。紙ふぶきとカードは celebrate と同じ） */
+.saved-sub { margin: -4px 0 0; text-align: center; }
+.saved-note { margin: -4px 0 2px; text-align: center; }
+.saved-posted { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 10px; font-weight: 800;
+  background: var(--c-yellow); border: var(--border); border-radius: var(--r-md); }

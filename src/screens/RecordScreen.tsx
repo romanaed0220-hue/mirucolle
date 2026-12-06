@@ -6,6 +6,7 @@ import { HintCard } from '../components/HintCard';
 import { Portal } from '../components/Portal';
 import { StickerArt } from '../components/StickerArt';
 import { TraceFlow } from '../components/TraceFlow';
+import { SavedPopup } from '../components/SavedPopup';
 import { activeThemeChallenge, currentPhotoChallenge, pastChallenges, takeChallengeFocus } from '../config/challenges';
 import { samplePhotoURL } from '../config/samplePhotos';
 import { PastChallenge } from '../components/PastChallenge';
@@ -38,6 +39,7 @@ export function RecordScreen() {
   const { challengeEntries } = app;
   const pending = pendingEntries(app);
   const [pendingOpen, setPendingOpen] = useState(false);
+  const [saved, setSaved] = useState<{ id: string; points: number } | null>(null); // 保存したあとのポップアップ
   // 開催中の B 主題型お題。参加したら入口は消える
   const challenge = activeThemeChallenge();
   const joined = !!challenge && challengeEntries.some((e) => e.challengeId === challenge.id);
@@ -207,13 +209,14 @@ export function RecordScreen() {
                 return;
               }
               logEvent('record_save', 'normal');
-              addShape({ id, createdAt: new Date().toISOString(), name, photoId: id, aspect: photo.width / photo.height, outline, details, outlinePen, detailPens, stickers, card });
+              const points = addShape({ id, createdAt: new Date().toISOString(), name, photoId: id, aspect: photo.width / photo.height, outline, details, outlinePen, detailPens, stickers, card });
               closeFlow();
-              location.hash = href('collect');
+              setSaved({ id, points });
             }}
           />
         </Portal>
       )}
+      {saved && <Portal><SavedPopup shapeId={saved.id} points={saved.points} onClose={() => { setSaved(null); location.hash = href('collect'); }} /></Portal>}
       {pendingOpen && <Portal><PendingEntries onClose={() => setPendingOpen(false)} /></Portal>}
       {pastAll && <Portal><PastList items={past} onOpen={setPastId} onClose={() => setPastAll(false)} /></Portal>}
       {pastOpen && <Portal><PastChallenge challenge={pastOpen} onClose={() => setPastId(null)} /></Portal>}
