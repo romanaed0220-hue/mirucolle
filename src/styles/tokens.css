@@ -92,20 +92,7 @@
 }
 
 /* ---------- きせかえ（交換所で交換するテーマ。config/shop.ts の id） ---------- */
-/* はつゆき：白と水色 */
-[data-theme="hatsuyuki"] {
-  --bg: #F5F9FF;
-  --page-outside: #E4EEFA;
-  --accent: #9FD3FF;
-  --highlight: #9FD3FF;
-  --nav-active: #9FD3FF;
-  --tag: #C9E8FF;
-  --deco-1: #9FD3FF;
-  --deco-2: #C7C2FF;
-  --deco-3: #DDEFFF;
-  --deco-4: #8FB8E8;
-  --deco-5: #3A6FF7;
-}
+/* はつゆき：絵ごと変わるので styles/theme-yuki.css */
 /* しんや：地を濃紺に反転、同じモチーフを明るい色で */
 [data-theme="shinya"] {
   --bg: #1E2246;
