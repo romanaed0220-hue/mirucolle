@@ -922,28 +922,28 @@
 .cs-tape { background: var(--surface); --tu: 100px; }
 .feed-card.cs-tape { padding: 22px; }
 .mini-card.cs-tape { padding: 6px; --tu: 26px; }
-.cs-tape > .feed-body { padding-left: 26px; padding-right: 26px; }
+.cs-tape > .feed-body { padding: 14px 26px 36px; }
 .cs-tape::after { inset: 0;
-  background-image: url(../assets/cards/tp3v.webp),
-    url(../assets/cards/tp5v.webp),
-    url(../assets/cards/tp4v.webp),
-    url(../assets/cards/tp4h.webp),
-    url(../assets/cards/tp2v.webp),
-    url(../assets/cards/tp2h.webp),
-    url(../assets/cards/tp1h.webp),
-    url(../assets/cards/tp0v.webp),
-    url(../assets/cards/tp1v.webp),
-    url(../assets/cards/tp3v.webp),
-    url(../assets/cards/tp0h.webp),
-    url(../assets/cards/tp4v.webp),
-    url(../assets/cards/tp5h.webp),
-    url(../assets/cards/tp0v.webp),
-    url(../assets/cards/tp5v.webp),
-    url(../assets/cards/tp3h.webp),
-    url(../assets/cards/tp2v.webp),
-    url(../assets/cards/tp1v.webp);
-  background-position: left calc(var(--tu) * 0.046) top 80.0%, right calc(var(--tu) * 0.018) top 100.0%, right calc(var(--tu) * -0.026) top 0.0%, left 100.0% top calc(var(--tu) * -0.028), right calc(var(--tu) * -0.009) top 40.0%, left 50.0% bottom calc(var(--tu) * 0.023), left 100.0% bottom calc(var(--tu) * 0.055), left calc(var(--tu) * -0.000) top 20.0%, right calc(var(--tu) * 0.042) top 60.0%, right calc(var(--tu) * -0.028) top 20.0%, left 0.0% top calc(var(--tu) * 0.002), left calc(var(--tu) * -0.035) top 60.0%, left 50.0% top calc(var(--tu) * 0.043), right calc(var(--tu) * -0.022) top 80.0%, left calc(var(--tu) * 0.058) top 40.0%, left 0.0% bottom calc(var(--tu) * -0.018), left calc(var(--tu) * -0.011) top 100.0%, left calc(var(--tu) * 0.018) top 0.0%;
-  background-size: calc(var(--tu) * 0.381) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 0.400) auto, calc(var(--tu) * 1.263) auto, calc(var(--tu) * 0.413) auto, calc(var(--tu) * 1.238) auto, calc(var(--tu) * 1.231) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 0.469) auto, calc(var(--tu) * 0.381) auto, calc(var(--tu) * 1.238) auto, calc(var(--tu) * 0.400) auto, calc(var(--tu) * 1.269) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 1.263) auto, calc(var(--tu) * 0.413) auto, calc(var(--tu) * 0.469) auto;
+  background-image: url(../assets/cards/tp07.webp),
+    url(../assets/cards/tp10.webp),
+    url(../assets/cards/tp14.webp),
+    url(../assets/cards/tp06.webp),
+    url(../assets/cards/tp16.webp),
+    url(../assets/cards/tp09.webp),
+    url(../assets/cards/tp13.webp),
+    url(../assets/cards/tp11.webp),
+    url(../assets/cards/tp01.webp),
+    url(../assets/cards/tp00.webp),
+    url(../assets/cards/tp04.webp),
+    url(../assets/cards/tp15.webp),
+    url(../assets/cards/tp03.webp),
+    url(../assets/cards/tp12.webp),
+    url(../assets/cards/tp05.webp),
+    url(../assets/cards/tp08.webp),
+    url(../assets/cards/tp02.webp),
+    url(../assets/cards/tp17.webp);
+  background-position: right calc(var(--tu) * -0.036) top 80.0%, left 50.0% bottom calc(var(--tu) * -0.038), left calc(var(--tu) * 0.044) top 40.0%, right calc(var(--tu) * 0.041) top 60.0%, left calc(var(--tu) * 0.026) top 80.0%, left 0.0% bottom calc(var(--tu) * 0.022), left calc(var(--tu) * 0.006) top 20.0%, left 100.0% bottom calc(var(--tu) * -0.034), left 50.0% top calc(var(--tu) * 0.007), left 0.0% top calc(var(--tu) * 0.016), right calc(var(--tu) * 0.039) top 20.0%, left calc(var(--tu) * 0.024) top 60.0%, right calc(var(--tu) * 0.011) top 0.0%, left calc(var(--tu) * -0.016) top 0.0%, right calc(var(--tu) * -0.010) top 40.0%, right calc(var(--tu) * 0.056) top 100.0%, left 100.0% top calc(var(--tu) * 0.019), left calc(var(--tu) * -0.012) top 100.0%;
+  background-size: calc(var(--tu) * 0.513) auto, calc(var(--tu) * 1.256) auto, calc(var(--tu) * 0.475) auto, calc(var(--tu) * 0.438) auto, calc(var(--tu) * 0.475) auto, calc(var(--tu) * 1.206) auto, calc(var(--tu) * 0.438) auto, calc(var(--tu) * 1.213) auto, calc(var(--tu) * 1.188) auto, calc(var(--tu) * 1.244) auto, calc(var(--tu) * 0.488) auto, calc(var(--tu) * 0.500) auto, calc(var(--tu) * 0.475) auto, calc(var(--tu) * 0.450) auto, calc(var(--tu) * 0.456) auto, calc(var(--tu) * 0.519) auto, calc(var(--tu) * 1.263) auto, calc(var(--tu) * 0.488) auto;
   background-repeat: no-repeat; }
 .feed-card.cs-felt, .feed-card.cs-holo { padding: 15px; }
 .feed-card.cs-felt::after { inset: 6px; }
