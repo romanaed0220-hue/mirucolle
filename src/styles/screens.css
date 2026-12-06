@@ -888,3 +888,11 @@
 .sticker-shadow { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .sticker-flip { display: block; }
 .sticker-flip svg { display: block; width: 100%; height: auto; }
+
+/* 交換所「瓶」：形と色カードの見出し、色カード（色の札＋小さな瓶） */
+.item-group { margin-top: 6px; font-size: 1.05rem; }
+.color-card { position: relative; width: 80px; height: 84px; border: 2.5px solid var(--line); border-radius: 10px; box-shadow: 3px 3px 0 var(--line); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.color-card-band { position: absolute; left: 0; right: 0; top: 0; height: 18px; border-bottom: 2.5px solid var(--line); }
+.color-card-jars { display: flex; align-items: flex-end; gap: 1px; padding: 0 3px 6px; }
+.color-card-jars .bottle { height: 28px; flex: none; }
+.color-card-jars .bottle:nth-child(2) { height: 40px; }

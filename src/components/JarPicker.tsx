@@ -51,7 +51,7 @@ export function JarPicker({ shape, color, onShape, onColor }: Props) {
           );
         })}
       </div>
-      {colorLocked && <p class="small muted">{t('ほかの色も、交換所で交換すると使えます。お題のごほうびでもらえることも。')}</p>}
+      {colorLocked && <p class="small muted">{t('ほかの色も、交換所で色カードと交換すると使えます。お題のごほうびでもらえることも。')}</p>}
     </div>
   );
 }
