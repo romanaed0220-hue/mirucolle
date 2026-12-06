@@ -920,39 +920,30 @@
 .mini-card.cs-polaroid::after { width: 34px; height: 13px; top: -2px; }
 /* テープどめ：まわり一周に、いろんな柄のテープを少しずつ傾けて貼る（絵と並べ方は design/cards/tapeframe.py で作った） */
 .cs-tape { background: var(--surface); --tu: 100px; }
-.feed-card.cs-tape { padding: 18px; }
-.mini-card.cs-tape { padding: 5px; --tu: 26px; }
+.feed-card.cs-tape { padding: 22px; }
+.mini-card.cs-tape { padding: 6px; --tu: 26px; }
+.cs-tape > .feed-body { padding-left: 26px; padding-right: 26px; }
 .cs-tape::after { inset: 0;
-  background-image: url(../assets/cards/tp0v.webp),
-    url(../assets/cards/tp0h.webp),
+  background-image: url(../assets/cards/tp3v.webp),
     url(../assets/cards/tp5v.webp),
-    url(../assets/cards/tp3h.webp),
     url(../assets/cards/tp4v.webp),
-    url(../assets/cards/tp3v.webp),
-    url(../assets/cards/tp2v.webp),
-    url(../assets/cards/tp2h.webp),
-    url(../assets/cards/tp0h.webp),
-    url(../assets/cards/tp0v.webp),
-    url(../assets/cards/tp5h.webp),
-    url(../assets/cards/tp4v.webp),
-    url(../assets/cards/tp2h.webp),
-    url(../assets/cards/tp2v.webp),
-    url(../assets/cards/tp3v.webp),
-    url(../assets/cards/tp1v.webp),
-    url(../assets/cards/tp2v.webp),
-    url(../assets/cards/tp1v.webp),
-    url(../assets/cards/tp4v.webp),
-    url(../assets/cards/tp5v.webp),
     url(../assets/cards/tp4h.webp),
-    url(../assets/cards/tp5v.webp),
-    url(../assets/cards/tp1v.webp),
-    url(../assets/cards/tp3h.webp),
+    url(../assets/cards/tp2v.webp),
+    url(../assets/cards/tp2h.webp),
     url(../assets/cards/tp1h.webp),
+    url(../assets/cards/tp0v.webp),
+    url(../assets/cards/tp1v.webp),
+    url(../assets/cards/tp3v.webp),
+    url(../assets/cards/tp0h.webp),
+    url(../assets/cards/tp4v.webp),
     url(../assets/cards/tp5h.webp),
     url(../assets/cards/tp0v.webp),
-    url(../assets/cards/tp3v.webp);
-  background-position: right calc(var(--tu) * -0.019) top 50.0%, left 0.0% top calc(var(--tu) * 0.002), left calc(var(--tu) * -0.026) top 25.0%, left 75.0% top calc(var(--tu) * -0.018), left calc(var(--tu) * -0.028) top 37.5%, right calc(var(--tu) * 0.015) top 12.5%, right calc(var(--tu) * 0.019) top 100.0%, left 25.0% bottom calc(var(--tu) * 0.018), left 75.0% bottom calc(var(--tu) * 0.058), left calc(var(--tu) * 0.018) top 87.5%, left 25.0% top calc(var(--tu) * 0.043), right calc(var(--tu) * -0.003) top 0.0%, left 100.0% top calc(var(--tu) * 0.023), right calc(var(--tu) * -0.034) top 25.0%, right calc(var(--tu) * -0.009) top 87.5%, left calc(var(--tu) * 0.046) top 0.0%, left calc(var(--tu) * 0.042) top 62.5%, left calc(var(--tu) * -0.022) top 75.0%, right calc(var(--tu) * 0.003) top 75.0%, left calc(var(--tu) * 0.024) top 100.0%, left 50.0% top calc(var(--tu) * -0.028), right calc(var(--tu) * 0.028) top 62.5%, right calc(var(--tu) * -0.034) top 37.5%, left 0.0% bottom calc(var(--tu) * 0.055), left 50.0% bottom calc(var(--tu) * -0.000), left 100.0% bottom calc(var(--tu) * -0.035), left calc(var(--tu) * -0.011) top 12.5%, left calc(var(--tu) * -0.009) top 50.0%;
-  background-size: calc(var(--tu) * 0.311) auto, calc(var(--tu) * 0.832) auto, calc(var(--tu) * 0.311) auto, calc(var(--tu) * 0.848) auto, calc(var(--tu) * 0.269) auto, calc(var(--tu) * 0.256) auto, calc(var(--tu) * 0.277) auto, calc(var(--tu) * 0.832) auto, calc(var(--tu) * 0.832) auto, calc(var(--tu) * 0.311) auto, calc(var(--tu) * 0.853) auto, calc(var(--tu) * 0.269) auto, calc(var(--tu) * 0.832) auto, calc(var(--tu) * 0.277) auto, calc(var(--tu) * 0.256) auto, calc(var(--tu) * 0.315) auto, calc(var(--tu) * 0.277) auto, calc(var(--tu) * 0.315) auto, calc(var(--tu) * 0.269) auto, calc(var(--tu) * 0.311) auto, calc(var(--tu) * 0.848) auto, calc(var(--tu) * 0.311) auto, calc(var(--tu) * 0.315) auto, calc(var(--tu) * 0.848) auto, calc(var(--tu) * 0.827) auto, calc(var(--tu) * 0.853) auto, calc(var(--tu) * 0.311) auto, calc(var(--tu) * 0.256) auto;
+    url(../assets/cards/tp5v.webp),
+    url(../assets/cards/tp3h.webp),
+    url(../assets/cards/tp2v.webp),
+    url(../assets/cards/tp1v.webp);
+  background-position: left calc(var(--tu) * 0.046) top 80.0%, right calc(var(--tu) * 0.018) top 100.0%, right calc(var(--tu) * -0.026) top 0.0%, left 100.0% top calc(var(--tu) * -0.028), right calc(var(--tu) * -0.009) top 40.0%, left 50.0% bottom calc(var(--tu) * 0.023), left 100.0% bottom calc(var(--tu) * 0.055), left calc(var(--tu) * -0.000) top 20.0%, right calc(var(--tu) * 0.042) top 60.0%, right calc(var(--tu) * -0.028) top 20.0%, left 0.0% top calc(var(--tu) * 0.002), left calc(var(--tu) * -0.035) top 60.0%, left 50.0% top calc(var(--tu) * 0.043), right calc(var(--tu) * -0.022) top 80.0%, left calc(var(--tu) * 0.058) top 40.0%, left 0.0% bottom calc(var(--tu) * -0.018), left calc(var(--tu) * -0.011) top 100.0%, left calc(var(--tu) * 0.018) top 0.0%;
+  background-size: calc(var(--tu) * 0.381) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 0.400) auto, calc(var(--tu) * 1.263) auto, calc(var(--tu) * 0.413) auto, calc(var(--tu) * 1.238) auto, calc(var(--tu) * 1.231) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 0.469) auto, calc(var(--tu) * 0.381) auto, calc(var(--tu) * 1.238) auto, calc(var(--tu) * 0.400) auto, calc(var(--tu) * 1.269) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 0.463) auto, calc(var(--tu) * 1.263) auto, calc(var(--tu) * 0.413) auto, calc(var(--tu) * 0.469) auto;
   background-repeat: no-repeat; }
 .feed-card.cs-felt, .feed-card.cs-holo { padding: 15px; }
 .feed-card.cs-felt::after { inset: 6px; }

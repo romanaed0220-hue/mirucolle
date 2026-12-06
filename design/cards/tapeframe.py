@@ -2,7 +2,7 @@ import random, sys
 from PIL import Image
 S, P = sys.argv[1], sys.argv[2]
 random.seed(7)
-L = 200  # 画像のテープの長さ（px、CSS では --tu * 0.84）
+L = 200  # 画像のテープの長さ（px、CSS では --tu * 1.25）
 imgs = {}
 for i in range(6):
     t = Image.open(f'{S}/cards/tapeprev{i}.png'); t = t.resize((L, round(L * t.height / t.width)), Image.LANCZOS)
@@ -11,19 +11,19 @@ for i in range(6):
         r = t.rotate(ang, expand=True, resample=Image.BICUBIC); r = r.crop(r.getbbox())
         r.save(f'{P}/src/assets/cards/tp{i}{o}.webp', quality=86)
         imgs[f'{i}{o}'] = r.size
-# 並べ方：上下 5 本、左右 9 本。となりが同じ柄にならないように
+# 並べ方：上下 3 本、左右 6 本。となりが同じ柄にならないように
 order = [0, 1, 2, 3, 4, 5]
 def seq(n, start):
     return [order[(start + k * 5) % 6] for k in range(n)]  # 5 とびで 6 色を回す
 layers = []
 def add(i, o, x, y):
     w, h = imgs[f'{i}{o}']
-    k = 0.84 / L  # 画像 px → --tu
+    k = 1.25 / L  # 画像 px → --tu
     layers.append((f'url(../assets/cards/tp{i}{o}.webp)', f'{x} {y}', f'calc(var(--tu) * {w * k:.3f}) auto'))
 j = lambda: random.uniform(-0.05, 0.05)
 def off(v):  # --tu 単位のずれ
     return f'calc(var(--tu) * {v:.3f})'
-for side, n, st in (('top', 5, 0), ('bottom', 5, 3), ('left', 9, 1), ('right', 9, 4)):
+for side, n, st in (('top', 3, 0), ('bottom', 3, 3), ('left', 6, 1), ('right', 6, 4)):
     for k, i in enumerate(seq(n, st)):
         p = f'{k / (n - 1) * 100:.1f}%'
         d = off(random.uniform(-0.04, 0.06))
