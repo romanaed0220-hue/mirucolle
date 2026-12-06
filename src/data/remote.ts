@@ -223,9 +223,11 @@ export function startRemote() {
 
 export type RemoteJarShape = { clientId: string; name: string; aspect: number; trace: RemoteTrace; photoUrl: string };
 export type RemoteJar = { clientId: string; theme: string; bottleId: string; jarShape: string; shapes: RemoteJarShape[] };
-export type RemoteFriend = { friendId: string; name: string; color: string; updatedAt: string; jars: RemoteJar[] };
-export type FriendNews = { id: string; name: string; color: string; kind: 'polish' | 'candy'; candy?: string; at: string };
-type Me = { friendId: string; name: string; color: string };
+/** アイコンにした自分の形（スナップショット：あとで形を消しても変わらない）。null＝名前の 1 文字目 */
+export type RemoteAvatar = { shapeClientId: string; name: string; aspect: number; trace: RemoteTrace; photoUrl: string } | null;
+export type RemoteFriend = { friendId: string; name: string; color: string; updatedAt: string; jars: RemoteJar[]; avatar?: RemoteAvatar };
+export type FriendNews = { id: string; name: string; color: string; avatar?: RemoteAvatar; kind: 'polish' | 'candy'; candy?: string; at: string };
+type Me = { friendId: string; name: string; color: string; avatar?: RemoteAvatar };
 
 const K_ME = `${STORAGE_PREFIX}:me`;
 const K_FRIENDS = `${STORAGE_PREFIX}:remote-friends`;
@@ -235,10 +237,39 @@ const K_NEWS = `${STORAGE_PREFIX}:friend-news`;
 /** ともだちに見える名前（まだ決めていなければ null） */
 export const myProfile = (): Me | null => read<Me | null>(K_ME, null);
 
-export async function saveProfile(name: string, color: string): Promise<boolean> {
+type AvatarShape = { id: string; name: string; photoId: string; aspect: number; outline: Point[]; details: Point[][]; outlinePen?: PenStyle; detailPens?: PenStyle[] };
+
+/** 瓶の形・アイコンの写真を送る（同じ形は 1 回だけ） */
+async function uploadShapePhoto(sh: { id: string; photoId: string }): Promise<string | null> {
+  const urls = read<Record<string, string>>(K_JARPHOTOS, {});
+  if (urls[sh.id]) return urls[sh.id];
+  const blob = await loadPhoto(sh.photoId);
+  if (!blob) return null;
+  const fd = new FormData();
+  fd.append('photo', blob, 'photo.jpg');
+  fd.append('clientId', sh.id);
+  const url = (await api<{ photoUrl: string }>('/jar-photos', { method: 'POST', body: fd })).photoUrl;
+  write(K_JARPHOTOS, { ...read<Record<string, string>>(K_JARPHOTOS, {}), [sh.id]: url });
+  return url;
+}
+
+/**
+ * 名前・色・アイコンを送る。avatar：形＝その形をアイコンに／null＝名前の 1 文字目に／undefined＝今のまま
+ */
+export async function saveProfile(name: string, color: string, avatar?: AvatarShape | null): Promise<boolean> {
   try {
-    const r = await api<{ friendId: string }>('/me', { method: 'PUT', body: JSON.stringify({ name, color }) });
-    write(K_ME, { friendId: r.friendId, name, color });
+    let av: RemoteAvatar | undefined;
+    if (avatar === null) av = null;
+    else if (avatar) {
+      const photoUrl = await uploadShapePhoto(avatar);
+      if (!photoUrl) return false;
+      av = { shapeClientId: avatar.id, name: avatar.name, aspect: avatar.aspect, photoUrl,
+        trace: { name: avatar.name, outline: avatar.outline, details: avatar.details, outlinePen: avatar.outlinePen, detailPens: avatar.detailPens } };
+    }
+    const body = av === undefined ? { name, color } : { name, color, avatar: av };
+    const r = await api<{ friendId: string }>('/me', { method: 'PUT', body: JSON.stringify(body) });
+    const prev = myProfile();
+    write(K_ME, { friendId: r.friendId, name, color, avatar: av === undefined ? prev?.avatar ?? null : av });
     friendNotify();
     return true;
   } catch { return false; }
@@ -283,13 +314,13 @@ export const friendNews = (): FriendNews[] => read<FriendNews[]>(K_NEWS, []);
 export async function receiveRemoteEvents(deliver: (e: { id: string; kind: 'polish' | 'candy'; candy?: string; from: string }) => boolean): Promise<void> {
   if (!isConnected() || !myProfile()) return;
   try {
-    const { events } = await api<{ events: { id: string; from: string; fromName: string; fromColor: string; kind: 'polish' | 'candy'; candy?: string; createdAt: string }[] }>('/friend-events');
+    const { events } = await api<{ events: { id: string; from: string; fromName: string; fromColor: string; fromAvatar?: RemoteAvatar; kind: 'polish' | 'candy'; candy?: string; createdAt: string }[] }>('/friend-events');
     const done: string[] = [];
     const news = friendNews();
     for (const e of events) {
       if (!deliver({ id: `r-${e.id}`, kind: e.kind, candy: e.candy, from: e.from })) continue;
       done.push(e.id);
-      if (!news.some((n) => n.id === e.id)) news.unshift({ id: e.id, name: e.fromName, color: e.fromColor, kind: e.kind, candy: e.candy, at: e.createdAt });
+      if (!news.some((n) => n.id === e.id)) news.unshift({ id: e.id, name: e.fromName, color: e.fromColor, avatar: e.fromAvatar ?? null, kind: e.kind, candy: e.candy, at: e.createdAt });
     }
     if (!done.length) return;
     write(K_NEWS, news.slice(0, 200));
@@ -318,16 +349,10 @@ async function syncJars(src: JarSource) {
       for (const id of c.shapeIds) {
         const sh = src.shapes.find((x) => x.id === id);
         if (!sh) continue;
-        if (!urls[sh.id]) {
-          const blob = await loadPhoto(sh.photoId);
-          if (!blob) continue;
-          const fd = new FormData();
-          fd.append('photo', blob, 'photo.jpg');
-          fd.append('clientId', sh.id);
-          urls[sh.id] = (await api<{ photoUrl: string }>('/jar-photos', { method: 'POST', body: fd })).photoUrl;
-          write(K_JARPHOTOS, urls);
-        }
-        shapes.push({ clientId: sh.id, name: sh.name, aspect: sh.aspect, photoUrl: urls[sh.id],
+        const url = urls[sh.id] ?? await uploadShapePhoto(sh);
+        if (!url) continue;
+        urls[sh.id] = url;
+        shapes.push({ clientId: sh.id, name: sh.name, aspect: sh.aspect, photoUrl: url,
           trace: { name: sh.name, outline: sh.outline, details: sh.details, outlinePen: sh.outlinePen, detailPens: sh.detailPens } });
       }
       jars.push({ clientId: c.id, theme: c.theme, bottleId: c.bottleId, jarShape: c.jarShape, shapes });

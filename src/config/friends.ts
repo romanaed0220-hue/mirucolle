@@ -6,12 +6,12 @@ import { BUNDLED_TRACES } from './feed';
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
 import type { Collection, Shape } from '../data/storage';
 import { t } from '../i18n';
-import type { RemoteFriend } from '../data/remote';
+import type { RemoteAvatar, RemoteFriend } from '../data/remote';
 
 /** サーバーで受け取ったテスターを、見本のともだちと同じ形にする */
 export function remoteToFriend(rf: RemoteFriend): Friend {
   return {
-    id: rf.friendId, name: rf.name, color: rf.color, real: true,
+    id: rf.friendId, name: rf.name, color: rf.color, real: true, avatar: rf.avatar ?? null,
     jars: rf.jars.map((j) => {
       const src: Record<string, string> = {};
       const shapes: Shape[] = j.shapes.map((sh) => {
@@ -33,7 +33,7 @@ export type FriendJar = {
   real?: { clientId: string; shapes: Shape[]; src: Record<string, string> };
 };
 /** real：テスト用サーバーのほかのテスター（id はサーバーの friendId） */
-export type Friend = { id: string; name: string; color: string; jars: FriendJar[]; real?: boolean };
+export type Friend = { id: string; name: string; color: string; jars: FriendJar[]; real?: boolean; avatar?: RemoteAvatar };
 
 
 /**

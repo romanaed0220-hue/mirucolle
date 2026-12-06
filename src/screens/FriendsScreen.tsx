@@ -9,17 +9,30 @@ import { Portal } from '../components/Portal';
 import { bottleById } from '../config/bottles';
 import { CANDY_POINTS, POLISH_POINTS, dustyJarIndex, friendJar, jarKey, remoteToFriend, type Friend } from '../config/friends';
 import { getState, giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
-import { friendNews, isConnected, takeEditProfile, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
+import type { Shape } from '../data/storage';
+import { ShapeSticker } from '../components/ShapeSticker';
+import { friendNews, type RemoteAvatar, isConnected, takeEditProfile, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
 import { href } from '../router';
 import { requestOrientationPermission } from '../lib/orientation';
 import { L, t } from '../i18n';
 
-export function Avatar({ f, size = 'm' }: { f: { name: string; color: string }; size?: 's' | 'm' }) {
+/** アイコン：自分の収集から選んだ形（色の丸の中）か、名前の 1 文字目 */
+export function Avatar({ f, size = 'm' }: { f: { name: string; color: string; avatar?: RemoteAvatar }; size?: 's' | 'm' | 'l' }) {
+  const av = f.avatar;
+  if (av) {
+    const shape: Shape = { id: `av-${av.shapeClientId}`, createdAt: '', name: av.name, photoId: '', aspect: av.aspect,
+      outline: av.trace.outline, details: av.trace.details, outlinePen: av.trace.outlinePen, detailPens: av.trace.detailPens };
+    return (
+      <span class={`avatar avatar-${size} avatar-shape`} style={{ background: f.color }} aria-hidden="true">
+        <ShapeSticker shape={shape} maxSide={size === 's' ? 24 : size === 'l' ? 58 : 34} uid={`av-${size}-${av.shapeClientId}`} src={av.photoUrl} />
+      </span>
+    );
+  }
   return <span class={`avatar avatar-${size}`} style={{ background: f.color }} aria-hidden="true">{f.name[0]}</span>;
 }
 
 /** おとどけ 1 件（見本のともだち・本物のともだちの両方） */
-type News = { key: string; name: string; color: string; kind: 'polish' | 'candy'; candy?: string };
+type News = { key: string; name: string; color: string; avatar?: RemoteAvatar; kind: 'polish' | 'candy'; candy?: string };
 
 function NewsItem({ e }: { e: News }) {
   const f = e;
@@ -61,7 +74,7 @@ export function FriendsScreen() {
   const list: Friend[] = connected ? remote.friends.map(remoteToFriend) : [];
   const open = openId ? list.find((f) => f.id === openId) ?? null : null;
   const today = new Date().toLocaleDateString('sv-SE');
-  const news: News[] = friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, kind: n.kind, candy: n.candy }));
+  const news: News[] = friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, avatar: n.avatar, kind: n.kind, candy: n.candy }));
 
   // テスト用リンクから開いていない端末：ともだちはいない（見本のともだちは削除）
   if (!connected) {
@@ -234,14 +247,23 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
 }
 
 /** はじめて：ともだちに見える名前と色を決める（テスト用サーバーにつながる端末だけ） */
-function ProfileSetup({ initial, onDone }: { initial: { name: string; color: string } | null; onDone: () => void }) {
+function ProfileSetup({ initial, onDone }: { initial: { name: string; color: string; avatar?: RemoteAvatar } | null; onDone: () => void }) {
+  const { shapes } = useAppState();
   const [name, setName] = useState(initial?.name ?? '');
   const [color, setColor] = useState(initial?.color ?? COLORS[0]);
+  // アイコン：'' ＝名前の 1 文字目／'keep'＝いまのアイコン（収集から消した形でも残る）／形の id
+  const initAv = initial?.avatar ? (shapes.some((x) => x.id === initial.avatar!.shapeClientId) ? initial.avatar.shapeClientId : 'keep') : '';
+  const [av, setAv] = useState(initAv);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
+  const preview: RemoteAvatar = av === 'keep' ? initial?.avatar ?? null : (() => {
+    const sh = shapes.find((x) => x.id === av);
+    return sh ? { shapeClientId: sh.id, name: sh.name, aspect: sh.aspect, photoUrl: '', trace: { name: sh.name, outline: sh.outline, details: sh.details, outlinePen: sh.outlinePen, detailPens: sh.detailPens } } : null;
+  })();
+  const pickedShape = shapes.find((x) => x.id === av);
   const save = async () => {
     setBusy(true); setErr(false);
-    const ok = await saveProfile(name.trim(), color);
+    const ok = await saveProfile(name.trim(), color, av === 'keep' ? undefined : av === initAv && initAv ? undefined : pickedShape ?? null);
     setBusy(false);
     if (!ok) { setErr(true); return; }
     scheduleJarSync(getState);
@@ -255,11 +277,37 @@ function ProfileSetup({ initial, onDone }: { initial: { name: string; color: str
           <h2 class="head">{t('ともだちに見える名前')}</h2>
           <p class="small">{t('テストの仲間は、みんな自動でともだちになります。おたがいの瓶を見たり、みがいたり、あめをあげたりできます。')}</p>
           <p class="small muted">{t('名前は、ともだちの画面にだけ出ます（つながりには出ません）。あなたの瓶と中の形は、ほかのテスターにも見えます。')}</p>
-          <div class="profile-preview"><Avatar f={{ name: name.trim() || '？', color }} /></div>
+          <div class="profile-preview">
+            {preview && av !== 'keep'
+              ? <span class="avatar avatar-l avatar-shape" style={{ background: color }}><ShapeSticker shape={pickedShape!} maxSide={58} uid="av-preview" /></span>
+              : <Avatar f={{ name: name.trim() || '？', color, avatar: av === 'keep' ? initial?.avatar : null }} size="l" />}
+          </div>
           <input class="name-input" value={name} maxLength={12} placeholder={t('なまえ')} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
           <div class="profile-colors">
             {COLORS.map((c) => <button class={`profile-color${c === color ? ' on' : ''}`} style={{ background: c }} aria-label={c} aria-pressed={c === color} onClick={() => setColor(c)} />)}
           </div>
+
+          <p class="small profile-av-h"><b>{t('アイコン')}</b>　<span class="muted">{t('収集の形から選べます')}</span></p>
+          <div class="profile-avs">
+            <button class={`profile-av${av === '' ? ' on' : ''}`} aria-pressed={av === ''} onClick={() => setAv('')}>
+              <span class="avatar avatar-m" style={{ background: color }}>{(name.trim() || '？')[0]}</span>
+              <span class="pick-name">{t('名前の 1 文字')}</span>
+            </button>
+            {initial?.avatar && initAv === 'keep' && (
+              <button class={`profile-av${av === 'keep' ? ' on' : ''}`} aria-pressed={av === 'keep'} onClick={() => setAv('keep')}>
+                <Avatar f={{ name, color, avatar: initial.avatar }} />
+                <span class="pick-name">{t('いまのアイコン')}</span>
+              </button>
+            )}
+            {shapes.map((sh) => (
+              <button class={`profile-av${av === sh.id ? ' on' : ''}`} aria-pressed={av === sh.id} onClick={() => setAv(sh.id)}>
+                <span class="avatar avatar-m avatar-shape" style={{ background: color }}><ShapeSticker shape={sh} maxSide={34} uid={`av-pick-${sh.id}`} /></span>
+                <span class="pick-name">{sh.name}</span>
+              </button>
+            ))}
+          </div>
+          {!shapes.length && <p class="small muted">{t('記録で形を集めると、ここから選べるようになります。')}</p>}
+
           <button class="btn primary block" disabled={!name.trim() || busy} onClick={save}>{busy ? t('送っています…') : t('これでいい')}</button>
           {err && <p class="small survey-err">{t('送れませんでした。電波のよいところで、もう一度押してください。')}</p>}
           {initial && <button class="btn-text small" onClick={onDone}>{t('やめる')}</button>}
