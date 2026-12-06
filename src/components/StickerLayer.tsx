@@ -19,9 +19,6 @@ type Props = {
 export const STICKER_MIN_S = 0.08, STICKER_MAX_S = 0.9;
 const clamp = (v: number) => round4(Math.min(1, Math.max(0, v)));
 
-/** 反転と回転をまとめた transform（表示用） */
-export const flipScale = (s: PlacedSticker) => `scale(${s.fx ? -1 : 1}, ${s.fy ? -1 : 1})`;
-
 export function StickerLayer({ items, editable, selected, onSelect, onChange, onRemove }: Props) {
   const layerRef = useRef<HTMLDivElement>(null);
   // 動かしている：本体をドラッグ（move）か、右下の丸で回す・大きさ（turn）
@@ -86,7 +83,7 @@ export function StickerLayer({ items, editable, selected, onSelect, onChange, on
           <div class={`placed${sel ? ' sel' : ''}`}
             style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.s * 100}%`, transform: `translate(-50%, -50%) rotate(${s.r}deg)` }}
             onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-            <div class="placed-art" style={{ transform: flipScale(s) }}><StickerArt id={s.id} /></div>
+            <div class="placed-art"><StickerArt id={s.id} fx={s.fx} fy={s.fy} /></div>
             {sel && (
               <div class="tbox">
                 <button class="tbox-h tl" aria-label={t('はがす')} {...tap(() => onRemove?.(i))}><X size={14} strokeWidth={3} /></button>

@@ -12,6 +12,17 @@ export const STICKERS: Sticker[] = [
   { id: 'hoshi', name: t('ほし') },
   { id: 'hana', name: t('はな') },
   { id: 'obake', name: t('おばけ') },
+  { id: 'te-bye', name: t('バイバイの手') },
+  { id: 'te-peace', name: t('ピースの手') },
+  { id: 'te-good', name: t('いいねの手') },
+  { id: 'ashi-tatsu', name: t('たつ足') },
+  { id: 'ashi-aruku', name: t('あるく足') },
+  { id: 'hoppe', name: t('ほっぺ') },
+  { id: 'ase', name: t('あせ') },
+  { id: 'kira', name: t('きらっ') },
+  { id: 'fusen', name: t('ふうせん') },
+  { id: 'hige', name: t('ひげ') },
+  { id: 'oukan', name: t('おうかん') },
 ];
 
 export const stickerById = (id: string) => STICKERS.find((s) => s.id === id);

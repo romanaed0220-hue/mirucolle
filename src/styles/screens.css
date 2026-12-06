@@ -882,3 +882,9 @@
 /* 枠の丸が写真のふちで切れないように（できあがりの表示・共有画像は写真のふちで切れる） */
 .decorate-photo { overflow: visible; }
 .decorate-photo > img { border-radius: calc(var(--r-md) - 2px); }
+/* 影のないシール：アプリで右下に影（反転しても右下） */
+.sticker-wrap { position: relative; display: block; }
+.sticker-wrap .sticker-img { position: relative; }
+.sticker-shadow { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.sticker-flip { display: block; }
+.sticker-flip svg { display: block; width: 100%; height: auto; }

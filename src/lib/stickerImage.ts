@@ -34,3 +34,24 @@ export function stickerImage(id: string): Promise<HTMLImageElement | null> {
   }
   return p;
 }
+
+/** 影のないシールの影（色をぬったシルエット）。共有画像に描くため */
+const silCache = new Map<string, Promise<HTMLCanvasElement | null>>();
+export function stickerSilhouette(id: string, color: string): Promise<HTMLCanvasElement | null> {
+  let p = silCache.get(id);
+  if (!p) {
+    p = stickerImage(id).then((im) => {
+      if (!im) return null;
+      const c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d')!;
+      x.drawImage(im, 0, 0);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = color;
+      x.fillRect(0, 0, c.width, c.height);
+      return c;
+    });
+    silCache.set(id, p);
+  }
+  return p;
+}

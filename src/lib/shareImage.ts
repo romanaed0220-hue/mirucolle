@@ -3,7 +3,8 @@ import { isZh, t } from '../i18n';
 import type { Shape } from '../data/storage';
 import { tracePath } from './path';
 import { strokeWithPen, type PenStyle } from './pen';
-import { stickerImage } from './stickerImage';
+import { stickerImage, stickerSilhouette } from './stickerImage';
+import { NO_SHADOW_STICKERS, STICKER_SHADOW } from '../components/StickerArt';
 
 const WIDTH = 1080;
 const BAND = 170;
@@ -52,6 +53,17 @@ export async function makeShareImage(shape: Shape, photo: Blob): Promise<File> {
       ctx.save();
       ctx.translate(st.x * WIDTH, st.y * ph);
       ctx.rotate((st.r * Math.PI) / 180);
+      // 影のないシールは、右下に影（反転しても右下のまま）
+      if (NO_SHADOW_STICKERS.has(st.id)) {
+        const sil = await stickerSilhouette(st.id, STICKER_SHADOW);
+        if (sil) {
+          ctx.save();
+          ctx.translate(w * 0.04, hh * 0.05);
+          ctx.scale(st.fx ? -1 : 1, st.fy ? -1 : 1);
+          ctx.drawImage(sil, -w / 2, -hh / 2, w, hh);
+          ctx.restore();
+        }
+      }
       ctx.scale(st.fx ? -1 : 1, st.fy ? -1 : 1);
       ctx.drawImage(im, -w / 2, -hh / 2, w, hh);
       ctx.restore();

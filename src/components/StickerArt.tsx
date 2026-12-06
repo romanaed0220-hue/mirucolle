@@ -81,11 +81,29 @@ const ARTS: Record<string, () => preact.JSX.Element> = { hitsuji: Hitsuji };
 void Hoshi; void Hana; void Obake;
 
 /** 画像のシール（public/stickers/<id>.webp。仕様 5.2） */
-export const IMAGE_STICKERS = new Set(['medama', 'bikkuri', 'kumo', 'mushimegane', 'hoshi', 'hana', 'obake', 'washi']);
+export const IMAGE_STICKERS = new Set(['medama', 'bikkuri', 'kumo', 'mushimegane', 'hoshi', 'hana', 'obake', 'washi',
+  'te-bye', 'te-peace', 'te-good', 'ashi-tatsu', 'ashi-aruku', 'fusen', 'hige', 'oukan', 'hoppe', 'ase', 'kira']);
+/** 絵に影がついていないシール（手・足など）。影はアプリでつける：反転しても影は右下のまま */
+export const NO_SHADOW_STICKERS = new Set(['te-bye', 'te-peace', 'te-good', 'ashi-tatsu', 'ashi-aruku', 'hoppe', 'ase', 'kira']);
+export const STICKER_SHADOW = '#3A6FF7';
 export const stickerImageURL = (id: string) => `${import.meta.env.BASE_URL}stickers/${id}.webp`;
 
-export function StickerArt({ id }: { id: string }) {
-  if (IMAGE_STICKERS.has(id)) return <img class="sticker-img" src={stickerImageURL(id)} alt="" decoding="async" draggable={false} />;
+/** fx・fy：左右・上下反転（かざる。仕様 4.1） */
+export function StickerArt({ id, fx, fy }: { id: string; fx?: 1; fy?: 1 }) {
+  const flip = fx || fy ? `scale(${fx ? -1 : 1}, ${fy ? -1 : 1})` : undefined;
+  if (IMAGE_STICKERS.has(id)) {
+    const url = stickerImageURL(id);
+    const img = <img class="sticker-img" src={url} alt="" decoding="async" draggable={false} style={flip ? { transform: flip } : undefined} />;
+    if (!NO_SHADOW_STICKERS.has(id)) return img;
+    const mask = `url("${url}")`;
+    return (
+      <span class="sticker-wrap">
+        <span class="sticker-shadow" style={{ background: STICKER_SHADOW, maskImage: mask, WebkitMaskImage: mask, transform: `translate(4%, 5%)${flip ? ` ${flip}` : ''}` }} />
+        {img}
+      </span>
+    );
+  }
   const Art = ARTS[id];
-  return Art ? <Art /> : null;
+  if (!Art) return null;
+  return flip ? <span class="sticker-flip" style={{ transform: flip }}><Art /></span> : <Art />;
 }
