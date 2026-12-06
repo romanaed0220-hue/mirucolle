@@ -1,6 +1,6 @@
-// シールの絵（SVG）を画像にする。共有画像の Canvas に描くため。CSS 変数の色は実際の色に置き換える
+// シールの絵を画像にする（画像のシールはそのまま読みこむ）。共有画像の Canvas に描くため。CSS 変数の色は実際の色に置き換える
 import { h, render } from 'preact';
-import { StickerArt } from '../components/StickerArt';
+import { IMAGE_STICKERS, StickerArt, stickerImageURL } from '../components/StickerArt';
 
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
 
@@ -8,6 +8,12 @@ export function stickerImage(id: string): Promise<HTMLImageElement | null> {
   let p = cache.get(id);
   if (!p) {
     p = (async () => {
+      if (IMAGE_STICKERS.has(id)) {
+        const im = new Image();
+        im.src = stickerImageURL(id);
+        await im.decode();
+        return im;
+      }
       const box = document.createElement('div');
       render(h(StickerArt, { id }), box);
       const svg = box.querySelector('svg');

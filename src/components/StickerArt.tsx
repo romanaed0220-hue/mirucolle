@@ -76,9 +76,16 @@ function Obake() {
   );
 }
 
-const ARTS: Record<string, () => preact.JSX.Element> = { hitsuji: Hitsuji, hoshi: Hoshi, hana: Hana, obake: Obake };
+// コードで描くシール（ひつじ）。ほし・はな・おばけ のコード版は、画像に置きかえたので使わない（残しておく）
+const ARTS: Record<string, () => preact.JSX.Element> = { hitsuji: Hitsuji };
+void Hoshi; void Hana; void Obake;
+
+/** 画像のシール（public/stickers/<id>.webp。仕様 5.2） */
+export const IMAGE_STICKERS = new Set(['medama', 'bikkuri', 'kumo', 'mushimegane', 'hoshi', 'hana', 'obake', 'washi']);
+export const stickerImageURL = (id: string) => `${import.meta.env.BASE_URL}stickers/${id}.webp`;
 
 export function StickerArt({ id }: { id: string }) {
+  if (IMAGE_STICKERS.has(id)) return <img class="sticker-img" src={stickerImageURL(id)} alt="" decoding="async" draggable={false} />;
   const Art = ARTS[id];
   return Art ? <Art /> : null;
 }

@@ -856,3 +856,10 @@
 .friends-how li { display: flex; gap: 10px; align-items: flex-start; }
 .friends-how li p, .friends-how .small { margin: 0; line-height: 1.55; }
 .friends-how-ic { flex: 0 0 auto; width: 32px; height: 32px; display: grid; place-items: center; border: var(--border); border-radius: 50%; color: var(--c-ink); }
+
+/* 画像のシール（public/stickers。仕様 5.2） */
+.sticker-img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.item-pic .sticker-img { max-height: 100%; object-fit: contain; }
+/* レアのシール：札をつける（数字や順位ではない） */
+.item.is-rare { position: relative; }
+.rare-tag { position: absolute; top: 6px; left: 6px; z-index: 1; background: var(--c-lilac, #B79CFF); font-size: 11px; padding: 1px 8px; }

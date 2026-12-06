@@ -18,12 +18,18 @@ export const CATEGORIES: { id: ShopCategory; label: string; hint: string }[] = [
 /** もちものに出す分類（ペン・瓶・チケットは使う場所に直接出る） */
 export const ITEM_CATEGORIES = CATEGORIES.filter((c) => c.id !== 'pen' && c.id !== 'jar');
 
-export type ShopItem = { id: string; category: ShopCategory; name: string; price: number };
+/** rare：交換所で「レア」の札をつける（シールだけ。仕様 5.2） */
+export type ShopItem = { id: string; category: ShopCategory; name: string; price: number; rare?: boolean };
 
 export const SHOP_ITEMS: ShopItem[] = [
-  { id: 'hoshi', category: 'sticker', name: t('ほし'), price: 8 },
-  { id: 'hana', category: 'sticker', name: t('はな'), price: 8 },
-  { id: 'obake', category: 'sticker', name: t('おばけ'), price: 10 },
+  { id: 'medama', category: 'sticker', name: t('めだま'), price: 10 },
+  { id: 'bikkuri', category: 'sticker', name: t('びっくり'), price: 10 },
+  { id: 'mushimegane', category: 'sticker', name: t('むしめがね'), price: 10 },
+  { id: 'washi', category: 'sticker', name: t('マステ'), price: 8 },
+  { id: 'kumo', category: 'sticker', name: t('くも'), price: 15, rare: true },
+  { id: 'hoshi', category: 'sticker', name: t('ほし'), price: 15, rare: true },
+  { id: 'hana', category: 'sticker', name: t('はな'), price: 15, rare: true },
+  { id: 'obake', category: 'sticker', name: t('おばけ'), price: 15, rare: true },
   { id: 'tasogare', category: 'theme', name: t('たそがれ'), price: 30 },
   { id: 'hatsuyuki', category: 'theme', name: t('はつゆき'), price: 30 },
   { id: 'shinya', category: 'theme', name: t('しんや'), price: 40 },

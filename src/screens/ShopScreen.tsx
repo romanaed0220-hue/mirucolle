@@ -36,7 +36,8 @@ export function ShopScreen() {
           {SHOP_ITEMS.filter((i) => i.category === cat).map((i) => {
             const got = has(i);
             return (
-              <li class="card item">
+              <li class={`card item${i.rare ? ' is-rare' : ''}`}>
+                {i.rare && <span class="chip rare-tag">{t('レア')}</span>}
                 <div class="item-pic">
                   {i.category === 'sticker' && <StickerArt id={i.id} />}
                   {i.category === 'theme' && <ThemeSample id={i.id} />}
