@@ -24,4 +24,10 @@ export function trackViewportHeight() {
   vv?.addEventListener('scroll', apply);
   window.addEventListener('resize', apply);
   window.addEventListener('orientationchange', apply);
+  // キーボードが出て画面が縮んだあと、入力欄が見えるところまでスクロールする
+  document.addEventListener('focusin', (e) => {
+    const el = e.target as HTMLElement;
+    if (!el.matches?.('input, textarea')) return;
+    setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+  });
 }

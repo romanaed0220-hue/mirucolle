@@ -14,7 +14,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* ---------- app shell ---------- */
 .app {
-  position: relative;
+  /* 見えている範囲（visualViewport）にはりつける。iPhone はキーボードが出るとページ全体を上へずらすので、
+     ふつうに置くと上のバーが画面の外へ出てしまう（設定のリンク欄などで起きた） */
+  position: fixed;
+  top: var(--vv-top, 0px); left: 0; right: 0;
   height: 100vh;
   height: var(--vh, 100dvh);
   max-width: var(--app-max);
