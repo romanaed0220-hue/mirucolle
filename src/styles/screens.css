@@ -896,3 +896,31 @@
 .color-card-jars { display: flex; align-items: flex-end; gap: 1px; padding: 0 3px 6px; }
 .color-card-jars .bottle { height: 28px; flex: none; }
 .color-card-jars .bottle:nth-child(2) { height: 40px; }
+
+/* 質感のあるカードの縁（2026-12-06）。地の質感＋縫い目・テープなどの「つくり」で見せる */
+.cs-felt, .cs-holo, .cs-polaroid, .cs-tape { position: relative; }
+.cs-felt::after, .cs-holo::after, .cs-polaroid::after, .cs-tape::after { content: ''; position: absolute; pointer-events: none; z-index: 3; }
+/* フェルト：布の地に白いなみ縫い */
+.cs-felt { background: #FF8A80 url(../assets/cards/felt.webp) 0 0 / 160px; }
+.cs-felt::after { inset: 4px; border: 2px dashed #fff; border-radius: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .3)); }
+.mini-card.cs-felt::after { inset: 2px; border-width: 1.5px; border-radius: 8px; }
+/* ホロ（レア）：虹がゆっくり流れる地に、きらっ を 2 つ */
+.cs-holo { background: url(../assets/cards/holo.webp) 0 0 / 220px; animation: holo-flow 10s linear infinite; }
+@keyframes holo-flow { to { background-position: 220px 220px; } }
+.cs-holo::after { inset: 0; background: url(../assets/cards/kira.webp) right 3px top 3px / 34px no-repeat, url(../assets/cards/kira.webp) left 4px bottom 4px / 24px no-repeat; }
+.mini-card.cs-holo::after { background-size: 18px, 13px; background-position: right 0 top 0, left 1px bottom 1px; }
+@media (prefers-reduced-motion: reduce) { .cs-holo { animation: none; } }
+/* ポラロイド：白い厚い縁、下の余白に文字。上にマステ 1 枚 */
+.cs-polaroid { background: #FBFBF8; }
+.feed-card.cs-polaroid { padding: 14px 14px 4px; }
+.mini-card.cs-polaroid { padding: 6px 6px 0; }
+.cs-polaroid > .feed-stage, .cs-polaroid > .mini-stage { border-radius: 2px; }
+.cs-polaroid > .feed-body, .cs-polaroid > .mini-body { background: transparent; border: 0; border-radius: 0; }
+.cs-polaroid::after { top: -3px; left: 50%; width: 96px; height: 34px; transform: translateX(-50%); background: url(../assets/cards/tape-top.webp) center / contain no-repeat; }
+.mini-card.cs-polaroid::after { width: 34px; height: 13px; top: -2px; }
+/* マステ：写真の上の 2 つの角をテープでとめる */
+.cs-tape { background: var(--surface); }
+.cs-tape::after { inset: 0; background: url(../assets/cards/tape-tl.webp) left -12px top -10px / 70px auto no-repeat, url(../assets/cards/tape-tr.webp) right -12px top -8px / 72px auto no-repeat; }
+.mini-card.cs-tape::after { background-size: 28px auto, 29px auto; background-position: left -5px top -4px, right -5px top -3px; }
+.feed-card.cs-felt, .feed-card.cs-holo { padding: 15px; }
+.feed-card.cs-felt::after { inset: 6px; }

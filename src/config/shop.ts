@@ -48,6 +48,11 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'stripe', category: 'card', name: t('しましま'), price: 15 },
   { id: 'dots', category: 'card', name: t('みずたま'), price: 15 },
   { id: 'nami', category: 'card', name: t('なみなみ'), price: 20 },
+  // 質感のある縁（2026-12-06）：絵は src/assets/cards/
+  { id: 'felt', category: 'card', name: t('フェルト'), price: 20 },
+  { id: 'polaroid', category: 'card', name: t('ポラロイド'), price: 20 },
+  { id: 'tape', category: 'card', name: t('テープどめ'), price: 20 },
+  { id: 'holo', category: 'card', name: t('ホロ'), price: 25, rare: true },
   // ペンの質感（lib/pen.ts の PEN_KINDS と同じ id）
   { id: 'neon', category: 'pen', name: t('ネオン'), price: 20 },
   { id: 'tenten', category: 'pen', name: t('てんてん'), price: 12 },
