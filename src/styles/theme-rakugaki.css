@@ -1,27 +1,38 @@
 /*
  * きせかえ「らくがき帳」（仕様 5.2）。色だけでなく絵も変える最初のテーマ。
- * 方眼紙の地、手描きのマーカーの線（border-image）、鉛筆の斜線の影、背景のモチーフはらくがき、
+ * 色は色えんぴつ（クラフト紙・こげ茶の線・クレヨン色）。方眼紙の地、手描きのマーカーの線（border-image）、鉛筆の斜線の影、背景のモチーフはらくがき、
  * 選ばれているタブとナビは蛍光ペン、見出しは手書きの字体（lib/themeFonts.ts で読む）。
  * 絵は src/assets/rakugaki/（Gemini で描いて抜いたもの。もとは design/rakugaki/）
  */
 [data-theme="rakugaki"] {
-  --bg: #FDFCF7;
-  --page-outside: #ECEAE2;
-  --surface: #FFFFFF;
-  --ink: #262626;
-  --line: #262626;
-  --muted: #595959;
-  --accent: #FFE45C;
-  --on-accent: #262626;
-  --highlight: #FFE45C;
+  /* 色えんぴつ（2026-12-06 用户选）：クラフト紙っぽい地、こげ茶の線、やわらかいクレヨン色 */
+  --c-ink: #4A3F35;
+  --c-white: #FFFDF8;
+  --c-yellow: #FFE6A3;
+  --c-pink: #F7B7B0;
+  --c-teal: #A8DCC6;
+  --c-lilac: #D2C4F0;
+  --c-blue: #9DBBE3;
+  --c-gray: #6E6256;
+  --bg: #F6F0E4;
+  --page-outside: #EBE3D2;
+  --surface: #FFFDF8;
+  --ink: #4A3F35;
+  --line: #4A3F35;
+  --muted: #6E6256;
+  --accent: #FFC48C;
+  --on-accent: #4A3F35;
+  --highlight: #FFC48C;
   --nav-active: transparent;
-  --tag: #CDEBFA;
-  --deco-1: #FF8FB1;
-  --deco-2: #5BC0EB;
-  --deco-3: #FFD23F;
-  --deco-4: #B79CFF;
-  --deco-5: #3A6FF7;
-  --grid: #D5E5F1;
+  --tag: #CDEBD9;
+  --challenge: #F7B7B0;
+  --challenge-sub: #FFE6A3;
+  --deco-1: #F7B7B0;
+  --deco-2: #A8DCC6;
+  --deco-3: #FFE6A3;
+  --deco-4: #D2C4F0;
+  --deco-5: #9DBBE3;
+  --grid: #E6DCC8;
   --r-lg: 10px;
   --r-md: 10px;
   --r-sm: 8px;
@@ -70,7 +81,7 @@
 
 /* 背景のモチーフ → らくがき（形ごとに置きかえ、ところどころ別の絵に） */
 [data-theme="rakugaki"] .deco > * { display: none; }
-[data-theme="rakugaki"] .deco { background: center / contain no-repeat; }
+[data-theme="rakugaki"] .deco { background: center / contain no-repeat; filter: saturate(.75); }
 [data-theme="rakugaki"] .deco-squiggle { background-image: url(../assets/rakugaki/d-wave.webp); }
 [data-theme="rakugaki"] .deco-squiggle:nth-of-type(2n) { background-image: url(../assets/rakugaki/d-zigzag.webp); }
 [data-theme="rakugaki"] .deco-triangle { background-image: url(../assets/rakugaki/d-star.webp); }
@@ -85,8 +96,8 @@
 
 /* 交換所・もちものの見本 */
 .theme-sample[data-theme="rakugaki"] {
-  background-color: #FDFCF7;
-  background-image: linear-gradient(#D5E5F1 1px, transparent 1px), linear-gradient(90deg, #D5E5F1 1px, transparent 1px);
+  background-color: #F6F0E4;
+  background-image: linear-gradient(#E6DCC8 1px, transparent 1px), linear-gradient(90deg, #E6DCC8 1px, transparent 1px);
   background-size: 9px 9px;
 }
 .theme-sample[data-theme="rakugaki"] i { border-radius: 0; background: center / contain no-repeat; }
