@@ -17,6 +17,19 @@
 </head>
 <body>
   <div id="root"></div>
+  <script>
+    // 公開しなおした直後は、古い index.html（Pages は 10 分キャッシュ）が消えた JS を読みにいって白い画面になる。
+    // 6 秒たっても何も出ていなければ、URL を少し変えて（キャッシュを避けて）1 回だけ読みなおす
+    setTimeout(function () {
+      var root = document.getElementById('root');
+      if (root && root.childElementCount) { sessionStorage.removeItem('mirucolle:reloaded'); return; }
+      if (sessionStorage.getItem('mirucolle:reloaded')) return;
+      sessionStorage.setItem('mirucolle:reloaded', '1');
+      var u = new URL(location.href);
+      u.searchParams.set('r', Date.now().toString(36));
+      location.replace(u.toString());
+    }, 6000);
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
