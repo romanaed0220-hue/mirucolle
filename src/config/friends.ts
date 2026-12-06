@@ -1,7 +1,6 @@
 /*
- * ともだち（試作では見本のデータ：仕様 5.4・9）。
- * 瓶の中の形は、サンプル写真に描いた見え方（sampleTraces.json）を使う。
- * ポイントの数値は【未定】の仮。
+ * ともだち（仕様 5.4）。テスト用サーバーのほかのテスター（全員自動でともだち）。
+ * 見本のともだち（みお・ゆう・そら）は 2026-12-06 に削除（用户：本物のともだちが入ったので要らない）。
  */
 import { BUNDLED_TRACES } from './feed';
 import { SAMPLE_PHOTOS, samplePhotoURL } from './samplePhotos';
@@ -36,18 +35,6 @@ export type FriendJar = {
 /** real：テスト用サーバーのほかのテスター（id はサーバーの friendId） */
 export type Friend = { id: string; name: string; color: string; jars: FriendJar[]; real?: boolean };
 
-export const FRIENDS: Friend[] = [
-  { id: 'mio', name: t('みお'), color: '#FF8FB1', jars: [
-    { theme: t('まいにちの顔'), bottleId: 'soda', jarShape: 'pot', shapes: ['faucet', 'socket', 'egg', 'hanger'] },
-    { theme: t('そらのいきもの'), bottleId: 'lilac', jarShape: 'maru', shapes: ['cloud-dolphin', 'cloud-shark', 'cirrus'] },
-  ] },
-  { id: 'yu', name: t('ゆう'), color: '#3DCCC7', jars: [
-    { theme: t('木のなかま'), bottleId: 'lemon', jarShape: 'flask', shapes: ['rings', 'bark-eye', 'rock-bear'] },
-  ] },
-  { id: 'sora', name: t('そら'), color: '#B79CFF', jars: [
-    { theme: t('ふしぎなもの'), bottleId: 'peach', jarShape: 'vase', shapes: ['lorry', 'cloud-heart', 'foxglove'] },
-  ] },
-];
 
 /**
  * 「きょうの瓶」：その日くもる瓶で、あめもこの瓶にだけ入る（あめが散らばらないように）。
@@ -83,13 +70,3 @@ export function friendJar(f: Friend, i: number): { collection: Collection; shape
   return { collection: { id: jarKey(f, i), createdAt: '', theme: jar.theme, shapeIds: shapes.map((s) => s.id), bottleId: jar.bottleId, jarShape: jar.jarShape }, shapes, src };
 }
 
-/** ともだちから自分へのできごと（見本）。初めて開いた日から day 日後に届く */
-export type FriendEvent = { id: string; friend: string; kind: 'candy' | 'polish'; candy?: string; day: number };
-export const FRIEND_EVENTS: FriendEvent[] = [
-  { id: 'ev-1', friend: 'mio', kind: 'candy', candy: 'pink', day: 0 },
-  { id: 'ev-2', friend: 'yu', kind: 'polish', day: 1 },
-  { id: 'ev-3', friend: 'sora', kind: 'candy', candy: 'star', day: 2 },
-  { id: 'ev-4', friend: 'mio', kind: 'polish', day: 3 },
-  { id: 'ev-5', friend: 'yu', kind: 'candy', candy: 'pop', day: 4 },
-];
-export const friendById = (id: string) => FRIENDS.find((f) => f.id === id);

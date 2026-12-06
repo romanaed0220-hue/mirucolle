@@ -5,7 +5,7 @@ import { samplePhotoURL } from '../config/samplePhotos';
 import { deletePhoto, savePhoto } from './photos';
 import { loadState, recordOpen, saveState, type AppState, type CandyPiece, type ChallengeEntry, type Collection, type MyTrace, type Shape } from './storage';
 import { logEvent } from './events';
-import { FRIEND_EVENTS, todayJarIndex } from '../config/friends';
+import { todayJarIndex } from '../config/friends';
 import { CANDY_POINTS, POLISH_POINTS, RECORD_DAILY, RECORD_POINTS, TRACE_DAILY, TRACE_POINTS } from '../config/points';
 import { isConnected, queuePost, queueUnpost, receiveRemoteEvents, scheduleJarSync } from './remote';
 
@@ -249,28 +249,12 @@ export function myTodayJar(): Collection | null {
 }
 
 /**
- * ともだちからのできごと（見本）を受け取る。届く日になったもの、まだ受け取っていないものだけ。
- * あめは自分の「きょうの瓶」に入って待っている（瓶をふると受け取ってポイント）。瓶がまだなければ、瓶ができるまで待つ
+ * ともだちからのできごとを受け取る。あめは自分の「きょうの瓶」に入って待っている（瓶をふると受け取ってポイント）。
+ * 瓶がまだなければ、瓶ができるまで待つ
  */
 export function receiveFriendEvents() {
-  // テスト用サーバーにつながる端末は、見本ではなく本物のともだちから（仕様 5.4）
-  if (isConnected()) { void receiveRemoteEvents(deliverRemoteEvent); return; }
-  const start = new Date(state.firstOpenedAt).getTime();
-  const days = Math.floor((Date.now() - start) / 86400000);
-  const due = FRIEND_EVENTS.filter((e) => e.day <= days && !state.friends.seen.includes(e.id));
-  const jar = myTodayJar();
-  if (!due.length || !jar) return; // 自分の瓶ができてから届く
-  const seen = [...state.friends.seen];
-  const eventJar = { ...state.friends.eventJar };
-  const myCandies = { ...state.myCandies };
-  for (const e of due) {
-    if (e.kind === 'candy') {
-      myCandies[jar.id] = [...(myCandies[jar.id] ?? []), { id: newId(), type: e.candy ?? 'pink', from: e.friend } as CandyPiece];
-    }
-    eventJar[e.id] = jar.id;
-    seen.push(e.id);
-  }
-  update({ ...state, myCandies, friends: { ...state.friends, seen, eventJar } });
+  // テスト用サーバーにつながる端末だけ（見本のともだちは削除：仕様 5.4）
+  if (isConnected()) void receiveRemoteEvents(deliverRemoteEvent);
 }
 
 /** 本物のともだちからのできごとを、自分の「きょうの瓶」に届ける。瓶がまだなければ false（あとでもう一度） */

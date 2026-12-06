@@ -802,3 +802,5 @@
 .profile-color { width: 36px; height: 36px; border-radius: 50%; border: var(--border); }
 .profile-color.on { box-shadow: var(--hard-sm); transform: translateY(-2px); outline: 3px solid var(--c-ink); outline-offset: 2px; }
 .friend-empty { list-style: none; padding: 8px 4px; }
+.drawer-me { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--ink); text-decoration: none; }
+.drawer-me-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }

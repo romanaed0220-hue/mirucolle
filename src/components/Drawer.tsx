@@ -5,10 +5,13 @@ import { APP_ENV, APP_VERSION } from '../config/env';
 import { resetChallengeEntry, useAppState } from '../data/store';
 import { href } from '../router';
 import { L, t } from '../i18n';
-import { isConnected } from '../data/remote';
+import { isConnected, requestEditProfile, useRemoteFriends } from '../data/remote';
+import { Avatar } from '../screens/FriendsScreen';
 
 export function Drawer({ onClose }: { onClose: () => void }) {
   const { points } = useAppState();
+  const { me } = useRemoteFriends();
+  const connected = isConnected();
   return (
     <>
       <div class="scrim" onClick={onClose} />
@@ -17,6 +20,18 @@ export function Drawer({ onClose }: { onClose: () => void }) {
           <h2 class="head drawer-title">{t('マイページ')}</h2>
           <button class="icon-btn" aria-label={t('閉じる')} onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
         </div>
+
+        {/* 自分のアイコンと名前（ともだちに見える）。タップで変える。テスト用リンクから開いた端末だけ */}
+        {connected && (
+          <a class="card drawer-me" href={href('friends')} onClick={() => { if (me) requestEditProfile(); }}>
+            <Avatar f={me ?? { name: '？', color: 'var(--surface)' }} />
+            <span class="drawer-me-main">
+              <b>{me ? me.name : t('名前を決める')}</b>
+              <span class="small muted">{me ? t('ともだちに見える名前とアイコン。タップで変える') : t('ともだちに見える名前とアイコン')}</span>
+            </span>
+            <ChevronRight size={18} strokeWidth={2.6} />
+          </a>
+        )}
 
         <div class="card drawer-about">
           <p class="small">

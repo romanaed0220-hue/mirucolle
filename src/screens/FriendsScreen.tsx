@@ -1,15 +1,15 @@
-// ともだち（試作：見本のともだち）。瓶をみがく・あめを入れる。くらべる数字は出さない（仕様 5.4・6）
+// ともだち（テスト用サーバーのテスター全員）。瓶をみがく・あめを入れる。くらべる数字は出さない（仕様 5.4・6）
 import { useEffect, useState } from 'preact/hooks';
-import { Candy, ChevronRight, Sparkles, UserPlus, X } from 'lucide-preact';
+import { Candy, ChevronRight, Sparkles, X } from 'lucide-preact';
 import { BottleIcon } from '../components/BottleIcon';
 import { BottleView } from '../components/BottleView';
 import { CandyArt, CANDIES } from '../components/CandyArt';
 import { JarFog } from '../components/JarFog';
 import { Portal } from '../components/Portal';
 import { bottleById } from '../config/bottles';
-import { CANDY_POINTS, FRIEND_EVENTS, FRIENDS, POLISH_POINTS, dustyJarIndex, friendById, friendJar, jarKey, remoteToFriend, type Friend } from '../config/friends';
+import { CANDY_POINTS, POLISH_POINTS, dustyJarIndex, friendJar, jarKey, remoteToFriend, type Friend } from '../config/friends';
 import { getState, giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
-import { friendNews, isConnected, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
+import { friendNews, isConnected, takeEditProfile, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
 import { href } from '../router';
 import { requestOrientationPermission } from '../lib/orientation';
 import { L, t } from '../i18n';
@@ -49,27 +49,34 @@ function NewsItem({ e }: { e: News }) {
 const COLORS = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'];
 
 export function FriendsScreen() {
-  const { friends, firstOpenedAt } = useAppState();
+  const { friends } = useAppState();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   // テスト用サーバーにつながる端末は、本物のテスター（全員自動でともだち）。ほかは見本の 3 人（仕様 5.4）
   const connected = isConnected();
   const remote = useRemoteFriends();
-  const [editing, setEditing] = useState(false);
+  // マイページの名前から来たときは、名前を変える画面から
+  const [editing, setEditing] = useState(takeEditProfile);
   useEffect(() => { receiveFriendEvents(); if (connected) void refreshFriends(); }, []);
-  const list: Friend[] = connected ? remote.friends.map(remoteToFriend) : FRIENDS;
+  const list: Friend[] = connected ? remote.friends.map(remoteToFriend) : [];
   const open = openId ? list.find((f) => f.id === openId) ?? null : null;
   const today = new Date().toLocaleDateString('sv-SE');
-  const news: News[] = connected
-    ? friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, kind: n.kind, candy: n.candy }))
-    : FRIEND_EVENTS.filter((e) => friends.seen.includes(e.id)).reverse().map((e) => {
-      const f = friendById(e.friend)!;
-      return { key: e.id, name: f.name, color: f.color, kind: e.kind, candy: e.candy };
-    });
-  const code = `MIRU-${firstOpenedAt.replace(/\D/g, '').slice(-4)}`;
+  const news: News[] = friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, kind: n.kind, candy: n.candy }));
 
-  if (connected && (!remote.me || editing)) {
+  // テスト用リンクから開いていない端末：ともだちはいない（見本のともだちは削除）
+  if (!connected) {
+    return (
+      <div class="screen">
+        <div class="screen-inner friends">
+          <div class="card friends-intro">
+            <p class="small">{t('ともだちは、作者から届いたテスト用のリンクで開いたときに使えます。テストの仲間が、みんな自動でともだちになります。')}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!remote.me || editing) {
     return <ProfileSetup initial={remote.me} onDone={() => setEditing(false)} />;
   }
 
@@ -78,9 +85,7 @@ export function FriendsScreen() {
       <div class="screen-inner friends">
         <div class="card friends-intro">
           <p class="small">{L({ ja: <><b>みがく</b>：くもった瓶を指でこすると、あなたにポイントが入ります。<br /><b>あめ</b>：ともだちの瓶にあめを入れると、ともだちにポイントが入ります（1人につき1日1つ）。</>, zh: <><b>擦亮</b>：用手指擦起雾的瓶子，你能获得积分。<br /><b>糖果</b>：往朋友的瓶子里放糖果，朋友能获得积分（每人每天限 1 颗）。</> })}</p>
-          {connected
-            ? <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
-            : <p class="small muted">{t('※テスト版では、見本のともだちが3人います。')}</p>}
+          <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
         </div>
 
         {news.length > 0 && (
@@ -95,7 +100,7 @@ export function FriendsScreen() {
 
         <h3 class="head record-h">{t('ともだち')}</h3>
         <ul class="friend-list">
-          {connected && !list.length && <li class="small muted friend-empty">{t('まだだれもいません。ほかのテスターが名前を決めると、ここに出てきます。')}</li>}
+          {!list.length && <li class="small muted friend-empty">{t('まだだれもいません。ほかのテスターが名前を決めると、ここに出てきます。')}</li>}
           {list.map((f) => {
             const dusty = friends.polished[jarKey(f, dustyJarIndex(f))] !== today;
             return (
@@ -116,7 +121,6 @@ export function FriendsScreen() {
           })}
         </ul>
 
-        {!connected && <button class="btn block" onClick={() => setAdding(true)}><UserPlus size={18} strokeWidth={2.4} />{t('ともだちを追加')}</button>}
       </div>
 
       {open && <Portal><FriendDetail friend={open} onClose={() => setOpenId(null)} /></Portal>}
@@ -128,19 +132,6 @@ export function FriendsScreen() {
               <h2 class="head friend-name">{t('おとどけ')}</h2>
             </header>
             <ul class="news news-all">{news.map((e) => <NewsItem e={e} />)}</ul>
-          </div>
-        </Portal>
-      )}
-      {adding && (
-        <Portal>
-          <div class="overlay" onClick={() => setAdding(false)}>
-            <div class="card add-friend" onClick={(e) => e.stopPropagation()}>
-              <button class="icon-btn celebrate-x" aria-label={t('閉じる')} onClick={() => setAdding(false)}><X size={18} strokeWidth={2.6} /></button>
-              <h2 class="head">{t('ともだちを追加')}</h2>
-              <p class="small">{t('あなたのコード')}</p>
-              <p class="head add-code">{code}</p>
-              <p class="small muted">{t('テスト版では、まだ追加できません（見本のともだちだけです）。')}</p>
-            </div>
           </div>
         </Portal>
       )}

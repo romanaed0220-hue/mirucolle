@@ -335,3 +335,9 @@ async function syncJars(src: JarSource) {
     await api('/jars', { method: 'PUT', body: JSON.stringify({ jars }) });
   } catch { /* 次に変えたとき・開いたとき */ }
 }
+
+/** マイページの名前・アイコンから「名前を変える」を開く（ともだちの画面で受け取る） */
+export function requestEditProfile() { try { sessionStorage.setItem('edit-profile', '1'); } catch { /* noop */ } }
+export function takeEditProfile(): boolean {
+  try { const v = sessionStorage.getItem('edit-profile'); sessionStorage.removeItem('edit-profile'); return !!v; } catch { return false; }
+}
