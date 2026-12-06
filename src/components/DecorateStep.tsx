@@ -1,6 +1,5 @@
 // かざる：写真にシールを貼り、投稿したときのカードの縁どりを選ぶ（どちらもしなくてよい）
 import { useState } from 'preact/hooks';
-import { Minus, Plus, RotateCw, Trash2 } from 'lucide-preact';
 import { SHOP_ITEMS, DEFAULT_NAMES } from '../config/shop';
 import { stickerById } from '../config/stickers';
 import type { PlacedSticker, Point } from '../data/storage';
@@ -27,8 +26,6 @@ type Props = {
   onCard: (id: string) => void;
 };
 
-const MIN_S = 0.12, MAX_S = 0.6;
-
 export function DecorateStep(p: Props) {
   const { stickers: mine, owned } = useAppState();
   const [ref, size] = useFit<HTMLDivElement>(p.aspect, 8);
@@ -54,17 +51,14 @@ export function DecorateStep(p: Props) {
             <PenPath d={toSvgPath(p.outline, p.aspect, 1, true)} pen={p.outlinePen} base={3} halo={4} />
             {p.details.map((d, i) => <PenPath d={toSvgPath(d, p.aspect, 1, false)} pen={p.detailPens?.[i]} base={5} halo={4} />)}
           </svg>
-          <StickerLayer items={p.stickers} editable selected={sel} onSelect={setSel} onChange={patch} />
+          <StickerLayer items={p.stickers} editable selected={sel} onSelect={setSel} onChange={patch}
+            onRemove={(i) => { p.onStickers(p.stickers.filter((_, j) => j !== i)); setSel(null); }} />
         </div>
       </div>
 
       {cur && sel !== null ? (
         <div class="deco-tools" role="toolbar" aria-label={t('選んだシール')}>
-          <span class="small deco-tools-name">{stickerById(cur.id)?.name}</span>
-          <button class="icon-btn" aria-label={t('ちいさく')} onClick={() => patch(sel, { ...cur, s: Math.round(Math.max(MIN_S, cur.s * 0.85) * 1000) / 1000 })}><Minus size={18} strokeWidth={2.6} /></button>
-          <button class="icon-btn" aria-label={t('おおきく')} onClick={() => patch(sel, { ...cur, s: Math.round(Math.min(MAX_S, cur.s * 1.18) * 1000) / 1000 })}><Plus size={18} strokeWidth={2.6} /></button>
-          <button class="icon-btn" aria-label={t('まわす')} onClick={() => patch(sel, { ...cur, r: (cur.r + 15) % 360 })}><RotateCw size={18} strokeWidth={2.6} /></button>
-          <button class="icon-btn" aria-label={t('はがす')} onClick={() => { p.onStickers(p.stickers.filter((_, j) => j !== sel)); setSel(null); }}><Trash2 size={18} strokeWidth={2.4} /></button>
+          <span class="small deco-tools-name">{stickerById(cur.id)?.name}<small class="muted deco-tools-hint">{t('右下の丸：回す・大きさ　右上・左下：反転　左上：はがす')}</small></span>
           <button class="btn deco-done" onClick={() => setSel(null)}>OK</button>
         </div>
       ) : (

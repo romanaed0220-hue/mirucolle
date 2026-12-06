@@ -863,3 +863,22 @@
 /* レアのシール：札をつける（数字や順位ではない） */
 .item.is-rare { position: relative; }
 .rare-tag { position: absolute; top: 6px; left: 6px; z-index: 1; background: var(--c-lilac, #B79CFF); font-size: 11px; padding: 1px 8px; }
+
+/* かざる：選んだシールの枠と 4 つの丸（美図系アプリのシールのように。仕様 4.1） */
+.placed-art { display: block; }
+.placed-art svg { display: block; width: 100%; height: auto; }
+.placed.sel { outline: none; }
+.sticker-layer.editable { overflow: visible; }
+.tbox { position: absolute; inset: -10px; border: 2px dashed var(--c-ink); border-radius: 6px; pointer-events: none; }
+.tbox-h { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 2px solid var(--c-ink);
+  background: var(--surface); color: var(--c-ink); display: grid; place-items: center; padding: 0; pointer-events: auto; touch-action: none;
+  box-shadow: 2px 2px 0 var(--c-ink); }
+.tbox-h::before { content: ''; position: absolute; inset: -8px; } /* 指で押しやすく */
+.tbox-h.tl { left: 0; top: 0; background: #FFE1DC; }
+.tbox-h.tr { right: 0; top: 0; }
+.tbox-h.bl { left: 0; bottom: 0; }
+.tbox-h.br { right: 0; bottom: 0; background: var(--c-yellow); }
+.deco-tools-hint { display: block; font-weight: 500; font-size: 11px; }
+/* 枠の丸が写真のふちで切れないように（できあがりの表示・共有画像は写真のふちで切れる） */
+.decorate-photo { overflow: visible; }
+.decorate-photo > img { border-radius: calc(var(--r-md) - 2px); }

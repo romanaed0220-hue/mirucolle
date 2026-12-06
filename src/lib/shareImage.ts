@@ -52,6 +52,7 @@ export async function makeShareImage(shape: Shape, photo: Blob): Promise<File> {
       ctx.save();
       ctx.translate(st.x * WIDTH, st.y * ph);
       ctx.rotate((st.r * Math.PI) / 180);
+      ctx.scale(st.fx ? -1 : 1, st.fy ? -1 : 1);
       ctx.drawImage(im, -w / 2, -hh / 2, w, hh);
       ctx.restore();
     }

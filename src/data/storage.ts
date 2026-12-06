@@ -14,7 +14,8 @@ export const SCHEMA_VERSION = 17;
 export type Point = [number, number];
 
 /** 写真に貼ったシール。x, y は中心（写真の幅・高さを 1 とした割合）、s は幅（写真の幅に対する割合）、r は回転（度） */
-export interface PlacedSticker { id: string; x: number; y: number; s: number; r: number }
+/** 写真の上のシール。x・y＝中心（0〜1）、s＝写真の幅に対する大きさ、r＝回転（度）、fx・fy＝左右・上下反転（なければ反転なし） */
+export interface PlacedSticker { id: string; x: number; y: number; s: number; r: number; fx?: 1; fy?: 1 }
 
 export interface Shape {
   id: string;
