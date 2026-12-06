@@ -8,6 +8,9 @@ import { useMemo, useState } from 'preact/hooks';
 import { ArrowRight, ChevronRight, Lock, Pencil, Sparkles } from 'lucide-preact';
 import { href } from '../router';
 import { L, t } from '../i18n';
+
+/** カードをめくる「次へ」（中国語は「下一张」。描く手順の「次へ」＝「下一步」とは別） */
+const NEXT_CARD = () => L({ ja: '次へ', zh: '下一张' });
 import { logEvent } from '../data/events';
 import type { FeedItem, PickItem, PromoItem, SampleTrace } from '../config/feed';
 import { THEME_CHALLENGES, requestChallengeFocus } from '../config/challenges';
@@ -143,7 +146,7 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
             <p class="small muted">{t('今月、いちばん多くの人がなぞった写真')}</p>
             <h2 class="head feed-name">{first.name}</h2>
             <div class="feed-actions">
-              <button class="btn" onClick={onNext}>{t('次へ')}</button>
+              <button class="btn" onClick={onNext}>{NEXT_CARD()}</button>
               <button class="btn primary" onClick={() => { logEvent('pick_open'); setOpen(true); }}>{t('みんなの見え方')}</button>
             </div>
           </>
@@ -167,7 +170,7 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
             </div>
             <div class="feed-actions">
               {!mine && <button class="btn" onClick={onDraw}><Pencil size={16} strokeWidth={2.4} />{t('わたしもなぞる')}</button>}
-              <button class="btn primary" onClick={onNext}>{t('次へ')}</button>
+              <button class="btn primary" onClick={onNext}>{NEXT_CARD()}</button>
             </div>
           </>
         )}
@@ -199,7 +202,7 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
         <div class="feed-body">
           <p class="small muted">{item.ownPhotoId ? t('あなたの投稿') : t('だれかの見え方')}</p>
           <h2 class="head feed-name">{tr.name}</h2>
-          <button class="btn block feed-next" onClick={onNext}>{t('次へ')}</button>
+          <button class="btn block feed-next" onClick={onNext}>{NEXT_CARD()}</button>
         </div>
       </article>
     );
@@ -264,7 +267,7 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
           ))}
         </div>
         {others.length === 0 && <p class="small muted feed-first">{t('この写真の、最初の見え方です。')}</p>}
-        <button class="btn block feed-next" onClick={onNext}>{t('次へ')}</button>
+        <button class="btn block feed-next" onClick={onNext}>{NEXT_CARD()}</button>
       </div>
     </article>
   );
