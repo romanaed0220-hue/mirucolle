@@ -115,7 +115,7 @@ export function FriendsScreen() {
         <ul class="friend-list">
           {!list.length && <li class="small muted friend-empty">{t('まだだれもいません。ほかのテスターが名前を決めると、ここに出てきます。')}</li>}
           {list.map((f) => {
-            const dusty = friends.polished[jarKey(f, dustyJarIndex(f))] !== today;
+            const dusty = f.jars.length > 0 && friends.polished[jarKey(f, dustyJarIndex(f))] !== today; // 瓶がまだない人は、くもらない
             return (
               <li>
                 <button class="card friend-card" onClick={() => setOpenId(f.id)}>
