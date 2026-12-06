@@ -83,6 +83,7 @@ export function FriendsScreen() {
         <div class="screen-inner friends">
           <div class="card friends-intro">
             <p class="small">{t('ともだちは、作者から届いたテスト用のリンクで開いたときに使えます。テストの仲間が、みんな自動でともだちになります。')}</p>
+            <p class="small muted">{t('ホーム画面から開いている場合は、マイページ → 設定 →「テスト」に、届いたリンクを貼り付けてください。')}</p>
           </div>
         </div>
       </div>

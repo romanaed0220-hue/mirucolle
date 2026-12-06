@@ -30,17 +30,64 @@ export type RemoteFeed = { serverTime: string; posts: RemotePost[]; traces: Reco
 
 // ---- 鍵と端末 ID ----
 
-/** 起動時：URL の ?k= を覚えて、アドレスバーからは消す（スクショなどで鍵が広まらないように） */
+/**
+ * 起動時：URL の ?k= を覚える。鍵はアドレスバーに残す（仕様 7.3「添加到主屏幕」）
+ * iPhone ではホーム画面のアプリと Safari の保存場所が別なので、ホーム画面に追加したときに鍵がついていくように
+ */
 export function captureKeyFromURL() {
   try {
     const url = new URL(location.href);
-    const k = url.searchParams.get('k');
-    if (!k) return;
-    localStorage.setItem(K_KEY, k.trim());
-    url.searchParams.delete('k');
-    history.replaceState(null, '', url.pathname + url.search + url.hash);
-    logEvent('server_key');
+    const k = url.searchParams.get('k')?.trim();
+    if (k) {
+      if (localStorage.getItem(K_KEY) !== k) logEvent('server_key');
+      localStorage.setItem(K_KEY, k);
+    }
+    const key = localStorage.getItem(K_KEY);
+    if (!key) return;
+    if (!k) {
+      url.searchParams.set('k', key);
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    }
+    installManifest(key);
   } catch { /* noop */ }
+}
+
+/** manifest を、start_url に鍵がついたものに差しかえる（ホーム画面から開いても鍵がつく） */
+function installManifest(key: string) {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  if (!link) return;
+  const base = new URL('./', location.href);
+  const abs = (p: string) => new URL(p, base).href;
+  const start = new URL('./', base);
+  start.searchParams.set('k', key);
+  const m = {
+    name: 'ミルコレ', short_name: 'ミルコレ',
+    description: '先に描く、それから見る。日常の「見立て」をあつめるアプリ。',
+    start_url: start.href, scope: base.href, display: 'standalone',
+    background_color: '#FFFDF6', theme_color: '#FFFDF6', lang: 'ja',
+    icons: [
+      { src: abs('icons/icon.svg'), sizes: 'any', type: 'image/svg+xml' },
+      { src: abs('icons/icon-192.png'), sizes: '192x192', type: 'image/png' },
+      { src: abs('icons/icon-512.png'), sizes: '512x512', type: 'image/png' },
+    ],
+  };
+  link.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(m))}`;
+}
+
+/** 設定から：テスト用リンク（または鍵だけ）を貼ってつなぐ。つないだら開き直す */
+export function connectWithLink(text: string): boolean {
+  const s = text.trim();
+  if (!s) return false;
+  let k = '';
+  try { k = new URL(s).searchParams.get('k')?.trim() ?? ''; } catch { /* リンクでなければ鍵として */ }
+  if (!k && /^[\w-]{16,}$/.test(s)) k = s;
+  if (!k) return false;
+  try { localStorage.setItem(K_KEY, k); } catch { return false; }
+  logEvent('server_key', 'pasted');
+  const url = new URL(location.href);
+  url.searchParams.set('k', k);
+  location.replace(url.pathname + url.search + '#/record');
+  return true;
 }
 // ほかのモジュール（はじめての説明の文言など）が読み込まれる前に鍵を覚える
 captureKeyFromURL();

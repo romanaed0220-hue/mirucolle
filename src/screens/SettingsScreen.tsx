@@ -1,11 +1,11 @@
 // 設定：使い方をもう一度・今日のヒントと現在地・使用記録の書き出し・アンケート・データを全部消す
 import { useState } from 'preact/hooks';
-import { BookOpen, ClipboardList, Download, ChevronRight, Languages, Lightbulb, MapPinOff, Trash2 } from 'lucide-preact';
+import { BookOpen, ClipboardList, Download, ChevronRight, Languages, Lightbulb, Link2, MapPinOff, Trash2 } from 'lucide-preact';
 import { openOnboarding } from '../components/Onboarding';
 import { STORAGE_PREFIX } from '../config/env';
 import { surveyDoneAt } from '../config/survey';
 import { href } from '../router';
-import { isConnected } from '../data/remote';
+import { connectWithLink, isConnected } from '../data/remote';
 import { usageLogFile } from '../data/exportLog';
 import { clearPhotos } from '../data/photos';
 import { useAppState } from '../data/store';
@@ -92,6 +92,7 @@ export function SettingsScreen() {
             <Download size={20} /><span>{t('使用記録を書き出す')}</span>
           </button>
           <p class="small muted set-note">{t('開いた日時や使った時間、見たカード、描いた回数、お題への参加などを JSON ファイルにします。写真やなぞった線は入りません。')}</p>
+          {!isConnected() && <ConnectLink />}
           <a class="set-row" href={href('survey')}>
             <ClipboardList size={20} /><span>{t('アンケートに答える')}</span>
             {surveyDoneAt() ? <span class="chip soon">{t('送信ずみ')}</span> : <ChevronRight size={18} class="go" />}
@@ -108,6 +109,24 @@ export function SettingsScreen() {
 
         {note && <p class="small set-toast" role="status">{note}</p>}
       </div>
+    </div>
+  );
+}
+
+/** テスト用リンクから開いていない端末（ホーム画面のアプリなど）で、リンクを貼ってつなぐ */
+function ConnectLink() {
+  const [v, setV] = useState('');
+  const [bad, setBad] = useState(false);
+  return (
+    <div class="set-connect">
+      <p class="set-row-label"><Link2 size={20} /><span>{t('テスト用のリンクでつなぐ')}</span></p>
+      <p class="small muted set-note">{t('作者から届いたテスト用のリンクを、ここに貼り付けてください。ともだち・つながりへの投稿・アンケートが使えるようになります。')}</p>
+      <div class="set-connect-row">
+        <input class="name-input" value={v} placeholder="https://…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellcheck={false}
+          onInput={(e) => { setV((e.target as HTMLInputElement).value); setBad(false); }} />
+        <button class="btn primary" disabled={!v.trim()} onClick={() => setBad(!connectWithLink(v))}>{t('つなぐ')}</button>
+      </div>
+      {bad && <p class="small survey-err">{t('リンクが読み取れませんでした。届いたリンクをそのまま貼り付けてください。')}</p>}
     </div>
   );
 }

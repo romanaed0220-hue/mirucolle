@@ -813,3 +813,11 @@
 .profile-av { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 14px; border: 2px solid transparent; background: none; min-width: 0; }
 .profile-av.on { border-color: var(--c-ink); background: var(--c-yellow); }
 .profile-av .pick-name { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 設定：テスト用リンクを貼ってつなぐ */
+.set-connect { padding: 12px 14px; border-top: 1.5px dashed var(--line); border-bottom: 1.5px dashed var(--line); }
+.set-row-label { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-weight: 700; font-size: 14px; }
+.set-connect .set-note { padding: 0; margin: 0; }
+.set-connect-row { display: flex; gap: 8px; margin-top: 8px; }
+.set-connect-row .name-input { flex: 1; min-width: 0; }
+.set-connect-row .btn { flex: none; }
