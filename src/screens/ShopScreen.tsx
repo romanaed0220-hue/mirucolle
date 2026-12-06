@@ -5,6 +5,7 @@ import { CardSample } from '../components/CardFrame';
 import { CategoryTabs, PenSample, ThemeSample } from '../components/ItemParts';
 import { BottleIcon } from '../components/BottleIcon';
 import { StickerArt } from '../components/StickerArt';
+import { ItemPreview } from '../components/ItemPreview';
 import { BOTTLES, bottleById } from '../config/bottles';
 import { CATEGORIES, SHOP_ITEMS, type ShopCategory, type ShopItem } from '../config/shop';
 import { exchange, useAppState } from '../data/store';
@@ -29,6 +30,7 @@ function ColorCard({ id }: { id: string }) {
 export function ShopScreen() {
   const { points, stickers, owned } = useAppState();
   const [cat, setCat] = useState<ShopCategory>('sticker');
+  const [preview, setPreview] = useState<ShopItem | null>(null);
   const has = (i: ShopItem) => (i.category === 'sticker' ? stickers : owned).includes(i.id);
 
   const onExchange = (i: ShopItem) => {
@@ -41,7 +43,7 @@ export function ShopScreen() {
       {items.map((i) => {
         const got = has(i);
         return (
-          <li class={`card item${i.rare ? ' is-rare' : ''}`}>
+          <li class={`card item${i.rare ? ' is-rare' : ''}`} onClick={() => setPreview(i)}>
             {i.rare && <span class="chip rare-tag">{t('レア')}</span>}
             <div class="item-pic">
               {i.category === 'sticker' && <StickerArt id={i.id} />}
@@ -54,7 +56,7 @@ export function ShopScreen() {
             {got ? (
               <span class="item-state"><Check size={14} strokeWidth={2.8} />{t('交換ずみ')}</span>
             ) : (
-              <button class="btn item-btn" disabled={points < i.price} onClick={() => onExchange(i)}>
+              <button class="btn item-btn" disabled={points < i.price} onClick={(e) => { e.stopPropagation(); onExchange(i); }}>
                 {i.price} pt
               </button>
             )}
@@ -86,6 +88,10 @@ export function ShopScreen() {
           </>
         ) : grid(SHOP_ITEMS.filter((i) => i.category === cat))}
       </div>
+      {preview && (
+        <ItemPreview item={preview} got={has(preview)} points={points}
+          onExchange={() => exchange(preview)} onClose={() => setPreview(null)} />
+      )}
     </div>
   );
 }

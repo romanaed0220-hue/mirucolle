@@ -859,7 +859,8 @@
 
 /* 画像のシール（public/stickers。仕様 5.2） */
 .sticker-img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.item-pic .sticker-img { max-height: 100%; object-fit: contain; }
+.item-pic .sticker-img { width: auto; height: auto; max-width: 84px; max-height: 84px; }
+.item-pic .sticker-wrap { width: max-content; }
 /* レアのシール：札をつける（数字や順位ではない） */
 .item.is-rare { position: relative; }
 .rare-tag { position: absolute; top: 6px; left: 6px; z-index: 1; background: var(--c-lilac, #B79CFF); font-size: 11px; padding: 1px 8px; }
@@ -947,3 +948,30 @@
   background-repeat: no-repeat; }
 .feed-card.cs-felt, .feed-card.cs-holo { padding: 15px; }
 .feed-card.cs-felt::after { inset: 6px; }
+
+/* 交換所の見本（点すと開く） */
+.item { cursor: pointer; }
+.item-preview { position: relative; width: min(340px, 100%); max-height: 100%; overflow: auto; padding: 18px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; box-shadow: var(--hard); animation: celebrate-in .3s cubic-bezier(.3,1.4,.5,1) both; }
+.pv-stage { width: 100%; display: grid; place-items: center; margin-top: 26px; }
+.pv-name { font-size: 22px; display: flex; align-items: center; gap: 8px; }
+.pv-name .pv-rare { position: static; }
+.pv-state { font-size: 15px; }
+.pv-photo { position: relative; width: 100%; aspect-ratio: 4 / 3; border: var(--border); border-radius: 12px; overflow: hidden; }
+.pv-photo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-sticker { position: absolute; left: 50%; top: 50%; width: 52%; transform: translate(-50%, -50%) rotate(-6deg); }
+.pv-sticker .sticker-img { max-height: 170px; width: auto; max-width: 100%; margin: 0 auto; }
+.pv-sticker .sticker-wrap { width: max-content; max-width: 100%; margin: 0 auto; }
+.pv-card { width: 230px; height: 330px; flex: none; text-align: left; }
+.pv-card .feed-stage img { width: 100%; height: 100%; object-fit: cover; }
+.pv-theme .theme-sample { width: 150px; height: 196px; }
+.pv-theme .theme-sample .ts-a { width: 60px; height: 60px; left: -14px; top: 18px; }
+.pv-theme .theme-sample .ts-b { width: 42px; height: 42px; right: 14px; top: 52px; }
+.pv-theme .theme-sample .ts-c { width: 52px; height: 52px; left: 52px; top: 94px; }
+.pv-theme .theme-sample .ts-btn { left: 18px; right: 18px; bottom: 18px; height: 32px; border-width: 2.5px; border-radius: 10px; }
+.pv-pen .pen-sample { width: 240px; }
+.pv-jar .bottle { height: 180px; }
+.pv-jars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 8px 0; }
+.pv-jars .bottle { height: 66px; flex: none; }
+.pv-jars .bottle:nth-child(even) { height: 80px; }
+.pv-card.cs-tape { --tu: 72px; padding: 16px; }
+.pv-card.cs-tape > .feed-body { padding: 10px 20px 26px; }
