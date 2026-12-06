@@ -5,6 +5,7 @@ import { Drawer } from './components/Drawer';
 import { Onboarding } from './components/Onboarding';
 import { TopBar } from './components/TopBar';
 import { receiveFriendEvents, useAppState } from './data/store';
+import { startFriendPolling, useHasUnseenNews } from './data/remote';
 import { logEvent } from './data/events';
 import { href, useRoute, type Route } from './router';
 import { RecordScreen } from './screens/RecordScreen';
@@ -28,6 +29,7 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { equipped } = useAppState();
+  const hasNews = useHasUnseenNews();
 
   useEffect(() => { setDrawerOpen(false); logEvent('screen', route); }, [route]);
   // 使用ログ：起動・アプリから離れた・戻った（利用時間の目安）
@@ -37,8 +39,8 @@ export function App() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
-  // ともだち（見本）からのあめ・みがき：開いたときに届いている分を受け取る
-  useEffect(() => { receiveFriendEvents(); }, []);
+  // ともだちからのあめ・みがき：起動時・戻ったとき・2 分ごとに受け取る（赤い点。仕様 5.4）
+  useEffect(() => { startFriendPolling(receiveFriendEvents); }, []);
   // きせかえ：<html> に付けるので、Portal で body に出す全画面レイヤーにも効く
   useEffect(() => {
     if (equipped.theme) document.documentElement.dataset.theme = equipped.theme;
@@ -53,7 +55,7 @@ export function App() {
     <div class="app">
       <TopBar title={TITLES[route]} onMenu={() => setDrawerOpen(true)}
         right={sub ? <button class="icon-btn" aria-label={t('もどる')} onClick={back}><ArrowLeft size={18} strokeWidth={2.4} /></button>
-          : route === 'connect' ? <a class="icon-btn friends-btn" href={href('friends')} aria-label={t('ともだち')}><Users size={18} strokeWidth={2.4} /></a>
+          : route === 'connect' ? <a class="icon-btn friends-btn" href={href('friends')} aria-label={hasNews ? t('ともだち（新しいおとどけがあります）') : t('ともだち')}><Users size={18} strokeWidth={2.4} />{hasNews && <i class="red-dot" aria-hidden="true" />}</a>
           : null} />
       {route === 'record' && <RecordScreen />}
       {route === 'collect' && <CollectScreen />}
@@ -66,7 +68,7 @@ export function App() {
       {route === 'settings' && <SettingsScreen />}
       {route === 'survey' && <SurveyScreen />}
       {route === 'maker' && canMakeSamples && <MakerScreen />}
-      <BottomNav route={route} />
+      <BottomNav route={route} dot={hasNews ? 'connect' : null} />
       {drawerOpen && <Drawer onClose={() => setDrawerOpen(false)} />}
       <Onboarding />
     </div>

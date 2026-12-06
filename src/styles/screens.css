@@ -839,3 +839,20 @@
 .detail-confirm { margin-top: 10px; padding: 10px 12px; border: var(--border); border-radius: var(--r-md); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
 .detail-confirm p { margin: 0; }
 .detail-confirm .btn.danger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* 赤い点（ともだちから新しいおとどけ。数字は出さない：仕様 5.4） */
+.red-dot { display: block; width: 11px; height: 11px; border-radius: 50%; background: #E8352B; border: 2px solid var(--c-ink); }
+.nav-ic, .friends-btn { position: relative; }
+.nav-ic .red-dot { position: absolute; top: -3px; right: 2px; }
+.friends-btn .red-dot { position: absolute; top: -3px; right: -3px; }
+.news-h { display: inline-flex; align-items: center; gap: 6px; }
+.red-dot.inline-dot { display: inline-block; vertical-align: middle; margin-left: 4px; width: 9px; height: 9px; }
+.news-item { position: relative; }
+.news-dot { position: absolute; top: -4px; left: -4px; }
+
+/* ともだちとできること */
+.friends-how-h { font-size: 15px; margin: 0 0 8px; }
+.friends-how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.friends-how li { display: flex; gap: 10px; align-items: flex-start; }
+.friends-how li p, .friends-how .small { margin: 0; line-height: 1.55; }
+.friends-how-ic { flex: 0 0 auto; width: 32px; height: 32px; display: grid; place-items: center; border: var(--border); border-radius: 50%; color: var(--c-ink); }

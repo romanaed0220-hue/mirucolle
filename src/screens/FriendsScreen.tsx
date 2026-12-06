@@ -1,6 +1,6 @@
 // ともだち（テスト用サーバーのテスター全員）。瓶をみがく・あめを入れる。くらべる数字は出さない（仕様 5.4・6）
 import { useEffect, useState } from 'preact/hooks';
-import { Candy, ChevronRight, Sparkles, X } from 'lucide-preact';
+import { Bell, Candy, ChevronRight, Sparkles, X } from 'lucide-preact';
 import { BottleIcon } from '../components/BottleIcon';
 import { BottleView } from '../components/BottleView';
 import { CandyArt, CANDIES } from '../components/CandyArt';
@@ -11,7 +11,7 @@ import { CANDY_POINTS, POLISH_POINTS, dustyJarIndex, friendJar, jarKey, remoteTo
 import { getState, giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
 import type { Shape } from '../data/storage';
 import { ShapeSticker } from '../components/ShapeSticker';
-import { friendNews, type RemoteAvatar, isConnected, takeEditProfile, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
+import { friendNews, markNewsSeen, unseenNewsIds, type RemoteAvatar, isConnected, takeEditProfile, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
 import { href } from '../router';
 import { requestOrientationPermission } from '../lib/orientation';
 import { L, t } from '../i18n';
@@ -32,7 +32,7 @@ export function Avatar({ f, size = 'm' }: { f: { name: string; color: string; av
 }
 
 /** おとどけ 1 件（見本のともだち・本物のともだちの両方） */
-type News = { key: string; name: string; color: string; avatar?: RemoteAvatar; kind: 'polish' | 'candy'; candy?: string };
+type News = { key: string; name: string; color: string; avatar?: RemoteAvatar; kind: 'polish' | 'candy'; candy?: string; fresh?: boolean };
 
 function NewsItem({ e }: { e: News }) {
   const f = e;
@@ -48,6 +48,7 @@ function NewsItem({ e }: { e: News }) {
   };
   return (
     <li class={`card news-item${waiting ? ' waiting' : ''}`} onClick={open} role="button" tabIndex={0}>
+      {e.fresh && <i class="red-dot news-dot" aria-label={t('新しい')} />}
       <Avatar f={f} size="s" />
       <span class="small">
         {e.kind === 'candy'
@@ -62,19 +63,29 @@ function NewsItem({ e }: { e: News }) {
 const COLORS = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'];
 
 export function FriendsScreen() {
-  const { friends } = useAppState();
+  const { friends, collections } = useAppState();
   const [openId, setOpenId] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(false);
+  // 赤い点：この画面を開いたときにまだ見ていなかったおとどけ。開いたら「見た」にする（つぎに来たときは消える）
+  const [fresh, setFresh] = useState(() => new Set(unseenNewsIds()));
   // テスト用サーバーにつながる端末は、本物のテスター（全員自動でともだち）。ほかは見本の 3 人（仕様 5.4）
   const connected = isConnected();
   const remote = useRemoteFriends();
   // マイページの名前から来たときは、名前を変える画面から
   const [editing, setEditing] = useState(takeEditProfile);
   useEffect(() => { receiveFriendEvents(); if (connected) void refreshFriends(); }, []);
+  // 開いているあいだに届いた分も点をつけてから「見た」にする
+  const unseen = unseenNewsIds();
+  useEffect(() => {
+    if (!unseen.length) return;
+    setFresh((old) => new Set([...old, ...unseen]));
+    markNewsSeen();
+  }, [unseen.join(',')]);
   const list: Friend[] = connected ? remote.friends.map(remoteToFriend) : [];
   const open = openId ? list.find((f) => f.id === openId) ?? null : null;
   const today = new Date().toLocaleDateString('sv-SE');
-  const news: News[] = friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, avatar: n.avatar, kind: n.kind, candy: n.candy }));
+  const news: News[] = friendNews().map((n) => ({ key: `r-${n.id}`, name: n.name, color: n.color, avatar: n.avatar, kind: n.kind, candy: n.candy, fresh: fresh.has(n.id) }));
+  const freshCount = news.filter((n) => n.fresh).length;
 
   // テスト用リンクから開いていない端末：ともだちはいない（見本のともだちは削除）
   if (!connected) {
@@ -98,15 +109,29 @@ export function FriendsScreen() {
     <div class="screen">
       <div class="screen-inner friends">
         <div class="card friends-intro">
-          <p class="small">{L({ ja: <><b>みがく</b>：くもった瓶を指でこすると、あなたにポイントが入ります。<br /><b>あめ</b>：ともだちの瓶にあめを入れると、ともだちにポイントが入ります（1人につき1日1つ）。</>, zh: <><b>擦亮</b>：用手指擦起雾的瓶子，你能获得积分。<br /><b>糖果</b>：往朋友的瓶子里放糖果，朋友能获得积分（每人每天限 1 颗）。</> })}</p>
+          <p class="head friends-how-h">{t('ともだちとできること')}</p>
+          <ul class="friends-how">
+            <li>
+              <span class="friends-how-ic" style={{ background: 'var(--c-teal)' }}><Sparkles size={18} strokeWidth={2.4} /></span>
+              <span class="small"><b>{t('みがく')}</b>　{t('ともだちの瓶は、毎日どれか 1 つがくもります。ともだちを選んで瓶を開き、指でこすってピカピカに。あなたに +{n}pt、ともだちには「みがいてくれた」と届きます。', { n: POLISH_POINTS })}</span>
+            </li>
+            <li>
+              <span class="friends-how-ic" style={{ background: 'var(--c-pink)' }}><Candy size={18} strokeWidth={2.4} /></span>
+              <span class="small"><b>{t('あめ')}</b>　{t('瓶を開いて「あめをあげる」。ともだちが自分の瓶をふると受け取れて、ともだちに +{n}pt。あめは 1 人に 1 日 1 つです。', { n: CANDY_POINTS })}</span>
+            </li>
+            <li>
+              <span class="friends-how-ic" style={{ background: 'var(--c-yellow)' }}><Bell size={18} strokeWidth={2.4} /></span>
+              <span class="small"><b>{t('とどく')}</b>　{t('あなたの瓶にも、ともだちからみがき・あめが届きます。届くと、つながりのボタンと「おとどけ」に赤い点がつきます。')}{!collections.length && <><br /><b>{t('瓶（コレクション）をつくると、ともだちから届くようになります。')}</b></>}</span>
+            </li>
+          </ul>
           <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
         </div>
 
         {news.length > 0 && (
           <>
             <div class="sec-head">
-              <h3 class="head record-h">{t('おとどけ')}</h3>
-              {news.length > 1 && <button class="btn-text small" onClick={() => setLogOpen(true)}>{t('すべて（{n}）', { n: news.length })}</button>}
+              <h3 class="head record-h news-h">{t('おとどけ')}{freshCount > 0 && <i class="red-dot" aria-label={t('新しいおとどけがあります')} />}</h3>
+              {news.length > 1 && <button class="btn-text small" onClick={() => setLogOpen(true)}>{t('すべて（{n}）', { n: news.length })}{freshCount > (news[0].fresh ? 1 : 0) && <i class="red-dot inline-dot" aria-hidden="true" />}</button>}
             </div>
             <ul class="news"><NewsItem e={news[0]} /></ul>
           </>
@@ -127,7 +152,7 @@ export function FriendsScreen() {
                       {f.jars.map((j) => <BottleIcon style={bottleById(j.bottleId)} shape={j.jarShape} />)}
                     </span>
                   </span>
-                  {dusty && <span class="chip friend-dusty">{t('くもってる')}</span>}
+                  {dusty && <span class="chip friend-dusty">{t('くもってる・みがける')}</span>}
                   <ChevronRight size={20} strokeWidth={2.6} />
                 </button>
               </li>

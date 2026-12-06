@@ -266,6 +266,14 @@ export function startRemote() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void flush().then(refreshFeed); });
 }
 
+/** ともだちからのおとどけを、起動時・アプリに戻ったとき・開いているあいだ 2 分ごとに受け取る（赤い点のため） */
+export function startFriendPolling(receive: () => void) {
+  if (!isConnected()) return;
+  receive();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') receive(); });
+  setInterval(() => { if (document.visibilityState === 'visible') receive(); }, 2 * 60 * 1000);
+}
+
 // ---- ともだち（仕様 5.4：テスターは全員自動でともだち。docs/07 第 10 節）----
 
 export type RemoteJarShape = { clientId: string; name: string; aspect: number; trace: RemoteTrace; photoUrl: string };
@@ -353,6 +361,30 @@ export function queueFriendEvent(to: string, kind: 'polish' | 'candy', jarClient
 
 /** 届いたできごと（おとどけに出す分）。新しい順 */
 export const friendNews = (): FriendNews[] => read<FriendNews[]>(K_NEWS, []);
+
+// ---- おとどけの赤い点（仕様 5.4）：まだ見ていないおとどけ ----
+const K_NEWS_SEEN = `${STORAGE_PREFIX}:friend-news-seen`;
+const seenNews = () => new Set(read<string[]>(K_NEWS_SEEN, []));
+/** まだ見ていないおとどけの id */
+export const unseenNewsIds = (): string[] => { const seen = seenNews(); return friendNews().filter((n) => !seen.has(n.id)).map((n) => n.id); };
+/** いま届いているおとどけを、ぜんぶ見たことにする（ともだちの画面を開いたとき） */
+export function markNewsSeen() {
+  const ids = friendNews().map((n) => n.id);
+  const old = read<string[]>(K_NEWS_SEEN, []);
+  if (ids.every((id) => old.includes(id))) return;
+  write(K_NEWS_SEEN, [...new Set([...ids, ...old])].slice(0, 400));
+  friendNotify();
+}
+/** 赤い点を出すか（まだ見ていないおとどけがあるか） */
+export function useHasUnseenNews(): boolean {
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const on = () => setN((n) => n + 1);
+    friendListeners.add(on);
+    return () => { friendListeners.delete(on); };
+  }, []);
+  return unseenNewsIds().length > 0;
+}
 
 /**
  * ともだちから届いたできごとを受け取る。onCandy で自分の「きょうの瓶」にあめを入れてもらい、
