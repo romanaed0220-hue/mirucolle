@@ -39,17 +39,21 @@
 /* 影：押し出しをやめて、右下に鉛筆の斜線 */
 [data-theme="rakugaki"] * { --hard: none; --hard-sm: none; }
 :where([data-theme="rakugaki"] .card, [data-theme="rakugaki"] .btn, [data-theme="rakugaki"] .icon-btn) { position: relative; }
-[data-theme="rakugaki"] :is(.card, .btn:not(:disabled), .icon-btn)::before {
+/* 四角いもの（カード）：右と下の帯だけに斜線 */
+[data-theme="rakugaki"] .card::before {
   content: ''; position: absolute; left: 6px; top: 6px; right: -8px; bottom: -8px;
   background: url(../assets/rakugaki/hatch.webp) 0 0 / 120px;
   clip-path: polygon(calc(100% - 6px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 6px), calc(100% - 6px) calc(100% - 6px));
   pointer-events: none;
 }
-[data-theme="rakugaki"] :is(.btn, .icon-btn):active::before { display: none; }
-/* 丸いもの（ボタン・丸ボタン）は影も丸く：影を後ろ（z-index -1）に置き、その上に同じ地の色の面を重ねる */
+/* 丸いもの（ボタン・丸ボタン）は影も丸く：斜線を後ろ（z-index -1）に置き、その上に同じ地の色の面を重ねる */
 [data-theme="rakugaki"] :is(.btn, .icon-btn) { isolation: isolate; }
-[data-theme="rakugaki"] :is(.btn, .icon-btn)::before { clip-path: none; border-radius: 999px; z-index: -1; }
+[data-theme="rakugaki"] :is(.btn:not(:disabled), .icon-btn)::before {
+  content: ''; position: absolute; left: 5px; top: 5px; right: -7px; bottom: -7px; z-index: -1;
+  border-radius: 999px; background: url(../assets/rakugaki/hatch.webp) 0 0 / 120px; pointer-events: none;
+}
 [data-theme="rakugaki"] :is(.btn, .icon-btn)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; z-index: -1; }
+[data-theme="rakugaki"] :is(.btn, .icon-btn):active::before { display: none; }
 
 /* 線：手描きのマーカー */
 [data-theme="rakugaki"] .card { border-image: url(../assets/rakugaki/frame.webp) 30 / 14px / 3.5px stretch; background-clip: padding-box; }
