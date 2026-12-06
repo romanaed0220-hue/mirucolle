@@ -70,6 +70,26 @@ export function renameShape(shapeId: string, name: string) {
   scheduleJarSync(getState);
 }
 
+/**
+ * 形を消す（仕様 4.1「删除形」）：収集とすべての瓶から外し、写真も消す。投稿していたら取り消す。
+ * お題の作品が同じ写真を使っていれば写真は残し、「収集に入れた」印だけ外す。ポイントはそのまま
+ */
+export function deleteShape(shapeId: string) {
+  const sh = state.shapes.find((s) => s.id === shapeId);
+  if (!sh) return;
+  logEvent('shape_delete');
+  if (sh.postedAt) queueUnpost(shapeId);
+  const entries = state.challengeEntries.map((e) => (e.shapeId === shapeId ? { ...e, shapeId: undefined } : e));
+  if (sh.photoId && !entries.some((e) => e.photoId === sh.photoId)) void deletePhoto(sh.photoId).catch(() => { /* noop */ });
+  update({
+    ...state,
+    shapes: state.shapes.filter((s) => s.id !== shapeId),
+    collections: state.collections.map((c) => (c.shapeIds.includes(shapeId) ? { ...c, shapeIds: c.shapeIds.filter((id) => id !== shapeId) } : c)),
+    challengeEntries: entries,
+  });
+  scheduleJarSync(getState);
+}
+
 /** 形をつながりに投稿する／取り消す */
 export function setPosted(shapeId: string, posted: boolean) {
   logEvent(posted ? 'post' : 'unpost');

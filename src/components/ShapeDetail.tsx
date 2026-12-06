@@ -1,8 +1,8 @@
 // 形をタップしたときの詳細：元の写真の全体と、そのときなぞった輪郭・描き足した線。
-// 右上の「⋯」から、名前を変える・つながりへの投稿・外部への共有ができる（線は変えられない）。
+// 右上の「⋯」から、名前を変える・つながりへの投稿・外部への共有・消すができる（線は変えられない）。
 import { useEffect, useState } from 'preact/hooks';
 import { isZh, t } from '../i18n';
-import { MoreHorizontal, Pencil, Send, Share2, Undo2, X } from 'lucide-preact';
+import { MoreHorizontal, Pencil, Send, Share2, Trash2, Undo2, X } from 'lucide-preact';
 import type { Shape } from '../data/storage';
 import { loadPhoto, usePhotoURL } from '../data/photos';
 import { renameShape, setPosted } from '../data/store';
@@ -15,12 +15,14 @@ import { PenPath } from './PenPath';
 import { StickerLayer } from './StickerLayer';
 import { isConnected } from '../data/remote';
 
-export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => void }) {
+/** onDelete：消すと決めたとき（収集で飛んでいく演出をしてから、呼んだ側が消す） */
+export function ShapeDetail({ shape, onClose, onDelete }: { shape: Shape; onClose: () => void; onDelete?: () => void }) {
   const url = usePhotoURL(shape.photoId);
   const [menu, setMenu] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const [editing, setEditing] = useState<string | null>(null); // 名前を変えているあいだの入力
+  const [confirmDel, setConfirmDel] = useState(false);
   const date = new Date(shape.createdAt).toLocaleDateString(isZh ? 'zh-CN' : 'ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
 
   // 共有画像はメニューを開いた時点で作っておく（iOS ではタップ直後でないと共有シートが開かないため）
@@ -96,6 +98,9 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
                 <li><button role="menuitem" onClick={share} disabled={!shareFile}>
                   <Share2 size={18} />{shareFile ? t('外部に共有') : t('画像を準備中…')}
                 </button></li>
+                {onDelete && <li><button role="menuitem" class="menu-danger" onClick={() => { setMenu(false); setNote(null); setConfirmDel(true); }}>
+                  <Trash2 size={18} />{t('この形を消す')}
+                </button></li>}
               </ul>
             )}
           </div>}
@@ -110,6 +115,15 @@ export function ShapeDetail({ shape, onClose }: { shape: Shape; onClose: () => v
           </svg>
           <StickerLayer items={shape.stickers} />
         </div>
+        {confirmDel && onDelete && (
+          <div class="detail-confirm" role="alertdialog" aria-label={t('この形を消しますか？')}>
+            <p class="small"><b>{t('この形を消しますか？')}</b><br />{t('写真も消えて、元にもどせません。')}{shape.postedAt ? t('つながりへの投稿も取り消されます。') : ''}</p>
+            <div class="detail-rename-row">
+              <button class="btn" onClick={() => setConfirmDel(false)}>{t('やめる')}</button>
+              <button class="btn danger" onClick={onDelete}><Trash2 size={18} strokeWidth={2.4} />{t('消す')}</button>
+            </div>
+          </div>
+        )}
         {note && <p class="small detail-note">{note}</p>}
       </div>
     </div>

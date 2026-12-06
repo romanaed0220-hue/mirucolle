@@ -8,7 +8,7 @@ import { Dots, HalfCircle, Ring, Squiggle } from '../components/Deco';
 import { Portal } from '../components/Portal';
 import { ShapeDetail } from '../components/ShapeDetail';
 import { hashOf, ShapeSticker } from '../components/ShapeSticker';
-import { addCollection, collectCandies, deleteCollection, takeLastAddedId, takeOpenJar, updateCollection, useAppState } from '../data/store';
+import { addCollection, collectCandies, deleteCollection, deleteShape, takeLastAddedId, takeOpenJar, updateCollection, useAppState } from '../data/store';
 import type { Shape } from '../data/storage';
 import { requestOrientationPermission } from '../lib/orientation';
 import { href } from '../router';
@@ -36,6 +36,13 @@ export function CollectScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = shapes.find((s) => s.id === openId) ?? null;
   const [newId] = useState(takeLastAddedId);
+  // 消すと決めた形：画面の外へ飛ばしてから、ほんとうに消す
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const removeShape = (id: string) => {
+    setOpenId(null);
+    setLeaving(id);
+    setTimeout(() => { deleteShape(id); setLeaving(null); }, 750);
+  };
   // おとどけから来たら、その瓶を開く（傾きの許可は、おとどけをタップしたときに取ってある）
   useEffect(() => {
     const id = takeOpenJar();
@@ -72,8 +79,8 @@ export function CollectScreen() {
             const p = place(s, i);
             return (
               <button
-                class={`floater${s.id === newId ? ' is-new' : ''}`}
-                style={{ left: `${p.left}%`, top: `${p.top}px`, '--r0': `${p.r0}deg`, '--r1': `${p.r1}deg`, animationDelay: `-${p.delay}s` }}
+                class={`floater${s.id === newId ? ' is-new' : ''}${s.id === leaving ? ' is-leaving' : ''}`}
+                style={{ left: `${p.left}%`, top: `${p.top}px`, '--r0': `${p.r0}deg`, '--r1': `${p.r1}deg`, '--fly': p.left < 45 ? -1 : 1, animationDelay: s.id === leaving ? '0s' : `-${p.delay}s` }}
                 onClick={() => { if (colTip) doneCol(); setOpenId(s.id); }}
                 aria-label={t('{name}をひらく', { name: s.name })}
               >
@@ -102,7 +109,7 @@ export function CollectScreen() {
         {shapes.length === 0 && <p class="small muted shelf-note">{L({ ja: <><b>コレクション</b>：形をいくつか選んで、テーマをつけて瓶にまとめられます。（形を記録するとつくれます）</>, zh: <><b>合集</b>：挑几个形状，起个主题装进瓶子。（记录形状后即可创建）</> })}</p>}
       </div>
 
-      {open && <Portal><ShapeDetail shape={open} onClose={() => setOpenId(null)} /></Portal>}
+      {open && <Portal><ShapeDetail shape={open} onClose={() => setOpenId(null)} onDelete={() => removeShape(open.id)} /></Portal>}
       {creating && (
         <Portal>
           <CollectionCreate
