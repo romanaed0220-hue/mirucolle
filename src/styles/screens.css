@@ -624,7 +624,7 @@
 .news-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
 .news-item > .small { flex: 1; }
 .news-candy { width: 30px; flex: 0 0 auto; }
-.news-candy svg { width: 100%; display: block; }
+.news-candy .candy-art { width: 100%; display: block; }
 .friend-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .friend-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: var(--ink); font: inherit; text-align: left; box-shadow: var(--hard-sm); }
 .friend-main { flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -637,14 +637,18 @@
 .friend-jar-pic .bottle { height: 96px; }
 .friend-jar-pic.dusty { filter: saturate(.4) brightness(.92); }
 .jar-fog { position: absolute; inset: 0; z-index: 3; touch-action: none; cursor: grab; }
-.bottle-candy svg { width: 100%; height: 100%; display: block; }
+.bottle-candy .candy-art { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; }
 .add-friend { position: relative; width: min(320px, 100%); padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .add-code { font-size: 26px; letter-spacing: .06em; padding: 6px 14px; border: var(--border); border-radius: var(--r-sm); background: var(--accent); }
 .candy-pick { z-index: 40; align-items: flex-end; }
 .candy-sheet { width: 100%; max-width: var(--app-max); padding: 16px; display: flex; flex-direction: column; gap: 12px; text-align: center; border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: calc(var(--safe-bottom) + 18px); }
 .candy-row { display: flex; justify-content: space-around; gap: 8px; }
 .candy-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border: var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; }
-.candy-btn svg { width: 48px; height: 48px; }
+.candy-btn .candy-art { width: 48px; height: 48px; object-fit: contain; }
+.candy-row { flex-wrap: wrap; justify-content: center; }
+.candy-btn { width: 84px; }
+.item-pic .candy-art { width: 72px; height: 72px; object-fit: contain; }
+.pv-candy .candy-art { width: 140px; height: 140px; object-fit: contain; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; margin-bottom: -6px; }
 .sec-head .record-h { margin: 0; }
 .sec-head .btn-text { padding: 2px 0; }
@@ -670,7 +674,7 @@
   100% { transform: translate(-50%, -50%) scale(0) rotate(60deg); opacity: 0; }
 }
 /* 受け取ったあめは上へ飛んでいって消える */
-.bottle-candy.collecting > svg { animation: candy-out .7s ease-in both; }
+.bottle-candy.collecting > .candy-art { animation: candy-out .7s ease-in both; }
 @keyframes candy-out { 0% { transform: scale(1); } 30% { transform: scale(1.4); } 100% { transform: translateY(-260px) scale(.6); opacity: 0; } }
 .news-item { cursor: pointer; }
 .news-item.waiting { --face: var(--accent); background: var(--accent); }

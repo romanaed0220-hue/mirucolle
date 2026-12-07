@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Check } from 'lucide-preact';
 import { CardSample } from '../components/CardFrame';
 import { CategoryTabs, PenSample, ThemeSample } from '../components/ItemParts';
+import { CandyArt } from '../components/CandyArt';
 import { BottleIcon } from '../components/BottleIcon';
 import { StickerArt } from '../components/StickerArt';
 import { ItemPreview } from '../components/ItemPreview';
@@ -50,6 +51,7 @@ export function ShopScreen() {
               {i.category === 'theme' && <ThemeSample id={i.id} />}
               {i.category === 'card' && <CardSample id={i.id} />}
               {i.category === 'pen' && <PenSample id={i.id} />}
+              {i.category === 'candy' && <CandyArt type={i.id} />}
               {i.category === 'jar' && (isColor(i.id) ? <ColorCard id={i.id} /> : <BottleIcon style={BOTTLES[0]} shape={i.id} />)}
             </div>
             <p class="item-name">{i.name}</p>

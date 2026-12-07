@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Bell, Candy, ChevronRight, Sparkles, X } from 'lucide-preact';
 import { BottleIcon } from '../components/BottleIcon';
 import { BottleView } from '../components/BottleView';
-import { CandyArt, CANDIES } from '../components/CandyArt';
+import { CandyArt, candiesFor } from '../components/CandyArt';
 import { JarFog } from '../components/JarFog';
 import { Portal } from '../components/Portal';
 import { bottleById } from '../config/bottles';
@@ -254,7 +254,7 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
             <p class="head">{t('どのあめをあげる？')}</p>
             <p class="small muted">{t('あめは、ひとりに 1 日 1 つです。')}</p>
             <div class="candy-row">
-              {CANDIES.map((c) => (
+              {candiesFor(getState().owned).map((c) => (
                 <button class="candy-btn" onClick={() => { if (giveCandy(friend.id, key, c.id)) {
                     setNote(t('{candy}を入れました。{name}さんにとどきます。', { candy: c.name, name: friend.name }));
                     const real = friend.jars[index].real;
@@ -265,6 +265,7 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
                 </button>
               ))}
             </div>
+            <p class="small muted">{t('交換所で、ほかのあめと交換できます。')}</p>
           </div>
         </div>
       )}

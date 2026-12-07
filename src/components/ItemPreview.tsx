@@ -8,6 +8,7 @@ import { samplePhotoURL } from '../config/samplePhotos';
 import { PenSample, ThemeSample } from './ItemParts';
 import { BottleIcon } from './BottleIcon';
 import { StickerArt } from './StickerArt';
+import { CandyArt } from './CandyArt';
 import { cardFrameClass } from './CardFrame';
 import { t } from '../i18n';
 
@@ -31,6 +32,8 @@ function Big({ item }: { item: ShopItem }) {
       );
     case 'theme':
       return <div class="pv-theme"><ThemeSample id={item.id} /></div>;
+    case 'candy':
+      return <div class="pv-candy"><CandyArt type={item.id} /></div>;
     case 'pen':
       return <div class="pv-pen"><PenSample id={item.id} /></div>;
     case 'jar':
