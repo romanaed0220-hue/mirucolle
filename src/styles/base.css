@@ -1,6 +1,10 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { height: 100%; }
+/* 端までスクロールしたあとさらに引っぱると、iPhone はページ全体（UI ごと）を反対へ引きずる。
+   ページ自体は弾ませず、中のスクロール領域も外へ伝えない（端で止まる） */
+html { overscroll-behavior: none; }
+* { overscroll-behavior: contain; }
 body {
   background: var(--page-outside);
   color: var(--ink);

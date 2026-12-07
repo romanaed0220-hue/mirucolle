@@ -13,7 +13,10 @@ export function trackViewportHeight() {
   const write = () => {
     raf = 0;
     const h = Math.round(vv ? vv.height : window.innerHeight);
-    const top = Math.round(vv ? vv.offsetTop : 0);
+    // ずらすのはキーボードが出ているとき（見えている高さが大きく縮んだとき）だけ。
+    // 端まで行ってさらに引っぱったときの弾み（offsetTop が一瞬動く）にまで付いていくと、UI ごと反対へ引きずられて見える
+    const keyboard = vv ? window.innerHeight - vv.height > 120 : false;
+    const top = keyboard && vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
     if (h !== last.h) document.documentElement.style.setProperty('--vh', `${h}px`);
     if (top !== last.top) document.documentElement.style.setProperty('--vv-top', `${top}px`);
     last = { h, top };
