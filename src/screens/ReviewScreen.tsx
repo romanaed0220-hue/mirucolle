@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { X } from 'lucide-preact';
 import { allPickups, monthLabel, monthStr, type Pickup } from '../config/pickup';
-import { samplePhotoURL } from '../config/samplePhotos';
+import { remoteBook, mergeBooks } from '../config/feed';
+import { remoteFeed } from '../data/remote';
 import { loadMakerBook } from '../data/maker';
 import { useAppState } from '../data/store';
 import { toSvgPath } from '../lib/path';
@@ -27,7 +28,7 @@ function Lines({ outline, details, a, color, width, opacity = 1 }: { outline: Po
 }
 
 export function ReviewScreen() {
-  const list = useMemo(() => allPickups(loadMakerBook()), []);
+  const list = useMemo(() => { const f = remoteFeed(); return allPickups(mergeBooks(loadMakerBook(), remoteBook(f)), f); }, []);
   const [open, setOpen] = useState<Pickup | null>(null);
   const now = monthStr();
 
@@ -35,8 +36,8 @@ export function ReviewScreen() {
     <div class="screen">
       <div class="screen-inner review">
         <p class="small review-lead">{L({
-          ja: <><b>月間ピックアップ</b>：その月にいちばん多くの人がなぞった写真です。つながりに虹色のふちで登場します。</>,
-          zh: <><b>月度精选</b>：当月最多人描过的照片，会带着彩虹边框出现在「交流」里。</>,
+          ja: <><b>月間ピックアップ</b>：その月、見た人がいちばんなぞりたくなった写真です。つながりに虹色のふちで登場します。</>,
+          zh: <><b>月度精选</b>：当月看到的人最想描的照片，会带着彩虹边框出现在「交流」里。</>,
         })}</p>
         {list.length === 0 && <p class="small muted">{t('まだありません。')}</p>}
         <ul class="review-list">
@@ -46,7 +47,7 @@ export function ReviewScreen() {
               <li>
                 <button class="card review-item" onClick={() => setOpen(p)}>
                   <span class="review-thumb">
-                    <img decoding="async" src={samplePhotoURL(p.slug)} alt="" />
+                    <img decoding="async" src={p.photo} alt="" />
                     <svg viewBox={`0 0 ${p.aspect} 1`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                       <Lines outline={first.outline} details={first.details} a={p.aspect} color={INK} width={3} />
                     </svg>
@@ -88,7 +89,7 @@ function PickupDetail({ p, onClose }: { p: Pickup; onClose: () => void }) {
       </header>
       <div class="past-stage" ref={ref}>
         <div class="past-photo" style={{ width: `${size.w}px`, height: `${size.h}px` }}>
-          <img decoding="async" src={samplePhotoURL(p.slug)} alt="" draggable={false} />
+          <img decoding="async" src={p.photo} alt="" draggable={false} />
           <svg viewBox={`0 0 ${a} 1`} preserveAspectRatio="none" aria-hidden="true">
             {p.traces.map((tr, i) => (
               <Lines outline={tr.outline} details={tr.details} a={a} color={i === 0 ? INK : COLORS[(i - 1) % COLORS.length]} width={i === 0 ? 4 : 3} opacity={op(tr.id)} />

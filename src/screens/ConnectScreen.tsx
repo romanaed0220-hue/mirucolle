@@ -4,8 +4,8 @@ import { CardStack } from '../components/CardStack';
 import { FeedCard } from '../components/FeedCard';
 import { Portal } from '../components/Portal';
 import { TraceFlow } from '../components/TraceFlow';
-import { buildFeed, mergeBooks, remoteBook, remoteItems, type FeedItem } from '../config/feed';
-import { queueTrace, refreshFeed, useRemoteFeed, type RemoteFeed } from '../data/remote';
+import { buildFeed, mergeBooks, remoteBook, remoteItems, traceKeyOf, type FeedItem } from '../config/feed';
+import { deviceSeed, queueTrace, queueView, refreshFeed, useRemoteFeed, type RemoteFeed } from '../data/remote';
 import { joinChallenge, setMyTrace, useAppState } from '../data/store';
 import { Celebrate } from '../components/Celebrate';
 import { activeThemeChallenge, PHOTO_CHALLENGES, requestChallengeFocus } from '../config/challenges';
@@ -14,7 +14,6 @@ import type { Shape } from '../data/storage';
 import { loadMakerBook } from '../data/maker';
 import { logEvent } from '../data/events';
 import { monthStr, pickupFor } from '../config/pickup';
-import { samplePhotoURL } from '../config/samplePhotos';
 import { L, t } from '../i18n';
 import { Hand } from 'lucide-preact';
 import { Tip, useTip } from '../components/Tip';
@@ -54,11 +53,12 @@ export function ConnectScreen() {
   // お題は必ず先頭（buildFeed が並べる）。開発版は「サンプルを描く」で描いたものも混ぜる
   const { FEED, PICK, REMOTE } = useMemo(() => {
     const book = mergeBooks(loadMakerBook(), remoteBook(shown));
-    const p = pickupFor(monthStr(), book);
-    const pick: FeedItem | null = p && { id: `pick-${p.month}`, kind: 'pick', photo: samplePhotoURL(p.slug), aspect: p.aspect, month: p.month, traces: p.traces, photoKey: `sample:${p.slug}` };
+    const p = pickupFor(monthStr(), book, shown);
+    const pick: FeedItem | null = p && { id: `pick-${p.month}`, kind: 'pick', photo: p.photo, aspect: p.aspect, month: p.month, traces: p.traces, photoKey: p.photoKey };
     // ピックアップの写真は、ふつうのカードには出さない（同じ写真が 2 回出ないように）
     const feed = buildFeed(book).filter((it) => !pick || it.photo !== pick.photo);
-    return { FEED: feed, PICK: pick, REMOTE: remoteItems(shown) };
+    const remote = remoteItems(shown, deviceSeed()).filter((it) => !pick || it.photoKey !== pick.photoKey);
+    return { FEED: feed, PICK: pick, REMOTE: remote };
   }, [shown]);
   const ODAI = FEED.filter((p) => p.kind === 'odai');
   const REST = FEED.filter((p) => p.kind !== 'odai');
@@ -83,7 +83,12 @@ export function ConnectScreen() {
   const [askTip, doneAsk] = useTip('connect-ask', isAsk && !drawing && !odaiIntro);
   const [swipeTip, doneSwipe] = useTip('connect-swipe', !!topItem && !isAsk && !drawing);
   const go = (i: number) => { if (odaiIntro) doneOdaiIntro(); if (askTip) doneAsk(); if (swipeTip) doneSwipe(); savedIndex = i; setIndex(i); };
-  useEffect(() => { if (topItem) logEvent('card', `${topItem.kind}:${topItem.id}`); }, [topItem?.id]);
+  useEffect(() => {
+    if (!topItem) return;
+    logEvent('card', `${topItem.kind}:${topItem.id}`);
+    // ほかのテスターの投稿を見た（月間ピックアップの「見た人」。仕様 5.3）
+    if (topItem.photoKey) queueView(topItem.photoKey);
+  }, [topItem?.id]);
   const startDraw = (it: FeedItem) => { if (odaiIntro) doneOdaiIntro(); if (askTip) doneAsk(); logEvent('draw_start', it.kind); setDrawing(it); };
   const cancelDraw = () => { if (drawing) logEvent('draw_cancel', drawing.kind); setDrawing(null); };
 
@@ -121,7 +126,7 @@ export function ConnectScreen() {
         index={index}
         onIndex={go}
         keyOf={(it) => it.id}
-        render={(it, next) => <FeedCard item={it} mine={myTraces[it.id]} onDraw={() => startDraw(it)} onNext={next} />}
+        render={(it, next) => <FeedCard item={it} mine={myTraces[traceKeyOf(it)]} onDraw={() => startDraw(it)} onNext={next} />}
         end={
           <div class="card feed-end">
             <p class="head">{t('今日はここまで')}</p>
@@ -165,7 +170,7 @@ export function ConnectScreen() {
             onSave={async ({ outline, details, name, outlinePen, detailPens }) => {
               logEvent('draw_save', drawing.kind);
               const now = new Date().toISOString();
-              setMyTrace(drawing.id, { createdAt: now, name, outline, details, outlinePen, detailPens }, true);
+              setMyTrace(traceKeyOf(drawing), { createdAt: now, name, outline, details, outlinePen, detailPens }, true);
               if (drawing.photoKey) queueTrace(drawing.photoKey, { name, outline, details, outlinePen, detailPens }, now);
               setDrawing(null);
             }}

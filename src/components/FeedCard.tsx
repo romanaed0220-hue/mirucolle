@@ -143,7 +143,7 @@ function PickCard({ item, mine, onDraw, onNext }: Props & { item: PickItem }) {
       <div class="feed-body">
         {!open ? (
           <>
-            <p class="small muted">{t('今月、いちばん多くの人がなぞった写真')}</p>
+            <p class="small muted">{t('今月、見た人がいちばんなぞりたくなった写真')}</p>
             <h2 class="head feed-name">{first.name}</h2>
             <div class="feed-actions">
               <button class="btn" onClick={onNext}>{NEXT_CARD()}</button>
@@ -186,8 +186,8 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
   const [focus, setFocus] = useState<string | null>(null); // 強調表示する見え方（null = 全部）
   if (item.kind === 'pick' || item.kind === 'promo') return null;
 
-  // だれかの形をそのまま見るカード
-  if (item.kind === 'view') {
+  // だれかの形をそのまま見るカード（なぞったあとは、下の「ひらいた」形で出す）
+  if (item.kind === 'view' && !(mine && item.photoKey)) {
     const tr = item.trace;
     // 自分の投稿だけ、カードの縁どりにする（かざるで選んだもの。古い形はもちもので選んだもの）
     return (
@@ -202,13 +202,19 @@ function BasicCard({ item, mine, onDraw, onNext }: Props) {
         <div class="feed-body">
           <p class="small muted">{item.ownPhotoId ? t('あなたの投稿') : t('だれかの見え方')}</p>
           <h2 class="head feed-name">{tr.name}</h2>
-          <button class="btn block feed-next" onClick={onNext}>{NEXT_CARD()}</button>
+          {item.photoKey ? (
+            // 見るだけでも、自分からなぞれる（仕様 5.3）。浮かせず、次へ と並べる
+            <div class="feed-actions">
+              <button class="btn" onClick={onDraw}><Pencil size={16} strokeWidth={2.4} />{t('わたしもなぞる')}</button>
+              <button class="btn primary" onClick={onNext}>{NEXT_CARD()}</button>
+            </div>
+          ) : <button class="btn block feed-next" onClick={onNext}>{NEXT_CARD()}</button>}
         </div>
       </article>
     );
   }
 
-  const others: SampleTrace[] = item.traces;
+  const others: SampleTrace[] = item.kind === 'view' ? [item.trace, ...(item.others ?? [])] : item.traces;
   const isOdai = item.kind === 'odai';
 
   // 先に描く、それから見る

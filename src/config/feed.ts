@@ -26,6 +26,8 @@ export type ViewItem = Base & {
   /** 自分の投稿：写真に貼ったシールと、カードの縁どり（'' はいつもの） */
   stickers?: PlacedSticker[];
   card?: string;
+  /** なぞったあとに出す、ほかの人の見え方（わたしもなぞる。仕様 5.3） */
+  others?: SampleTrace[];
 };
 export type AskItem = Base & { kind: 'ask'; traces: SampleTrace[] };
 export type OdaiItem = Base & { kind: 'odai'; odaiTitle: string; traces: SampleTrace[]; challengeId: string };
@@ -44,7 +46,16 @@ import type { RemoteFeed, RemoteTrace } from '../data/remote';
 /** 何枚ごとに、テスターの投稿を「先に描く」カードにするか（仕様 7.3） */
 const REMOTE_ASK_EVERY = 3;
 
-const fromRemote = (id: string, tr: RemoteTrace): SampleTrace => ({ id: `r-${id}`, ...tr });
+export const fromRemote = (id: string, tr: RemoteTrace): SampleTrace => ({ id: `r-${id}`, ...tr });
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+/** 見るだけのカードでなぞったときの保存先：写真ごと（同じ写真の見るだけカードが何枚あっても 1 つ）。ほかは カードの id */
+export const traceKeyOf = (it: FeedItem) => (it.kind === 'view' && it.photoKey ? it.photoKey : it.id);
 
 /** サーバーで受け取った、公式の写真（見本・おとしもの）にほかのテスターが描いた形。自分の分は入れない */
 export function remoteBook(feed: RemoteFeed | null): TraceBook {
@@ -65,19 +76,20 @@ export const mergeBooks = (a: TraceBook, b: TraceBook): TraceBook => {
 };
 
 /**
- * ほかのテスターの投稿（新しい順）。REMOTE_ASK_EVERY 枚に 1 枚は「先に描く」カード：
- * 描くと、投稿した人の形と、ほかの人がその写真に描いた形がひらく。ほかは見るだけ。自分の投稿は入れない（別に出す）
+ * ほかのテスターの投稿（新しい順）。だいたい REMOTE_ASK_EVERY 枚に 1 枚が「先に描く」カード：
+ * 描くと、投稿した人の形と、ほかの人がその写真に描いた形がひらく。ほかは見るだけ（わたしもなぞる もできる）。自分の投稿は入れない（別に出す）
+ * どれを先に描くにするかは「端末 × 投稿」で決める（仕様 5.3）。並びの位置で決めると全員にとって同じ写真だけが描かれ、ピックアップがかたよるため
  */
-export function remoteItems(feed: RemoteFeed | null): FeedItem[] {
+export function remoteItems(feed: RemoteFeed | null, seed = ''): FeedItem[] {
   if (!feed) return [];
-  return feed.posts.filter((p) => !p.mine).map((p, i) => {
+  return feed.posts.filter((p) => !p.mine).map((p) => {
     const base = { photo: p.photoUrl, aspect: p.aspect, photoKey: `post:${p.id}` };
     const own = fromRemote(p.id, p.trace);
-    if (i % REMOTE_ASK_EVERY === REMOTE_ASK_EVERY - 1) {
-      const others = (feed.traces[`post:${p.id}`] ?? []).filter((r) => !r.mine).map((r) => fromRemote(r.id, r.trace));
+    const others = (feed.traces[`post:${p.id}`] ?? []).filter((r) => !r.mine).map((r) => fromRemote(r.id, r.trace));
+    if (hash(`${seed}:${p.id}`) % REMOTE_ASK_EVERY === 0) {
       return { ...base, id: `pa-${p.id}`, kind: 'ask', traces: [own, ...others] } as FeedItem;
     }
-    return { ...base, id: `pv-${p.id}`, kind: 'view', trace: own, stickers: p.stickers, card: p.card } as FeedItem;
+    return { ...base, id: `pv-${p.id}`, kind: 'view', trace: own, stickers: p.stickers, card: p.card, others } as FeedItem;
   });
 }
 
@@ -109,7 +121,7 @@ export function buildFeed(extra: TraceBook = {}): FeedItem[] {
     const traces = tracesOf(p.slug);
     if (p.kind === 'odai') continue; // A お題の写真は下で、いまのお題だけ先頭に
     if (p.kind === 'ask') asks.push({ ...base, id: `a-${p.slug}`, kind: 'ask', traces, photoKey: `sample:${p.slug}` });
-    else traces.forEach((t, i) => (i === 0 ? views : later).push({ ...base, id: `v-${p.slug}-${t.id}`, kind: 'view', trace: t }));
+    else traces.forEach((t, i) => (i === 0 ? views : later).push({ ...base, id: `v-${p.slug}-${t.id}`, kind: 'view', trace: t, photoKey: `sample:${p.slug}`, others: traces.filter((u) => u.id !== t.id) }));
   }
   // 見るだけ ASK_EVERY 枚ごとに、先に描くを 1 枚
   const cur = currentPhotoChallenge();

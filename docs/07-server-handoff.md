@@ -269,3 +269,27 @@ type Avatar = {
 4. 删除测试数据
 
 跑通后告诉作者「头像好了」。
+
+## 12. 追加：看过的人数（2026-12-07 用户定：月間ピックアップ改成「看到的人里有多少人描了」）
+月間ピックアップ原来选"被描最多的投稿"，但被描的次数受系统怎么排卡片影响太大。改成看比例：**看到这张投稿的人里，有多少人描了**。描的人数 App 已经能从 `GET /feed` 的 `traces` 算出来（一台设备对一张照片只有一条），还缺**看过的人数**。
+
+### 12.1 接口
+- `POST BASE/views`：`{"photoKey": "post:<id>"}` → `{"ok": true}`
+  - 记录"这台设备（`X-Device-Id`）看过这张投稿"。同一台设备对同一个 photoKey 只记一次（重复调用也返回 ok）。
+  - 投稿人自己的设备看自己的投稿：返回 ok 但不记。
+  - photoKey 不存在：404。目前只收 `post:` 开头的。
+- `GET BASE/feed`：每条 post 加 `"viewers": <整数>`＝看过它的设备数（不含投稿人自己）。App 不显示这个数字，只用来选ピックアップ。
+- `GET BASE/admin/export` 里加上 views（设备 ID、photoKey、时间）。
+- 投稿被删除时，它的 views 一起删。
+
+### 12.2 表（参考）
+`views(device_id TEXT, photo_key TEXT, created_at TEXT, PRIMARY KEY(device_id, photo_key))`
+
+### 12.3 验收
+1. `test-a` 投稿一张，拿到 id
+2. `test-b`、`test-c` 各 `POST /views {"photoKey": "post:<id>"}`，`test-b` 再调一次
+3. `test-a` 自己也调一次
+4. 任意设备 `GET /feed` → 这条 post 的 `viewers` 是 2
+5. 删除测试数据
+
+跑通后告诉作者「看过的人数好了」。

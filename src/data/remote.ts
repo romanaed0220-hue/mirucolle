@@ -19,12 +19,15 @@ const K_OUTBOX = `${STORAGE_PREFIX}:outbox`;
 const K_POSTS = `${STORAGE_PREFIX}:remote-posts`;
 const K_FEED = `${STORAGE_PREFIX}:remote-feed`;
 const K_LOGSENT = `${STORAGE_PREFIX}:log-sent`;
+const K_VIEWED = `${STORAGE_PREFIX}:viewed`;
 
 const read = <T,>(k: string, fallback: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : fallback; } catch { return fallback; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* noop */ } };
 
 export type RemoteTrace = { name: string; outline: Point[]; details: Point[][]; outlinePen?: PenStyle; detailPens?: PenStyle[] };
-export type RemotePost = { id: string; photoUrl: string; aspect: number; trace: RemoteTrace; stickers: PlacedSticker[]; card: string; createdAt: string; mine: boolean };
+export type RemotePost = { id: string; photoUrl: string; aspect: number; trace: RemoteTrace; stickers: PlacedSticker[]; card: string; createdAt: string; mine: boolean;
+  /** 見た端末の数（投稿した人は入れない）。ピックアップを選ぶだけに使い、画面には出さない。サーバーが対応する前は無い（docs/07 第 12 節） */
+  viewers?: number };
 export type RemoteTraceRow = { id: string; trace: RemoteTrace; createdAt: string; mine: boolean };
 export type RemoteFeed = { serverTime: string; posts: RemotePost[]; traces: Record<string, RemoteTraceRow[]> };
 
@@ -106,6 +109,9 @@ function deviceId(): string {
   return id;
 }
 
+/** 端末ごとに決まる値（つながりで、どの投稿を「先に描く」にするかを端末ごとに変える。仕様 5.3） */
+export const deviceSeed = () => deviceId();
+
 class HttpError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -157,9 +163,10 @@ type Op =
   | { t: 'trace'; photoKey: string; trace: RemoteTrace; createdAt: string }
   | { t: 'post'; meta: PostMeta }
   | { t: 'unpost'; shapeId: string }
-  | { t: 'fevent'; id: string; to: string; kind: 'polish' | 'candy'; jarClientId: string; candy?: string };
+  | { t: 'fevent'; id: string; to: string; kind: 'polish' | 'candy'; jarClientId: string; candy?: string }
+  | { t: 'view'; photoKey: string };
 
-const opKey = (o: Op) => (o.t === 'trace' ? `trace:${o.photoKey}` : o.t === 'fevent' ? `fevent:${o.id}` : `shape:${o.t === 'post' ? o.meta.shapeId : o.shapeId}`);
+const opKey = (o: Op) => (o.t === 'trace' ? `trace:${o.photoKey}` : o.t === 'view' ? `view:${o.photoKey}` : o.t === 'fevent' ? `fevent:${o.id}` : `shape:${o.t === 'post' ? o.meta.shapeId : o.shapeId}`);
 
 function enqueue(op: Op) {
   if (!isConnected()) return;
@@ -173,6 +180,11 @@ function enqueue(op: Op) {
 export const queueTrace = (photoKey: string, trace: RemoteTrace, createdAt: string) => enqueue({ t: 'trace', photoKey, trace, createdAt });
 export const queuePost = (meta: PostMeta) => enqueue({ t: 'post', meta });
 export const queueUnpost = (shapeId: string) => enqueue({ t: 'unpost', shapeId });
+/** ほかのテスターの投稿がいちばん上に来た：見たことを送る（1 台 1 投稿 1 回。送れたものだけ覚える。仕様 5.3） */
+export function queueView(photoKey: string) {
+  if (!photoKey.startsWith('post:') || read<string[]>(K_VIEWED, []).includes(photoKey)) return;
+  enqueue({ t: 'view', photoKey });
+}
 
 let flushing = false;
 export async function flush(): Promise<void> {
@@ -202,7 +214,10 @@ export async function flush(): Promise<void> {
 
 async function send(op: Op) {
   const posts = read<Record<string, string>>(K_POSTS, {});
-  if (op.t === 'fevent') {
+  if (op.t === 'view') {
+    await api('/views', { method: 'POST', body: JSON.stringify({ photoKey: op.photoKey }) });
+    write(K_VIEWED, [...read<string[]>(K_VIEWED, []), op.photoKey].slice(-2000));
+  } else if (op.t === 'fevent') {
     try {
       await api('/friend-events', { method: 'POST', body: JSON.stringify({ to: op.to, kind: op.kind, jarClientId: op.jarClientId, candy: op.candy }) });
     } catch (e) {
