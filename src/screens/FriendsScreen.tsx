@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Bell, Candy, ChevronRight, Sparkles, X } from 'lucide-preact';
 import { BottleIcon } from '../components/BottleIcon';
+import { useTip } from '../components/Tip';
 import { BottleView } from '../components/BottleView';
 import { CandyArt, candiesFor } from '../components/CandyArt';
 import { JarFog } from '../components/JarFog';
@@ -85,6 +86,8 @@ const COLORS = ['#FF8FB1', '#FFD23F', '#3DCCC7', '#B79CFF', '#3A6FF7', '#FF6B5B'
 
 export function FriendsScreen() {
   const { friends, collections } = useAppState();
+  // 「ともだちとできること」は × で閉じたら、もう出さない（設定の「使い方をもう一度見る」で戻る）
+  const [howOpen, closeHow] = useTip('friends-how');
   const [openId, setOpenId] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(false);
   // 赤い点：この画面を開いたときにまだ見ていなかったおとどけ。開いたら「見た」にする（つぎに来たときは消える）
@@ -129,7 +132,9 @@ export function FriendsScreen() {
   return (
     <div class="screen">
       <div class="screen-inner friends">
+        {howOpen ? (
         <div class="card friends-intro">
+          <button class="tip-x friends-how-x" aria-label={t('閉じる')} onClick={closeHow}><X size={16} strokeWidth={2.8} /></button>
           <p class="head friends-how-h">{t('ともだちとできること')}</p>
           <ul class="friends-how">
             <li>
@@ -147,6 +152,9 @@ export function FriendsScreen() {
           </ul>
           <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
         </div>
+        ) : (
+          <p class="small muted friends-name-line">{t('名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
+        )}
 
         {news.length > 0 && (
           <>

@@ -993,3 +993,6 @@
 .ask-jar-actions { display: flex; gap: 10px; margin-top: 4px; }
 .ask-jar-actions .btn { flex: 1; justify-content: center; }
 .friend-empty-note { margin: 0 16px; }
+.friends-intro { position: relative; }
+.friends-how-x { position: absolute; top: 8px; right: 8px; }
+.friends-name-line { margin: 0 2px; }
