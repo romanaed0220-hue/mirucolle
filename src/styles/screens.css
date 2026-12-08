@@ -24,7 +24,7 @@
 .empty-title { font-size: 18px; }
 .empty-text { margin-top: 8px; }
 .empty-text a { color: var(--ink); font-weight: 800; }
-.shelf { position: relative; z-index: 1; padding: 0 20px 16px; }
+.shelf { position: relative; z-index: 4; padding: 0 20px 16px; }
 .shelf-cap { display: inline-block; margin-bottom: 10px; background: var(--c-yellow); border-radius: 6px; }
 .shelf-row { display: flex; gap: 14px; align-items: flex-end; }
 .bottle { height: 50px; width: auto; overflow: visible; } /* 縦横比は瓶の絵から（BottleIcon）。形によって幅がちがうので高さでそろえる */
@@ -727,6 +727,12 @@
 .tip-swipe { display: inline-grid; place-items: center; margin-right: 6px; vertical-align: -4px; animation: tip-swipe 1.2s ease-in-out infinite; }
 @keyframes tip-swipe { 0%, 100% { transform: translateX(-6px) rotate(-8deg); } 50% { transform: translateX(6px) rotate(8deg); } }
 .tip-collect { position: absolute; top: 4px; left: 16px; right: 16px; }
+/* 瓶づくりの案内：棚の上に出して、三角は「つくる」（瓶がないときは左はし）を指す */
+.tip-jar { position: absolute; left: 16px; right: 16px; bottom: calc(100% + 4px); }
+.tip-jar::after { left: 32px; }
+.shelf-bottle.nudge .shelf-plus { animation: jar-nudge 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes jar-nudge { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-6px) rotate(-4deg); } 80% { transform: translateY(0) rotate(3deg); } 90% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .shelf-bottle.nudge .shelf-plus { animation: none; } }
 .trace-tip { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: grid; place-items: center; align-content: center; gap: 10px; }
 .trace-tip-stage { position: relative; width: 150px; height: 150px; }
 .trace-tip-ring { width: 150px; height: 150px; overflow: visible; }

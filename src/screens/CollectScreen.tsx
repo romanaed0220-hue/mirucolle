@@ -26,10 +26,16 @@ function place(shape: Shape, i: number) {
   return { left, top, size, r0, r1: r0 + (((h >> 16) % 2) ? 4 : -4), delay: ((h >> 20) % 10) / 10 };
 }
 
+/** 瓶づくりの案内を出す形の数（暫定） */
+const JAR_HINT_AT = 3;
+
 export function CollectScreen() {
   const { shapes, collections, myCandies } = useAppState();
   // 1 回だけの説明：はじめて形ができたとき
   const [colTip, doneCol] = useTip('collect', shapes.length > 0);
+  // 瓶をつくれることに気づかない人が多い：形が JAR_HINT_AT 個たまって、まだ瓶がないとき（仕様 7.3 ⑤）
+  const wantJar = shapes.length >= JAR_HINT_AT && collections.length === 0;
+  const [jarTip, doneJar] = useTip('collect-jar', wantJar && !colTip);
   const [creating, setCreating] = useState(false);
   const [bottleOpenId, setBottleOpenId] = useState<string | null>(null);
   const bottleOpen = collections.find((c) => c.id === bottleOpenId) ?? null;
@@ -92,6 +98,14 @@ export function CollectScreen() {
       )}
 
       <div class="shelf">
+        {jarTip && (
+          <Tip class="tip-jar" onClose={doneJar}>
+            {L({
+              ja: <>形がたまってきました。下の<b>「つくる」</b>で、好きな形を選んでテーマをつけ、<b>瓶</b>にまとめられます。瓶はともだちにも見えて、みがいてもらったり、あめを入れてもらえます。</>,
+              zh: <>形状攒起来了。点下面的<b>「制作」</b>，挑几个喜欢的形状、起个主题，装进<b>瓶子</b>里。瓶子朋友也看得到，会来帮你擦、往里放糖果。</>,
+            })}
+          </Tip>
+        )}
         <span class="chip shelf-cap">{t('コレクション')}</span>
         <div class="shelf-row">
           {collections.map((c) => (
@@ -100,7 +114,7 @@ export function CollectScreen() {
               <span class="shelf-label">{c.theme}</span>
             </button>
           ))}
-          <button class="shelf-bottle make" onClick={() => setCreating(true)} disabled={shapes.length === 0}
+          <button class={`shelf-bottle make${wantJar ? ' nudge' : ''}`} onClick={() => { if (jarTip) doneJar(); setCreating(true); }} disabled={shapes.length === 0}
             aria-label={t('コレクションをつくる')}>
             <span class="shelf-plus"><BottleIcon empty /><Plus size={18} strokeWidth={3} /></span>
             <span class="shelf-label">{t('つくる')}</span>
