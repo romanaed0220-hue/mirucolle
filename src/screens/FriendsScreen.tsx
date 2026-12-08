@@ -57,7 +57,7 @@ function NewsItem({ e }: { e: News }) {
       <span class="small">
         {e.kind === 'candy'
           ? pending
-            ? <>{t('{name}さんが、あめを持ってきてくれました', { name: f.name })}<b>　{t('瓶をつくると受け取れます')}</b></>
+            ? <>{t('{name}さんがあめを持ってきてくれました', { name: f.name })}<b>　{t('瓶をつくると受け取れます')}</b></>
             : <>{t('{name}さんが、あなたの瓶にあめを入れてくれました', { name: f.name })}{waiting ? <b>　{t('瓶をふって受け取る')}</b> : <> <b>+{CANDY_POINTS}pt</b></>}</>
           : <>{t('{name}さんが、あなたの瓶をみがいてくれました', { name: f.name })}</>}
       </span>
@@ -66,8 +66,8 @@ function NewsItem({ e }: { e: News }) {
         <Portal>
         <div class="overlay" role="dialog" aria-modal="true" onClick={(ev) => { ev.stopPropagation(); setAsk(false); }}>
           <div class="card ask-jar" onClick={(ev) => ev.stopPropagation()}>
-            <p class="head">{t('まだ瓶がないので、あめを受け取れません。瓶をつくりますか？')}</p>
-            {!shapes.length && <p class="small muted">{t('瓶には形を入れます。まず「記録」で、形をひとつ描いてみましょう。')}</p>}
+            <p class="head">{t('あめを入れる瓶がまだありません。つくってみますか？')}</p>
+            {!shapes.length && <p class="small muted">{t('まずは「記録」で、瓶に入れる形をひとつ描いてみましょう。')}</p>}
             <div class="ask-jar-actions">
               <button class="btn" onClick={() => setAsk(false)}>{t('あとで')}</button>
               {shapes.length
@@ -147,7 +147,7 @@ export function FriendsScreen() {
             </li>
             <li>
               <span class="friends-how-ic" style={{ background: 'var(--c-yellow)' }}><Bell size={18} strokeWidth={2.4} /></span>
-              <span class="small"><b>{t('とどく')}</b>　{t('あなたの瓶にも、ともだちからみがき・あめが届きます。届くと、つながりのボタンと「おとどけ」に赤い点がつきます。')}{!collections.length && <><br /><b>{t('まだ瓶がなくても、お知らせは届きます。あめは、瓶（コレクション）をつくると受け取れます。')}</b></>}</span>
+              <span class="small"><b>{t('とどく')}</b>　{t('あなたの瓶にも、ともだちからみがき・あめが届きます。届くと、つながりのボタンと「おとどけ」に赤い点がつきます。')}{!collections.length && <><br /><b>{t('瓶がなくてもお知らせは届きます。あめは瓶（コレクション）をつくると受け取れます。')}</b></>}</span>
             </li>
           </ul>
           <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
@@ -232,7 +232,7 @@ function FriendDetail({ friend, onClose }: { friend: Friend; onClose: () => void
           );
         })}
       </ul>
-      {friend.jars[0]?.empty && <p class="small muted friend-empty-note">{t('{name}さんは、まだ瓶をつくっていません。あめを入れておくと、瓶ができたときに届きます。', { name: friend.name })}</p>}
+      {friend.jars[0]?.empty && <p class="small muted friend-empty-note">{t('{name}さんはまだ瓶をつくっていません。先にあめを入れておくと、瓶ができたときに届きます。', { name: friend.name })}</p>}
       {jarIdx !== null && <FriendJarView friend={friend} index={jarIdx} onClose={() => setJarIdx(null)} />}
     </div>
   );
@@ -261,7 +261,7 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
         label={t('{name}さんの瓶', { name: friend.name })}
         onClose={onClose}
         blingKey={blingKey}
-        hint={note ?? (friend.jars[index].empty && !dusty && !candyDone ? t('{name}さんは、まだ瓶をつくっていません。あめを入れておくと、瓶ができたときに届きます。', { name: friend.name })
+        hint={note ?? (friend.jars[index].empty && !dusty && !candyDone ? t('{name}さんはまだ瓶をつくっていません。先にあめを入れておくと、瓶ができたときに届きます。', { name: friend.name })
           : dusty ? t('くもっています。指でこすって、みがいてあげましょう。')
           : candyDone ? t('きょうは{name}さんにあめをあげました。瓶をタップすると、ゆれます。', { name: friend.name }) : t('瓶をタップすると、ゆれます。'))}
         overlay={(w, h) => dusty && (
