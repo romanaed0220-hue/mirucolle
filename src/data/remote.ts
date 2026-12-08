@@ -67,7 +67,7 @@ function installManifest(key: string) {
     name: 'ミルコレ', short_name: 'ミルコレ',
     description: '先に描く、それから見る。日常の「見立て」をあつめるアプリ。',
     start_url: start.href, scope: base.href, display: 'standalone',
-    background_color: '#FFFDF6', theme_color: '#FFFDF6', lang: 'ja',
+    background_color: '#FFD23F', theme_color: '#FFFDF6', lang: 'ja',
     icons: [
       { src: abs('icons/icon.svg'), sizes: 'any', type: 'image/svg+xml' },
       { src: abs('icons/icon-192.png'), sizes: '192x192', type: 'image/png' },

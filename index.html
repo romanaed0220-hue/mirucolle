@@ -14,8 +14,64 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* 開屏アニメ（仕様 7：図標・开屏动画）。JS を待たずに出す。消すのは下の script */
+    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #FFD23F; color: #1A1A1A; transition: opacity .35s ease, transform .35s ease; }
+    #splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    #splash svg { width: 200px; height: 200px; overflow: visible; }
+    #splash .sp-body { transform-origin: 50% 80%; animation: sp-hop .4s cubic-bezier(.3,1.6,.5,1) 1.3s both; }
+    #splash .sp-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sp-draw .9s cubic-bezier(.6,0,.3,1) .15s forwards; }
+    #splash .sp-eye { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: sp-pop .25s cubic-bezier(.3,1.8,.5,1) 1.05s forwards, sp-blink .16s ease-in-out 1.55s; }
+    #splash .sp-tag { margin: 0; font: 400 18px/1 "Dela Gothic One", "Hiragino Maru Gothic ProN", "PingFang SC", sans-serif; letter-spacing: .08em; opacity: 0; animation: sp-in .4s ease 1.25s forwards; }
+    @keyframes sp-draw { to { stroke-dashoffset: 0; } }
+    @keyframes sp-pop { to { transform: scale(1); } }
+    @keyframes sp-blink { 50% { transform: scale(1, .1); } }
+    @keyframes sp-hop { 0% { transform: none; } 35% { transform: translateY(-16px) scale(.97, 1.03); } 70% { transform: translateY(0) scale(1.04, .96); } 100% { transform: none; } }
+    @keyframes sp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .sp-line { animation: none; stroke-dashoffset: 0; }
+      #splash .sp-eye { animation: none; transform: none; }
+      #splash .sp-body { animation: none; }
+      #splash .sp-tag { animation: none; opacity: 1; }
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" aria-hidden="true">
+    <svg viewBox="70 120 380 300">
+      <g class="sp-body">
+        <g transform="translate(256 262) scale(1.18) translate(-262 -268)">
+          <path class="sp-line" pathLength="1" d="M146 250C138 196 198 164 244 192C266 146 344 146 362 196C414 190 438 252 404 282C432 322 394 368 350 350C324 386 252 388 230 354C204 372 150 362 140 330C104 318 108 258 146 250Z" fill="none" stroke="#1A1A1A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="sp-eye" cx="322" cy="246" r="15" fill="#1A1A1A"/>
+        </g>
+      </g>
+    </svg>
+    <p class="sp-tag">先に描く、それから見る。</p>
+  </div>
+  <script>
+    // 開屏アニメ：中国語なら一言を中国語に。約 2 秒たって、アプリが出ていたら消す（まだなら出るまで待つ）
+    (function () {
+      var sp = document.getElementById('splash');
+      var prefix = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'mirucolle-local' : location.pathname.indexOf('/dev/') >= 0 ? 'mirucolle-dev' : 'mirucolle';
+      var pref = null;
+      try { pref = localStorage.getItem(prefix + ':lang'); } catch (e) {}
+      var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      var zh = pref ? pref === 'zh' : (function () { for (var i = 0; i < langs.length; i++) { var l = (langs[i] || '').toLowerCase(); if (l.indexOf('zh') === 0) return true; if (l.indexOf('ja') === 0) return false; } return false; })();
+      if (zh) sp.querySelector('.sp-tag').textContent = '先画，再看。';
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var start = Date.now();
+      (function check() {
+        var root = document.getElementById('root');
+        var ready = root && root.childElementCount;
+        if (ready && Date.now() - start >= (reduce ? 500 : 2000) || Date.now() - start > 8000) {
+          sp.classList.add('out');
+          setTimeout(function () { sp.remove(); }, 400);
+          return;
+        }
+        setTimeout(check, 100);
+      })();
+    })();
+  </script>
   <div id="root"></div>
   <script>
     // 公開しなおした直後は、古い index.html（Pages は 10 分キャッシュ）が消えた JS を読みにいって白い画面になる。
