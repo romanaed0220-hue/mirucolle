@@ -8,7 +8,7 @@ import { JarFog } from '../components/JarFog';
 import { Portal } from '../components/Portal';
 import { bottleById } from '../config/bottles';
 import { CANDY_POINTS, POLISH_POINTS, dustyJarIndex, friendJar, jarKey, remoteToFriend, type Friend } from '../config/friends';
-import { getState, giveCandy, polishFriendJar, receiveFriendEvents, requestOpenJar, useAppState } from '../data/store';
+import { getState, giveCandy, polishFriendJar, receiveFriendEvents, requestCreateJar, requestOpenJar, useAppState } from '../data/store';
 import type { Shape } from '../data/storage';
 import { ShapeSticker } from '../components/ShapeSticker';
 import { friendNews, markNewsSeen, unseenNewsIds, type RemoteAvatar, isConnected, takeEditProfile, queueFriendEvent, refreshFriends, saveProfile, scheduleJarSync, useRemoteFriends } from '../data/remote';
@@ -36,26 +36,47 @@ type News = { key: string; name: string; color: string; avatar?: RemoteAvatar; k
 
 function NewsItem({ e }: { e: News }) {
   const f = e;
-  const { friends, myCandies } = useAppState();
+  const { friends, myCandies, collections, shapes } = useAppState();
   const jarId = friends.eventJar[e.key];
   const waiting = e.kind === 'candy' && !!jarId && (myCandies[jarId] ?? []).length > 0;
-  // タップで、届いた瓶を開く（ふって、あめを受け取る）
+  // まだ瓶がなくて受け取れていないあめ（瓶をつくると届く：仕様 5.4）
+  const pending = e.kind === 'candy' && !jarId && !friends.seen.includes(e.key);
+  const [ask, setAsk] = useState(false);
+  // タップで、届いた瓶を開く（ふって、あめを受け取る）。瓶がまだなければ「瓶をつくりますか？」
   const open = () => {
-    if (!jarId) return;
+    if (!jarId) { if (!collections.length) setAsk(true); return; }
     requestOrientationPermission();
     requestOpenJar(jarId);
     location.hash = href('collect');
   };
   return (
-    <li class={`card news-item${waiting ? ' waiting' : ''}`} onClick={open} role="button" tabIndex={0}>
+    <li class={`card news-item${waiting || pending ? ' waiting' : ''}`} onClick={open} role="button" tabIndex={0}>
       {e.fresh && <i class="red-dot news-dot" aria-label={t('新しい')} />}
       <Avatar f={f} size="s" />
       <span class="small">
         {e.kind === 'candy'
-          ? <>{t('{name}さんが、あなたの瓶にあめを入れてくれました', { name: f.name })}{waiting ? <b>　{t('瓶をふって受け取る')}</b> : <> <b>+{CANDY_POINTS}pt</b></>}</>
+          ? pending
+            ? <>{t('{name}さんが、あめを持ってきてくれました', { name: f.name })}<b>　{t('瓶をつくると受け取れます')}</b></>
+            : <>{t('{name}さんが、あなたの瓶にあめを入れてくれました', { name: f.name })}{waiting ? <b>　{t('瓶をふって受け取る')}</b> : <> <b>+{CANDY_POINTS}pt</b></>}</>
           : <>{t('{name}さんが、あなたの瓶をみがいてくれました', { name: f.name })}</>}
       </span>
       {e.kind === 'candy' ? <span class="news-candy"><CandyArt type={e.candy ?? 'pink'} /></span> : <Sparkles size={18} />}
+      {ask && (
+        <Portal>
+        <div class="overlay" role="dialog" aria-modal="true" onClick={(ev) => { ev.stopPropagation(); setAsk(false); }}>
+          <div class="card ask-jar" onClick={(ev) => ev.stopPropagation()}>
+            <p class="head">{t('まだ瓶がないので、あめを受け取れません。瓶をつくりますか？')}</p>
+            {!shapes.length && <p class="small muted">{t('瓶には形を入れます。まず「記録」で、形をひとつ描いてみましょう。')}</p>}
+            <div class="ask-jar-actions">
+              <button class="btn" onClick={() => setAsk(false)}>{t('あとで')}</button>
+              {shapes.length
+                ? <button class="btn primary" onClick={() => { requestCreateJar(); location.hash = href('collect'); }}>{t('つくる')}</button>
+                : <button class="btn primary" onClick={() => { location.hash = href('record'); }}>{t('記録へ')}</button>}
+            </div>
+          </div>
+        </div>
+        </Portal>
+      )}
     </li>
   );
 }
@@ -121,7 +142,7 @@ export function FriendsScreen() {
             </li>
             <li>
               <span class="friends-how-ic" style={{ background: 'var(--c-yellow)' }}><Bell size={18} strokeWidth={2.4} /></span>
-              <span class="small"><b>{t('とどく')}</b>　{t('あなたの瓶にも、ともだちからみがき・あめが届きます。届くと、つながりのボタンと「おとどけ」に赤い点がつきます。')}{!collections.length && <><br /><b>{t('瓶（コレクション）をつくると、ともだちから届くようになります。')}</b></>}</span>
+              <span class="small"><b>{t('とどく')}</b>　{t('あなたの瓶にも、ともだちからみがき・あめが届きます。届くと、つながりのボタンと「おとどけ」に赤い点がつきます。')}{!collections.length && <><br /><b>{t('まだ瓶がなくても、お知らせは届きます。あめは、瓶（コレクション）をつくると受け取れます。')}</b></>}</span>
             </li>
           </ul>
           <p class="small muted">{t('テストの仲間は、みんな自動でともだちになります。名前は、このともだちの画面にだけ出ます。')} <button class="btn-text small" onClick={() => setEditing(true)}>{t('{name}（名前を変える）', { name: remote.me!.name })}</button></p>
@@ -141,7 +162,7 @@ export function FriendsScreen() {
         <ul class="friend-list">
           {!list.length && <li class="small muted friend-empty">{t('まだだれもいません。ほかのテスターが名前を決めると、ここに出てきます。')}</li>}
           {list.map((f) => {
-            const dusty = f.jars.length > 0 && friends.polished[jarKey(f, dustyJarIndex(f))] !== today; // 瓶がまだない人は、くもらない
+            const dusty = f.jars.length > 0 && friends.polished[jarKey(f, dustyJarIndex(f))] !== today; // 瓶がまだない人も「からっぽの瓶」がくもる
             return (
               <li>
                 <button class="card friend-card" onClick={() => setOpenId(f.id)}>
@@ -203,6 +224,7 @@ function FriendDetail({ friend, onClose }: { friend: Friend; onClose: () => void
           );
         })}
       </ul>
+      {friend.jars[0]?.empty && <p class="small muted friend-empty-note">{t('{name}さんは、まだ瓶をつくっていません。あめを入れておくと、瓶ができたときに届きます。', { name: friend.name })}</p>}
       {jarIdx !== null && <FriendJarView friend={friend} index={jarIdx} onClose={() => setJarIdx(null)} />}
     </div>
   );
@@ -231,7 +253,8 @@ function FriendJarView({ friend, index, onClose }: { friend: Friend; index: numb
         label={t('{name}さんの瓶', { name: friend.name })}
         onClose={onClose}
         blingKey={blingKey}
-        hint={note ?? (dusty ? t('くもっています。指でこすって、みがいてあげましょう。')
+        hint={note ?? (friend.jars[index].empty && !dusty && !candyDone ? t('{name}さんは、まだ瓶をつくっていません。あめを入れておくと、瓶ができたときに届きます。', { name: friend.name })
+          : dusty ? t('くもっています。指でこすって、みがいてあげましょう。')
           : candyDone ? t('きょうは{name}さんにあめをあげました。瓶をタップすると、ゆれます。', { name: friend.name }) : t('瓶をタップすると、ゆれます。'))}
         overlay={(w, h) => dusty && (
           <JarFog w={w} h={h} shape={jar.collection.jarShape} onClean={() => {

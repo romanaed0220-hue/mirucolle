@@ -985,3 +985,11 @@
 .pv-jars .bottle:nth-child(even) { height: 80px; }
 .pv-card.cs-tape { --tu: 72px; padding: 16px; }
 .pv-card.cs-tape > .feed-body { padding: 10px 20px 26px; }
+
+/* おとどけ：まだ瓶がないときの「瓶をつくりますか？」 */
+.ask-jar { width: 100%; max-width: 340px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask-jar p { margin: 0; }
+.ask-jar .head { font-size: 17px; line-height: 1.5; }
+.ask-jar-actions { display: flex; gap: 10px; margin-top: 4px; }
+.ask-jar-actions .btn { flex: 1; justify-content: center; }
+.friend-empty-note { margin: 0 16px; }

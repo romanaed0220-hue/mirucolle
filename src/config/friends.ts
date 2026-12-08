@@ -12,7 +12,8 @@ import type { RemoteAvatar, RemoteFriend } from '../data/remote';
 export function remoteToFriend(rf: RemoteFriend): Friend {
   return {
     id: rf.friendId, name: rf.name, color: rf.color, real: true, avatar: rf.avatar ?? null,
-    jars: rf.jars.map((j) => {
+    // まだ瓶がない人にも、みがいたり あめを入れたりできるように「からっぽの瓶」を 1 つ（仕様 5.4・2026-12-08）
+    jars: !rf.jars.length ? [{ theme: t('からっぽの瓶'), bottleId: 'soda', jarShape: 'pot', shapes: [], empty: true, real: { clientId: 'default', shapes: [], src: {} } }] : rf.jars.map((j) => {
       const src: Record<string, string> = {};
       const shapes: Shape[] = j.shapes.map((sh) => {
         const id = `${rf.friendId}-${sh.clientId}`;
@@ -29,6 +30,8 @@ export { POLISH_POINTS, CANDY_POINTS } from './points';
 export type FriendJar = {
   theme: string; bottleId: string; jarShape: string;
   shapes: string[] /* 見本：slug（その写真の 1 つめの見え方） */;
+  /** まだ瓶をつくっていない人の「からっぽの瓶」（サーバーには jarClientId: 'default' で送る） */
+  empty?: boolean;
   /** 本物のともだち（テスト用サーバー）の瓶：瓶の id と、中の形・写真 */
   real?: { clientId: string; shapes: Shape[]; src: Record<string, string> };
 };

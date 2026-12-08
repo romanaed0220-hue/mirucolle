@@ -411,15 +411,15 @@ export async function receiveRemoteEvents(deliver: (e: { id: string; kind: 'poli
     const { events } = await api<{ events: { id: string; from: string; fromName: string; fromColor: string; fromAvatar?: RemoteAvatar; kind: 'polish' | 'candy'; candy?: string; createdAt: string }[] }>('/friend-events');
     const done: string[] = [];
     const news = friendNews();
+    let added = false;
     for (const e of events) {
-      if (!deliver({ id: `r-${e.id}`, kind: e.kind, candy: e.candy, from: e.from })) continue;
-      done.push(e.id);
-      if (!news.some((n) => n.id === e.id)) news.unshift({ id: e.id, name: e.fromName, color: e.fromColor, avatar: e.fromAvatar ?? null, kind: e.kind, candy: e.candy, at: e.createdAt });
+      // 瓶がまだなくて受け取れないあめも、おとどけには出す（赤い点。押すと「瓶をつくりますか？」）。ack はしない＝瓶ができたら届く
+      if (!news.some((n) => n.id === e.id)) { news.unshift({ id: e.id, name: e.fromName, color: e.fromColor, avatar: e.fromAvatar ?? null, kind: e.kind, candy: e.candy, at: e.createdAt }); added = true; }
+      if (deliver({ id: `r-${e.id}`, kind: e.kind, candy: e.candy, from: e.from })) done.push(e.id);
     }
-    if (!done.length) return;
-    write(K_NEWS, news.slice(0, 200));
-    await api('/friend-events/ack', { method: 'POST', body: JSON.stringify({ ids: done }) });
-    friendNotify();
+    if (added) write(K_NEWS, news.slice(0, 200));
+    if (done.length) await api('/friend-events/ack', { method: 'POST', body: JSON.stringify({ ids: done }) });
+    if (added || done.length) friendNotify();
   } catch { /* 次に開いたとき */ }
 }
 

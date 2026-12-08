@@ -110,6 +110,8 @@ export function addCollection(c: Collection) {
   logEvent('collection_create', String(c.shapeIds.length));
   update({ ...state, collections: [...state.collections, c], publishCount: state.publishCount + 1 });
   scheduleJarSync(getState);
+  // はじめての瓶：待っていたあめを、すぐこの瓶に受け取る
+  if (state.collections.length === 1) receiveFriendEvents();
 }
 
 /** コレクション（瓶）を消す。中の形そのものは収集に残る */
@@ -282,7 +284,12 @@ export function receiveFriendEvents() {
 function deliverRemoteEvent(e: { id: string; kind: 'polish' | 'candy'; candy?: string; from: string }): boolean {
   if (state.friends.seen.includes(e.id)) return true;
   const jar = myTodayJar();
-  if (!jar) return false;
+  // 瓶がまだない：みがきは知らせだけ受け取る。あめは瓶ができるまでサーバーで待つ（おとどけには出る）
+  if (!jar) {
+    if (e.kind !== 'polish') return false;
+    update({ ...state, friends: { ...state.friends, seen: [...state.friends.seen, e.id] } });
+    return true;
+  }
   const myCandies = e.kind === 'candy'
     ? { ...state.myCandies, [jar.id]: [...(state.myCandies[jar.id] ?? []), { id: newId(), type: e.candy ?? 'pink', from: e.from } as CandyPiece] }
     : state.myCandies;
@@ -301,6 +308,13 @@ export function collectCandies(collectionId: string): number {
 
 /** 別の画面から「この瓶を開いて」と頼む（おとどけ → 収集） */
 const OPEN_JAR_KEY = 'open-jar';
+const CREATE_JAR_KEY = 'mirucolle:create-jar';
+/** おとどけの「瓶をつくる」から：収集を開いたら、すぐ瓶をつくる画面に */
+export function requestCreateJar() { try { sessionStorage.setItem(CREATE_JAR_KEY, '1'); } catch { /* noop */ } }
+export function takeCreateJar(): boolean {
+  try { const v = sessionStorage.getItem(CREATE_JAR_KEY); sessionStorage.removeItem(CREATE_JAR_KEY); return !!v; } catch { return false; }
+}
+
 export function requestOpenJar(id: string) {
   try { sessionStorage.setItem(OPEN_JAR_KEY, id); } catch { /* noop */ }
 }

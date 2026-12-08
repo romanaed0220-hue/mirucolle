@@ -8,7 +8,7 @@ import { Dots, HalfCircle, Ring, Squiggle } from '../components/Deco';
 import { Portal } from '../components/Portal';
 import { ShapeDetail } from '../components/ShapeDetail';
 import { hashOf, ShapeSticker } from '../components/ShapeSticker';
-import { addCollection, collectCandies, deleteCollection, deleteShape, takeLastAddedId, takeOpenJar, updateCollection, useAppState } from '../data/store';
+import { addCollection, collectCandies, deleteCollection, deleteShape, takeCreateJar, takeLastAddedId, takeOpenJar, updateCollection, useAppState } from '../data/store';
 import type { Shape } from '../data/storage';
 import { requestOrientationPermission } from '../lib/orientation';
 import { href } from '../router';
@@ -53,6 +53,8 @@ export function CollectScreen() {
   useEffect(() => {
     const id = takeOpenJar();
     if (id && collections.some((c) => c.id === id)) setBottleOpenId(id);
+    // おとどけの「瓶をつくる」から来たら、すぐ瓶づくりへ
+    if (takeCreateJar() && shapes.length) setCreating(true);
   }, []);
 
   return (
