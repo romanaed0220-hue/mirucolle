@@ -996,3 +996,17 @@
 .friends-intro { position: relative; }
 .friends-how-x { position: absolute; top: 8px; right: 8px; }
 .friends-name-line { margin: 0 2px; }
+
+/* はじめて：つながりのともだちボタンに虹の輪（月間ピックアップと同じ虹） */
+.friends-btn.ring::before {
+  content: ''; position: absolute; inset: -7px; z-index: -1; border-radius: 50%;
+  background: conic-gradient(from var(--pick-turn),
+    var(--rainbow-1) 0 60deg, var(--rainbow-2) 60deg 120deg, var(--rainbow-3) 120deg 180deg,
+    var(--rainbow-4) 180deg 240deg, var(--rainbow-5) 240deg 300deg, var(--rainbow-6) 300deg 360deg);
+  border: 2px solid var(--c-ink);
+  animation: pick-spin 2.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .friends-btn.ring::before { animation: none; } }
+.friends-welcome { align-items: center; text-align: center; }
+.friends-welcome-ic { width: 52px; height: 52px; display: grid; place-items: center; border: var(--border); border-radius: 50%; background: var(--c-teal); box-shadow: var(--hard-sm); }
+.friends-welcome .btn { align-self: stretch; justify-content: center; }
