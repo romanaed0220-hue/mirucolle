@@ -13,9 +13,10 @@ export function trackViewportHeight() {
   const write = () => {
     raf = 0;
     const h = Math.round(vv ? vv.height : window.innerHeight);
-    // ずらすのはキーボードが出ているとき（見えている高さが大きく縮んだとき）だけ。
-    // 端まで行ってさらに引っぱったときの弾み（offsetTop が一瞬動く）にまで付いていくと、UI ごと反対へ引きずられて見える
-    const keyboard = vv ? window.innerHeight - vv.height > 120 : false;
+    // ずらすのは文字を入力しているとき（キーボードが出ているとき）だけ。
+    // 端まで行ってさらに引っぱったときの弾み（offsetTop が一瞬動く）にまで付いていくと、UI ごと反対へ引きずられて見える。
+    // 高さの差でキーボードを見分けるのは NG：iPhone はキーボードが出ると innerHeight も縮むので、見分けられずに画面が上へ押し出された
+    const keyboard = !!(document.activeElement as HTMLElement | null)?.matches?.('input, textarea, [contenteditable="true"]');
     const top = keyboard && vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
     if (h !== last.h) document.documentElement.style.setProperty('--vh', `${h}px`);
     if (top !== last.top) document.documentElement.style.setProperty('--vv-top', `${top}px`);
@@ -27,6 +28,9 @@ export function trackViewportHeight() {
   vv?.addEventListener('scroll', apply);
   window.addEventListener('resize', apply);
   window.addEventListener('orientationchange', apply);
+  // 入力が終わったら（キーボードが閉じたら）ずらしを戻す
+  document.addEventListener('focusout', () => setTimeout(apply, 50));
+  document.addEventListener('focusin', apply);
   // キーボードが出て画面が縮んだあと、入力欄が見えるところまでスクロールする
   document.addEventListener('focusin', (e) => {
     const el = e.target as HTMLElement;
