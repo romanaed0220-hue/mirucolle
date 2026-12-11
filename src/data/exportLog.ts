@@ -6,6 +6,7 @@ import { APP_ENV, APP_VERSION, STORAGE_PREFIX } from '../config/env';
 import { loadPref } from '../lib/weather';
 import type { AppState } from './storage';
 import { loadEvents, summarize } from './events';
+import { deviceInfo } from './capture';
 import { persistState } from './persist';
 import { LANG, loadLangPref } from '../i18n';
 
@@ -19,6 +20,8 @@ export function buildUsageLog(s: AppState) {
     lang: LANG,
     langPref: loadLangPref(),
     schema: s.version,
+    // 端末（写真の読み込みの不具合を調べるため）
+    device: deviceInfo(),
     exportedAt: new Date().toISOString(),
     firstOpenedAt: s.firstOpenedAt,
     openedDays: s.openedDays,

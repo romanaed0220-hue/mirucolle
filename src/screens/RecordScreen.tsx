@@ -17,6 +17,8 @@ import { resetConnectToTop } from './ConnectScreen';
 import { compressPhoto, savePhoto } from '../data/photos';
 import { addShape, joinChallenge, pendingEntries, useAppState } from '../data/store';
 import { logEvent } from '../data/events';
+import { clearCapture, inAppBrowser, markCapture, readImageSize } from '../data/capture';
+import { Tip, useTip } from '../components/Tip';
 import { newId } from '../lib/path';
 import { href } from '../router';
 import { t } from '../i18n';
@@ -58,6 +60,9 @@ export function RecordScreen() {
   // 開催中でまだ参加していない B お題があるときは、ヒントはお題の下に下げる
   const hintBelow = !!challenge && !joined;
 
+  // WeChat・QQ の中で開いた人へ。データはブラウザごとに別なので、まだ何も描いていない人にだけ出す
+  const [inAppTip, doneInApp] = useTip('in-app', !!inAppBrowser() && !app.shapes.length && !challengeEntries.length);
+
   const challengeRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!takeChallengeFocus()) return;
@@ -71,6 +76,7 @@ export function RecordScreen() {
 
   const pick = (ref: typeof cameraRef, challengeMode: boolean) => {
     setForChallenge(challengeMode);
+    markCapture(ref === cameraRef ? 'camera' : 'album');
     ref.current?.click();
   };
   // はじめての説明の「さっそく1枚撮ってみる」
@@ -84,16 +90,24 @@ export function RecordScreen() {
     const input = e.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     input.value = ''; // 同じ写真をもう一度選べるように
-    if (!file) return;
+    if (!file) { clearCapture(); return; }
     setLoading(true);
+    markCapture('load');
+    const mode = forChallenge ? 'challenge' : 'normal';
     try {
+      // 読み込む前に残す（読み込みで落ちても、どんな写真だったかわかるように）
+      const px = await readImageSize(file);
+      logEvent('record_pick', `${mode}:size=${file.size}:type=${file.type || '?'}${px ? `:px=${px.width}x${px.height}` : ''}`);
       const { blob, width, height } = await compressPhoto(file);
       setPhoto({ blob, width, height, url: URL.createObjectURL(blob) });
-      logEvent('record_photo', forChallenge ? 'challenge' : 'normal');
+      logEvent('record_photo', mode);
     } catch (err) {
       console.error(err);
+      const { name, message } = err as Error;
+      logEvent('record_photo_error', `${mode}:${name}: ${message}`.slice(0, 80));
       alert(t('写真を読み込めませんでした。別の写真でお試しください。'));
     } finally {
+      clearCapture();
       setLoading(false);
     }
   };
@@ -110,6 +124,7 @@ export function RecordScreen() {
       <Ring x="84%" y="540px" s={36} color={2} />
 
       <div class="screen-inner record">
+        {inAppTip && <Tip arrow="none" onClose={doneInApp}>{t('Safari や Chrome で開くと、写真の読み込みがより安定します。右上のメニューから「ブラウザで開く」を選んでください。')}</Tip>}
         <h2 class="head record-title">{t('今日、何に見えた？')}</h2>
         <p class="small record-steps">
           {STEPS.map((st, i) => <><span class="record-step"><b>{st.n}</b>{st.title}</span>{i < STEPS.length - 1 && <span class="record-arrow">→</span>}</>)}
@@ -180,8 +195,8 @@ export function RecordScreen() {
           </button>
         )}
 
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onPick} />
-        <input ref={albumRef} type="file" accept="image/*" hidden onChange={onPick} />
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onPick} onCancel={clearCapture} />
+        <input ref={albumRef} type="file" accept="image/*" hidden onChange={onPick} onCancel={clearCapture} />
       </div>
 
       {photo && (
@@ -208,7 +223,7 @@ export function RecordScreen() {
                 setDoneId(challenge.id);
                 return;
               }
-              logEvent('record_save', 'normal');
+              logEvent('record_save', `normal:stickers=${stickers?.length ?? 0}`);
               const points = addShape({ id, createdAt: new Date().toISOString(), name, photoId: id, aspect: photo.width / photo.height, outline, details, outlinePen, detailPens, stickers, card });
               closeFlow();
               setSaved({ id, points });

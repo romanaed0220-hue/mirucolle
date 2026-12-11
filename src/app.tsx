@@ -8,6 +8,7 @@ import { receiveFriendEvents, useAppState } from './data/store';
 import { isConnected, startFriendPolling, useHasUnseenNews } from './data/remote';
 import { useTip } from './components/Tip';
 import { logEvent } from './data/events';
+import { reportInterruptedCapture } from './data/capture';
 import { href, useRoute, type Route } from './router';
 import { RecordScreen } from './screens/RecordScreen';
 import { CollectScreen } from './screens/CollectScreen';
@@ -46,6 +47,7 @@ export function App() {
   // 使用ログ：起動・アプリから離れた・戻った（利用時間の目安）
   useEffect(() => {
     logEvent('open', LANG);
+    reportInterruptedCapture(); // 前回、撮影や読み込みの途中でページが落ちていたら記録
     const onVis = () => logEvent(document.visibilityState === 'hidden' ? 'hide' : 'show');
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);

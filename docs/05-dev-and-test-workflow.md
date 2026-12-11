@@ -42,3 +42,20 @@
 - 描完按「書き出す」（iPhone 弹出分享，可以 AirDrop／存到「文件」／发 LINE），或「コピー」后粘贴到消息里。
 - 收到文件后：合并进 `src/config/sampleTraces.json`（形式相同：`{ slug: SampleTrace[] }`，同一 slug 追加），提交后 main／dev 都会显示。
 - 正式版（main）不显示这个入口。
+
+## 使用记录：2026-12-11 新增的事件（分析时用）
+
+每条是 `[时间, 类型, detail]`。完整列表见 `src/data/events.ts` 开头。记录在打开 App 时自动送到服务器（最多每 6 小时一次）。
+
+| 类型 | 什么时候 | detail |
+|---|---|---|
+| `record_pick` | 选了／拍了照片，**读取之前** | `normal:size=字节数:type=image/jpeg:px=宽x高`（参加お題时开头是 `challenge`；`px` 只有 JPEG・PNG 有，是旋转前的宽高） |
+| `record_photo` | 读取成功 | `normal`／`challenge`（不变） |
+| `record_photo_error` | 读取失败 | `normal:错误名: 内容`（最多 80 字） |
+| `record_reloaded` | 上次拍照／选照片／读取途中页面没了，10 分钟内重新打开 | `camera`／`album`／`load` + `:sec=从开始到重新打开的秒数` |
+| `record_save` | 保存 | **格式变了**：`normal:stickers=张数`（以前只有 `normal`）；お題仍是 `challenge` |
+| `sticker_add`／`sticker_remove` | 贴上／撕掉（点「取り消す」也算撕掉） | 贴纸 id |
+| `sticker_move`／`sticker_turn` | 拖动／旋转缩放，手指离开时记 1 次（只碰一下不动不记） | 贴纸 id |
+
+- `record_pick` 之后既没有 `record_photo` 也没有 `record_photo_error`，下次打开有 `record_reloaded`（`load`）→ 很可能是读取时页面被系统杀掉。`camera` → 开着相机时被杀掉。`record_reloaded` 是推测：开着相机时自己关掉 App、10 分钟内再打开也会记。
+- 导出的 JSON 最外层新增 `device`：`ua`（最多 200 字）、`memoryGB`（只有 Chrome 系有，否则 `null`）、`inApp`（`wechat`／`qq`／`null`）。

@@ -5,17 +5,26 @@ import { STORAGE_PREFIX } from '../config/env';
 
 const store = createStore(`${STORAGE_PREFIX}-photos`, 'photos');
 
-/** 長辺 1280px の JPEG に縮小する */
+/**
+ * 長辺 1280px の JPEG に縮小する（写真の向きはブラウザが直す）。
+ * img.decode() は使わない：原寸のまま全部展開してしまう。読み込みだけ待って小さい canvas に描くと、ブラウザが縮めながら展開できる。
+ * 4800 万画素の JPEG で測ると（2026-12-11・Chrome）、増えるメモリの最大は decode() 約 170MB → これ 約 100MB。
+ * createImageBitmap の resize 指定は約 250MB で逆に増えたので使わない。
+ */
 export async function compressPhoto(file: Blob, maxSide = 1280): Promise<{ blob: Blob; width: number; height: number }> {
   const url = URL.createObjectURL(file);
+  const img = new Image();
+  const canvas = document.createElement('canvas');
   try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('image load failed'));
+      img.src = url;
+    });
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error('image has no size');
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const width = Math.round(img.naturalWidth * scale);
     const height = Math.round(img.naturalHeight * scale);
-    const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     canvas.getContext('2d')!.drawImage(img, 0, 0, width, height);
@@ -24,6 +33,10 @@ export async function compressPhoto(file: Blob, maxSide = 1280): Promise<{ blob:
     );
     return { blob, width, height };
   } finally {
+    // 展開した写真と canvas をすぐ手放す
+    img.onload = img.onerror = null;
+    img.removeAttribute('src');
+    canvas.width = canvas.height = 0;
     URL.revokeObjectURL(url);
   }
 }
