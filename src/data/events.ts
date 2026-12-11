@@ -8,7 +8,14 @@
  *  card …… つながりで出てきたカード（detail = 種類:id）
  *  draw_start / draw_save / draw_cancel …… つながりでなぞる（detail = 種類）
  *  pick_open …… ピックアップの「みんなの見え方」
- *  record_photo / record_save / record_cancel …… 記録（detail = normal / challenge）
+ *  record_pick …… 写真を選んだ・撮った。読み込む前（detail = normal:size=バイト数:type=image/jpeg:px=幅x高さ。px は JPEG・PNG だけ、回転前）
+ *  record_photo …… 写真の読み込みに成功（detail = normal / challenge）
+ *  record_photo_error …… 読み込みに失敗（detail = normal:エラー名: 内容。80 字まで）
+ *  record_reloaded …… 前回、途中でページが落ちて開きなおした（detail = camera / album / load:sec=始めてからの秒数）
+ *  record_save …… 保存（detail = normal:stickers=シールの枚数 / challenge。2026-12-11 より前は normal だけ）
+ *  record_cancel …… やめた（detail = normal / challenge）
+ *  sticker_add / sticker_remove …… シールを貼る・はがす（取り消すも。detail = シールの id）
+ *  sticker_move / sticker_turn …… 動かした・回した／大きさを変えた。指を離したときに 1 回（detail = シールの id）
  *  challenge_join …… お題に参加（detail = お題の id）
  *  hint_shuffle / hint_close / hint_weather …… 今日のヒント
  *  post / unpost / share / rename …… 形の操作

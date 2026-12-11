@@ -3,6 +3,7 @@
 import { useRef } from 'preact/hooks';
 import { FlipHorizontal2, FlipVertical2, RotateCw, X } from 'lucide-preact';
 import type { PlacedSticker } from '../data/storage';
+import { logEvent } from '../data/events';
 import { round4 } from '../lib/path';
 import { StickerArt } from './StickerArt';
 import { t } from '../i18n';
@@ -27,6 +28,7 @@ export function StickerLayer({ items, editable, selected, onSelect, onChange, on
     | { kind: 'turn'; i: number; id: number; cx: number; cy: number; a0: number; d0: number; r0: number; s0: number }
     | null
   >(null);
+  const moved = useRef(false); // ふれただけ（動かしていない）なら記録しない
   if (!items?.length && !editable) return null;
 
   const down = (i: number) => (e: PointerEvent) => {
@@ -35,6 +37,7 @@ export function StickerLayer({ items, editable, selected, onSelect, onChange, on
     e.stopPropagation();
     const r = layerRef.current!.getBoundingClientRect();
     const it = items![i];
+    moved.current = false;
     drag.current = { kind: 'move', i, id: e.pointerId, dx: it.x - (e.clientX - r.left) / r.width, dy: it.y - (e.clientY - r.top) / r.height };
     try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* 合成イベント */ }
     onSelect?.(i);
@@ -45,6 +48,7 @@ export function StickerLayer({ items, editable, selected, onSelect, onChange, on
     const r = layerRef.current!.getBoundingClientRect();
     const it = items![i];
     const cx = r.left + it.x * r.width, cy = r.top + it.y * r.height;
+    moved.current = false;
     drag.current = { kind: 'turn', i, id: e.pointerId, cx, cy,
       a0: Math.atan2(e.clientY - cy, e.clientX - cx), d0: Math.max(8, Math.hypot(e.clientX - cx, e.clientY - cy)), r0: it.r, s0: it.s };
     try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* 合成イベント */ }
@@ -53,6 +57,7 @@ export function StickerLayer({ items, editable, selected, onSelect, onChange, on
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     e.preventDefault();
+    moved.current = true;
     const it = items![d.i];
     if (d.kind === 'move') {
       const r = layerRef.current!.getBoundingClientRect();
@@ -66,7 +71,10 @@ export function StickerLayer({ items, editable, selected, onSelect, onChange, on
     }
   };
   const up = (e: PointerEvent) => {
-    if (drag.current?.id === e.pointerId) drag.current = null;
+    const d = drag.current;
+    if (d?.id !== e.pointerId) return;
+    drag.current = null;
+    if (moved.current) logEvent(d.kind === 'move' ? 'sticker_move' : 'sticker_turn', items?.[d.i]?.id);
   };
   // 丸をタップ：押した瞬間に枠の外のタップ（選ぶのをやめる）として扱われないよう止める
   const tap = (fn: () => void) => ({

@@ -1,7 +1,8 @@
 // かざる：写真にシールを貼り、投稿したときのカードの縁どりを選ぶ（どちらもしなくてよい）
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { SHOP_ITEMS, DEFAULT_NAMES } from '../config/shop';
 import { stickerById } from '../config/stickers';
+import { logEvent } from '../data/events';
 import type { PlacedSticker, Point } from '../data/storage';
 import { useAppState } from '../data/store';
 import { toSvgPath } from '../lib/path';
@@ -12,6 +13,9 @@ import { PenPath } from './PenPath';
 import { StickerArt } from './StickerArt';
 import { StickerLayer } from './StickerLayer';
 import { t } from '../i18n';
+
+/** 「シールを貼りました・取り消す」を出しておく時間 */
+const UNDO_MS = 5000;
 
 type Props = {
   photoURL: string;
@@ -30,6 +34,13 @@ export function DecorateStep(p: Props) {
   const { stickers: mine, owned } = useAppState();
   const [ref, size] = useFit<HTMLDivElement>(p.aspect, 8);
   const [sel, setSel] = useState<number | null>(null);
+  // いま貼ったシール（取り消せる）
+  const [added, setAdded] = useState<{ i: number } | null>(null);
+  useEffect(() => {
+    if (!added) return;
+    const id = setTimeout(() => setAdded(null), UNDO_MS);
+    return () => clearTimeout(id);
+  }, [added]);
   const [tab, setTab] = useState<'sticker' | 'card'>('sticker');
   const cards = ['', ...SHOP_ITEMS.filter((i) => i.category === 'card' && owned.includes(i.id)).map((i) => i.id)];
 
@@ -37,7 +48,15 @@ export function DecorateStep(p: Props) {
     const r = Math.round(Math.random() * 24 - 12);
     const off = (p.stickers.length % 4) * 0.06; // 重ならないよう少しずつずらす
     p.onStickers([...p.stickers, { id, x: 0.5 + off, y: 0.5 + off, s: 0.28, r }]);
-    setSel(p.stickers.length);
+    logEvent('sticker_add', id);
+    // 貼っただけでは選ばない：回す・大きさの丸がすぐ出ると、知らないうちに指が当たる（2026-12-11）。シールにふれると選べる
+    setAdded({ i: p.stickers.length });
+  };
+  const remove = (i: number) => {
+    logEvent('sticker_remove', p.stickers[i]?.id);
+    p.onStickers(p.stickers.filter((_, j) => j !== i));
+    setSel(null);
+    setAdded(null);
   };
   const patch = (i: number, next: PlacedSticker) => p.onStickers(p.stickers.map((s, j) => (j === i ? next : s)));
   const cur = sel !== null ? p.stickers[sel] : null;
@@ -52,8 +71,14 @@ export function DecorateStep(p: Props) {
             {p.details.map((d, i) => <PenPath d={toSvgPath(d, p.aspect, 1, false)} pen={p.detailPens?.[i]} base={5} halo={4} />)}
           </svg>
           <StickerLayer items={p.stickers} editable selected={sel} onSelect={setSel} onChange={patch}
-            onRemove={(i) => { p.onStickers(p.stickers.filter((_, j) => j !== i)); setSel(null); }} />
+            onRemove={remove} />
         </div>
+        {added && (
+          <div class="deco-undo small" role="status">
+            <span>{t('シールを貼りました')}</span>
+            <button class="btn-text small" onClick={() => remove(added.i)}>{t('取り消す')}</button>
+          </div>
+        )}
       </div>
 
       {cur && sel !== null ? (

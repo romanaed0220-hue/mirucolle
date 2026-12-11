@@ -529,7 +529,7 @@
 .sticker-layer.editable .placed { cursor: grab; touch-action: none; }
 .placed.sel { outline: 2px dashed var(--c-ink); outline-offset: 4px; border-radius: 6px; }
 
-.decorate-stage { flex: 1; min-height: 0; display: grid; place-items: center; }
+.decorate-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
 .decorate-photo { position: relative; border: var(--border); border-radius: var(--r-md); overflow: hidden; box-shadow: var(--hard); background: var(--page-outside); }
 .decorate-photo > img, .decorate-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .deco-panel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
@@ -1010,3 +1010,9 @@
 .friends-welcome { align-items: center; text-align: center; }
 .friends-welcome-ic { width: 52px; height: 52px; display: grid; place-items: center; border: var(--border); border-radius: 50%; background: var(--c-teal); box-shadow: var(--hard-sm); }
 .friends-welcome .btn { align-self: stretch; justify-content: center; }
+
+/* かざる：貼った直後の「シールを貼りました・取り消す」と、保存ボタンのシールの枚数 */
+.deco-undo { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 12px; white-space: nowrap;
+  padding: 6px 14px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--hard-sm); }
+.deco-undo .btn-text { padding: 6px 2px; font-weight: 800; }
+.save-stickers { margin-left: 6px; white-space: nowrap; }

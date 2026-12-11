@@ -137,7 +137,9 @@ export function TraceFlow({ photoURL, aspect, showTakeStep, outlineOnly, saveLab
       {step === 'decorate' ? (
         <footer class="flow-foot">
           <button class="btn" onClick={() => setStep('detail')}><Undo2 size={18} strokeWidth={2.4} />{t('もどる')}</button>
-          <button class="btn primary" onClick={save} disabled={saving}>{saving ? t('保存中…') : saveLabel}</button>
+          <button class="btn primary" onClick={save} disabled={saving}>
+            {saving ? t('保存中…') : saveLabel}{stickers.length > 0 && <span class="chip save-stickers">{t('シール {n} 枚', { n: stickers.length })}</span>}
+          </button>
         </footer>
       ) : step === 'trace' ? (
         <footer class="flow-foot">
