@@ -13,9 +13,10 @@ export function hashOf(id: string) {
   return Math.abs(h);
 }
 
-/** 形の外接矩形（写真座標：幅 = aspect、高さ = 1）と余白 */
+/** 形の外接矩形（写真座標：幅 = aspect、高さ = 1）と余白。描き足しが輪郭の外に出ても収まるよう含める */
 export function stickerBox(shape: Shape) {
-  const b = bounds(shape.outline);
+  const pts = shape.details.length ? [...shape.outline, ...shape.details.flat()] : shape.outline;
+  const b = bounds(pts);
   const w = b.w * shape.aspect, h = b.h;
   const pad = Math.max(w, h) * 0.08;
   return { x: b.minX * shape.aspect - pad, y: b.minY - pad, w: w + pad * 2, h: h + pad * 2, unit: Math.max(w, h) };
@@ -26,11 +27,14 @@ export function ShapeSticker({ shape, maxSide, uid, src }: { shape: Shape; maxSi
   const saved = usePhotoURL(src ? undefined : shape.photoId);
   const url = src ?? saved;
   const box = stickerBox(shape);
+  const ob = bounds(shape.outline);
+  const outlineUnit = Math.max(ob.w * shape.aspect, ob.h);
   const outline = toSvgPath(shape.outline, shape.aspect, 1, true);
   const clipId = `clip-${uid}`;
   const shadow = SHADOWS[hashOf(shape.id) % SHADOWS.length];
   const scale = maxSide / Math.max(box.w, box.h);
-  const off = box.unit * 0.045;
+  // 輪郭が描き足し全体よりかなり小さいとき、影が輪郭から離れすぎないように抑える
+  const off = Math.min(box.unit * 0.045, outlineUnit * 0.25);
   // 黒いふつうのペンなら、今までどおり黒い線 1 本
   const pen = shape.outlinePen && (shape.outlinePen.c !== 'ink' || shape.outlinePen.k) ? shape.outlinePen : undefined;
   const penW = pen ? 2.6 * (PEN_WIDTHS.find((x) => x.id === pen.w)?.scale ?? 1) * (pen.k === 'tenten' ? 1.5 : 1) : 0;
