@@ -14,7 +14,7 @@
 
 - 功能基本齐备，准备正式用户测试。`main`（测试者用）已合并到 e3229d3（2026-12-08，含瓶づくりの案内・からっぽの瓶・ともだち初回導線）。
 - 近期已完成：测试服务器对接（投稿／描法／App 内 13 题问卷／使用日志自动上传）、真实好友（测试者自动互为好友、共享瓶子）、头像＝自己的一个収集形、おとしもの首次引导、新图标与开屏动画、月間ピックアップ按「看过的人里描过的比例」选取、あめ 11 种、输入名字时键盘遮挡的修复。
-- `dev` 上 2dfa119（防误贴贴纸）、995a2f5（读照片内存・失败记录）**还没进 main**，等作者同意。
+- `dev` 上 2dfa119（防误贴贴纸）、995a2f5（读照片内存・失败记录）、以及其后的「App 内置浏览器提示扩大到 LINE 等」**还没进 main**，等作者同意。
 - 服务器已支持 docs/07 §13（任意糖果 id、`jarClientId: "default"`），2026-12-08 复验通过。
 - 未入库的文件：`design/calendar-hints-2026-12-05.md`、`design/copy-explanations-2026-12-03.md`、`design/today-hints-2026-12-05.md`、`design/stickers/` —— 是否提交【未定，问作者】，别擅自提交或删除。
 
@@ -41,6 +41,7 @@
 ## 交接记录（新的写在最上面）
 
 ### 2026-12-11 · Claude Code
+- 追加：「用 Safari／Chrome 打开」的提示从微信・QQ 扩大到 LINE・Instagram・Facebook・X・TikTok 等（`src/data/capture.ts` 的 `IN_APP`，按 UA 判断；只用示例 UA 测过，没在真的 App 里试）。文案改成不写菜单位置（各 App 不同）。
 - 做了（服务器端会话提的修改请求）：①贴纸贴上后不自动选中＋5 秒「取り消す」＋保存按钮显示张数；记录 `sticker_*` 事件（2dfa119）②读照片不再用 `img.decode()`；新增 `record_pick`／`record_photo_error`／`record_reloaded`、导出 JSON 里的 `device`；微信/QQ 内置浏览器提示（995a2f5）。事件格式见 docs/05 末尾，注意 `record_save` 的 detail 变成 `normal:stickers=n`。
 - 和请求不同的地方：没用 `createImageBitmap` 缩放，也没做分两步缩小——实测前者内存更高（约 250 MB，旧做法约 170，现在约 100）。
 - 没验证：只在电脑版 Chrome 测了内存；iPhone、Android 真机、微信内置浏览器没测。HEIC 原图没测。

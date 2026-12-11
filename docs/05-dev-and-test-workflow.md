@@ -58,4 +58,4 @@
 | `sticker_move`／`sticker_turn` | 拖动／旋转缩放，手指离开时记 1 次（只碰一下不动不记） | 贴纸 id |
 
 - `record_pick` 之后既没有 `record_photo` 也没有 `record_photo_error`，下次打开有 `record_reloaded`（`load`）→ 很可能是读取时页面被系统杀掉。`camera` → 开着相机时被杀掉。`record_reloaded` 是推测：开着相机时自己关掉 App、10 分钟内再打开也会记。
-- 导出的 JSON 最外层新增 `device`：`ua`（最多 200 字）、`memoryGB`（只有 Chrome 系有，否则 `null`）、`inApp`（`wechat`／`qq`／`null`）。
+- 导出的 JSON 最外层新增 `device`：`ua`（最多 200 字）、`memoryGB`（只有 Chrome 系有，否则 `null`）、`inApp`（App 内置浏览器：`line`／`wechat`／`qq`／`instagram`／`facebook`／`x`／`tiktok`／`weibo`／`kakaotalk`／`webview`＝其他 Android 应用；不是或认不出时 `null`）。

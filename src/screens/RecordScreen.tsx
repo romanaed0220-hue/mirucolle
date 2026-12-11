@@ -60,7 +60,7 @@ export function RecordScreen() {
   // 開催中でまだ参加していない B お題があるときは、ヒントはお題の下に下げる
   const hintBelow = !!challenge && !joined;
 
-  // WeChat・QQ の中で開いた人へ。データはブラウザごとに別なので、まだ何も描いていない人にだけ出す
+  // LINE・WeChat などアプリの中のブラウザで開いた人へ。データはブラウザごとに別なので、まだ何も描いていない人にだけ出す
   const [inAppTip, doneInApp] = useTip('in-app', !!inAppBrowser() && !app.shapes.length && !challengeEntries.length);
 
   const challengeRef = useRef<HTMLElement>(null);
@@ -124,7 +124,7 @@ export function RecordScreen() {
       <Ring x="84%" y="540px" s={36} color={2} />
 
       <div class="screen-inner record">
-        {inAppTip && <Tip arrow="none" onClose={doneInApp}>{t('Safari や Chrome で開くと、写真の読み込みがより安定します。右上のメニューから「ブラウザで開く」を選んでください。')}</Tip>}
+        {inAppTip && <Tip arrow="none" onClose={doneInApp}>{t('Safari や Chrome で開くと、写真の読み込みがより安定します。メニューの「ブラウザで開く」などから開けます。')}</Tip>}
         <h2 class="head record-title">{t('今日、何に見えた？')}</h2>
         <p class="small record-steps">
           {STEPS.map((st, i) => <><span class="record-step"><b>{st.n}</b>{st.title}</span>{i < STEPS.length - 1 && <span class="record-arrow">→</span>}</>)}

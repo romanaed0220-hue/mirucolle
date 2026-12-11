@@ -66,8 +66,21 @@ export function deviceInfo() {
   };
 }
 
-/** WeChat・QQ の中のブラウザで開いているか */
-export function inAppBrowser(): 'wechat' | 'qq' | null {
-  const ua = navigator.userAgent;
-  return /MicroMessenger/i.test(ua) ? 'wechat' : /\bQQ\//.test(ua) ? 'qq' : null;
+/** アプリの中のブラウザ（UA に出る目印）。名前は使用記録の device.inApp に入る */
+const IN_APP: [name: string, ua: RegExp][] = [
+  ['line', /\bLine\//i],
+  ['wechat', /MicroMessenger/i],
+  ['qq', /\bQQ\//], // QQ ブラウザ（MQQBrowser/）はふつうのブラウザなので入れない
+  ['instagram', /Instagram/i],
+  ['facebook', /\bFBA[NV]\b/], // Messenger も
+  ['x', /Twitter for|TwitterAndroid/i],
+  ['tiktok', /musical_ly|BytedanceWebview|TikTok/i],
+  ['weibo', /Weibo/i],
+  ['kakaotalk', /KAKAOTALK/i],
+  ['webview', /; wv\)/], // そのほかの Android アプリ
+];
+
+/** LINE・WeChat・Instagram など、アプリの中のブラウザで開いていればその名前。UA に目印を出さないアプリはわからない */
+export function inAppBrowser(ua = navigator.userAgent): string | null {
+  return IN_APP.find(([, re]) => re.test(ua))?.[0] ?? null;
 }
