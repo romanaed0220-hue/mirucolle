@@ -41,6 +41,10 @@
 
 ## 交接记录（新的写在最上面）
 
+### 2026-12-15 · Claude Code（续）
+- 做了什么：①サンタ帽两帧的外轮廓不一致（第 2 帧两端的灯长在白边外，白边鼓出来）→ 切换时像在伸缩；用 `scripts/sticker-match-frames.py` 把白边・蓝影补到第 1 帧后重新生成 `santa.webp`／`santa-2.webp`（流程：match → sticker-glow → sticker-pack-frames）。②記録页的季節のお題お知らせ弹窗 `src/components/ThemeAnnounce.tsx`（每期 1 次，Tip `theme-open:<id>`）。③つながりのお知らせカード文案改掉。
+- 没验证：只在 375×812 预览里看了弹窗（显示・关闭后刷新不再出现）和つながり卡片；「撮って参加」从弹窗直接开相机没在真机试。新中文字都在字体子集（GB2312 一级）里，没重新子集化。
+
 ### 2026-12-15 · Claude Code
 - 做了什么：B お題「クリスマスのお題「サンタ帽」」（给任何东西戴上圣诞帽，12/15〜12/25，`src/config/challenges.ts`）。奖励贴纸 `santa`＝**动态贴纸**：作者用 Gemini 出的两帧（亮的灯不同），`public/stickers/santa.webp`／`santa-2.webp`，`StickerArt` 的 `ANIMATED_STICKERS` 让第 2 帧每 0.6 秒出现/消失（`prefers-reduced-motion` 不动；共有画像只用第 1 帧）。灯的发光是脚本后加的：`scripts/sticker-glow.py`（绿幕抠图＋给高饱和的黄/青/粉/紫加光晕），`scripts/sticker-pack-frames.py`（两帧用同一裁剪框、缩到 512）。原图在 `design/stickers/santa-src-*.webp`（design/stickers 仍未入库）。开发用开关「お題を開催中にする」改成打开「还没结束的第一期」（原来固定打开 ひつじ）。
 - 作者要求：**贴纸的美术由作者用 Gemini 生成，助手不要自己画**（发光这种后期处理可以，作者要求的）。

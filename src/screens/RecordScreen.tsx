@@ -11,6 +11,8 @@ import { activeThemeChallenge, currentPhotoChallenge, pastChallenges, takeChalle
 import { samplePhotoURL } from '../config/samplePhotos';
 import { PastChallenge } from '../components/PastChallenge';
 import { OdaiInfo } from '../components/OdaiInfo';
+import { ThemeAnnounce } from '../components/ThemeAnnounce';
+import { needsOnboarding } from '../components/Onboarding';
 import { PastList } from '../components/PastList';
 import { PendingEntries } from '../components/PendingEntries';
 import { resetConnectToTop } from './ConnectScreen';
@@ -62,6 +64,8 @@ export function RecordScreen() {
 
   // LINE・WeChat などアプリの中のブラウザで開いた人へ。データはブラウザごとに別なので、まだ何も描いていない人にだけ出す
   const [inAppTip, doneInApp] = useTip('in-app', !!inAppBrowser() && !app.shapes.length && !challengeEntries.length);
+  // 季節のお題がはじまったお知らせ（お題ごとに 1 回。はじめての使い方説明とは重ねない）
+  const [announce, doneAnnounce] = useTip(`theme-open:${challenge?.id ?? ''}`, !!challenge && !joined && !needsOnboarding());
 
   const challengeRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -167,6 +171,12 @@ export function RecordScreen() {
             </span>
             {photoJoined ? <Check size={20} strokeWidth={2.8} /> : <ChevronRight size={20} strokeWidth={2.6} />}
           </button>
+        )}
+
+        {challenge && announce && (
+          <Portal>
+            <ThemeAnnounce c={challenge} onClose={doneAnnounce} onJoin={() => { doneAnnounce(); pick(cameraRef, true); }} />
+          </Portal>
         )}
 
         {photoNow && odaiInfo && (

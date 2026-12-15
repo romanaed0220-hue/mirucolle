@@ -130,6 +130,12 @@
 .odai-info-steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .odai-info-rule { line-height: 1.7; }
 .odai-info .btn { margin-top: 4px; }
+/* 季節のお題のお知らせ（ThemeAnnounce） */
+.theme-announce { align-items: stretch; }
+.theme-announce .chip { align-self: flex-start; }
+.theme-announce-title { font-size: 20px; line-height: 1.35; }
+.theme-announce-art { width: 62%; align-self: center; margin: 2px 0 4px; transform: rotate(-6deg); }
+.theme-announce .btn + .btn { margin-top: 0; }
 
 /* ---------- はじめての説明 ---------- */
 .onboard {

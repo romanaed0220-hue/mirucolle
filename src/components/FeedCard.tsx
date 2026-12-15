@@ -77,7 +77,7 @@ function PromoCard({ item, onNext }: { item: PromoItem; onNext: () => void }) {
         <span class="chip challenge-chip">{c.label}</span>
         <h2 class="head challenge-theme">{c.theme}</h2>
         <p class="small promo-lead">{c.lead}</p>
-        <p class="small promo-note">{t('自分で見つけて撮る、いま開催中のお題です。参加するとシールとポイントがもらえます。')}</p>
+        <p class="small promo-note">{t('新しい季節のお題が登場！お題に合う形を、つくって・集めて・投稿しよう〜')}</p>
       </div>
       <div class="feed-actions">
         <button class="btn" onClick={onNext}>{t('あとで')}</button>
