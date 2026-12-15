@@ -24,7 +24,18 @@ export type ThemeChallenge = {
   reward: { stickerId: string; points: number; items?: string[] };
 };
 
+/** 古い順に書く（期間は重ねない） */
 export const THEME_CHALLENGES: ThemeChallenge[] = [
+  {
+    id: 'theme-2026-xmas-santa',
+    kind: 'theme',
+    label: t('クリスマスのお題'),
+    theme: t('サンタ帽'),
+    lead: t('なんにでも、サンタ帽をかぶせよう。見つけて、撮って、なぞったら、帽子を描き足してください。'),
+    start: '2026-12-15',
+    end: '2026-12-25',
+    reward: { stickerId: 'santa', points: THEME_ODAI_POINTS },
+  },
   {
     id: 'theme-2027-newyear-hitsuji',
     kind: 'theme',
@@ -92,7 +103,7 @@ export function takeChallengeFocus(): boolean {
   } catch { return false; }
 }
 
-/** 開発版だけ：日付に関係なく最初のお題を開催中として扱う（マイページのスイッチ） */
+/** 開発版だけ：日付に関係なく次のお題を開催中として扱う（マイページのスイッチ） */
 const FORCE_KEY = `${STORAGE_PREFIX}:force-challenge`;
 export const canForceChallenge = APP_ENV !== 'prod';
 export function isChallengeForced(): boolean {
@@ -105,7 +116,13 @@ export function setChallengeForced(on: boolean) {
 
 /** いま開催中の B 主題型お題（なければ null） */
 export function activeThemeChallenge(now = new Date()): ThemeChallenge | null {
-  if (isChallengeForced()) return THEME_CHALLENGES[0] ?? null;
+  if (isChallengeForced()) return forcedThemeChallenge(now);
   const today = now.toLocaleDateString('sv-SE');
   return THEME_CHALLENGES.find((c) => c.start <= today && today <= c.end) ?? null;
+}
+
+/** 開発用スイッチで開催中にするお題：まだ終わっていない最初のもの（なければ最後） */
+export function forcedThemeChallenge(now = new Date()): ThemeChallenge | null {
+  const d = today(now);
+  return THEME_CHALLENGES.find((c) => d <= c.end) ?? THEME_CHALLENGES[THEME_CHALLENGES.length - 1] ?? null;
 }

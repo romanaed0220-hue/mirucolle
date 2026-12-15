@@ -3,6 +3,7 @@ import { t } from '../i18n';
 export type Sticker = { id: string; name: string };
 
 export const STICKERS: Sticker[] = [
+  { id: 'santa', name: t('サンタ帽') }, // クリスマスのお題の参加で（彩灯が光る）
   { id: 'hitsuji', name: 'ひつじ' }, // お正月のお題の参加で
   { id: 'medama', name: t('めだま') },
   { id: 'bikkuri', name: t('びっくり') },

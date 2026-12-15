@@ -1016,3 +1016,10 @@
   padding: 6px 14px; border: var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--hard-sm); }
 .deco-undo .btn-text { padding: 6px 2px; font-weight: 800; }
 .save-stickers { margin-left: 6px; white-space: nowrap; }
+
+/* 動くシール（StickerArt の ANIMATED_STICKERS）：2 枚目をぱっと出したり消したりする */
+.sticker-anim { position: relative; display: block; }
+.sticker-anim .sticker-frame2 { position: absolute; inset: 0; animation: sticker-blink 1.2s steps(1) infinite; }
+.item-pic .sticker-anim, .pv-sticker .sticker-anim { width: max-content; max-width: 100%; margin: 0 auto; }
+@keyframes sticker-blink { 0% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sticker-anim .sticker-frame2 { animation: none; opacity: 0; } }

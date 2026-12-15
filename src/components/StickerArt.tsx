@@ -82,7 +82,9 @@ void Hoshi; void Hana; void Obake;
 
 /** 画像のシール（public/stickers/<id>.webp。仕様 5.2） */
 export const IMAGE_STICKERS = new Set(['medama', 'bikkuri', 'kumo', 'mushimegane', 'hoshi', 'hana', 'obake', 'washi',
-  'te-bye', 'te-peace', 'te-good', 'ashi-tatsu', 'ashi-aruku', 'fusen', 'hige', 'oukan', 'hoppe', 'ase', 'kira']);
+  'te-bye', 'te-peace', 'te-good', 'ashi-tatsu', 'ashi-aruku', 'fusen', 'hige', 'oukan', 'hoppe', 'ase', 'kira', 'santa']);
+/** 動くシール：<id>.webp と <id>-2.webp を交互に出す（サンタ帽の彩灯がちかちか）。共有画像は 1 枚目 */
+export const ANIMATED_STICKERS = new Set(['santa']);
 /** 絵に影がついていないシール（手・足など）。影はアプリでつける：反転しても影は右下のまま */
 export const NO_SHADOW_STICKERS = new Set(['te-bye', 'te-peace', 'te-good', 'ashi-tatsu', 'ashi-aruku', 'hoppe', 'ase', 'kira']);
 export const STICKER_SHADOW = '#3A6FF7';
@@ -94,6 +96,14 @@ export function StickerArt({ id, fx, fy }: { id: string; fx?: 1; fy?: 1 }) {
   if (IMAGE_STICKERS.has(id)) {
     const url = stickerImageURL(id);
     const img = <img class="sticker-img" src={url} alt="" decoding="async" draggable={false} style={flip ? { transform: flip } : undefined} />;
+    if (ANIMATED_STICKERS.has(id)) {
+      return (
+        <span class="sticker-anim">
+          {img}
+          <img class="sticker-img sticker-frame2" src={stickerImageURL(`${id}-2`)} alt="" decoding="async" draggable={false} style={flip ? { transform: flip } : undefined} />
+        </span>
+      );
+    }
     if (!NO_SHADOW_STICKERS.has(id)) return img;
     const mask = `url("${url}")`;
     return (

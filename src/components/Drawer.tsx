@@ -1,6 +1,6 @@
 import { Backpack, ChevronRight, Coins, Info, PenTool, Settings, X } from 'lucide-preact';
 import { canMakeSamples } from '../data/maker';
-import { canForceChallenge, isChallengeForced, setChallengeForced, THEME_CHALLENGES } from '../config/challenges';
+import { canForceChallenge, isChallengeForced, setChallengeForced, forcedThemeChallenge } from '../config/challenges';
 import { APP_ENV, APP_VERSION } from '../config/env';
 import { resetChallengeEntry, useAppState } from '../data/store';
 import { href } from '../router';
@@ -66,7 +66,8 @@ export function Drawer({ onClose }: { onClose: () => void }) {
               onChange={(e) => {
                 const on = (e.currentTarget as HTMLInputElement).checked;
                 // 入れなおすたびに、参加前の状態からためせるように
-                if (on && THEME_CHALLENGES[0]) resetChallengeEntry(THEME_CHALLENGES[0].id);
+                const c = forcedThemeChallenge();
+                if (on && c) resetChallengeEntry(c.id);
                 setChallengeForced(on);
                 location.reload();
               }} />
